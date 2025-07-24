@@ -1,0 +1,131 @@
+/* General Body/Root Pane Styling */
+.anchor-pane {
+    -fx-background-color: #2c3e50; /* A darker, modern blue-grey for fallback */
+}
+
+/* Background MediaView - Ensure it always covers the entire area */
+.media-view {
+    -fx-background-color: black; /* To hide any gaps if video loads slowly */
+}
+
+/* Main Content Overlay Pane (the AnchorPane wrapping the GridPane) */
+.anchor-pane > .anchor-pane {
+    -fx-background-color: rgba(0, 0, 0, 0.4); /* Slightly transparent dark overlay */
+}
+
+/* GridPane - Acts as the main container for left and right sections */
+.grid-pane {
+    -fx-alignment: CENTER; /* Ensure content is centered within the grid */
+}
+
+/* Left Section VBox (Logo and Welcome Text) */
+.grid-pane .vbox { /* General style for VBoxes in GridPane */
+    -fx-padding: 15px; /* Slightly less padding for smaller window */
+    -fx-alignment: CENTER; /* Keep content centered in this VBox */
+}
+
+/* Welcome Text - "Welcome to Urban Farming Management System" */
+#welcomeMainText { /* Using the fx:id directly for precise targeting */
+    -fx-font-family: "Poppins", "Segoe UI", sans-serif;
+    -fx-font-size: 24px; /* Slightly smaller to fit smaller window */
+    -fx-fill: white;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0, 0, 4);
+    -fx-padding: 0 15px; /* Less horizontal padding */
+}
+
+/* Logo Image */
+.image-view {
+    /* MODIFIED: Make logo smaller */
+    -fx-max-width: 200px; /* Reduced max width */
+    -fx-max-height: 200px; /* Reduced max height */
+    -fx-preserve-ratio: true;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 20, 0, 0, 0);
+}
+
+/* Right Side VBox (Login Form) */
+.login-form-vbox {
+    -fx-spacing: 12px; /* Slightly less spacing for smaller window */
+    -fx-padding: 30px; /* Less padding inside the VBox */
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 25, 0, 0, 0);
+    -fx-max-width: 350px; /* Reduced max width for the form */
+    -fx-pref-width: 350px; /* Set preferred width to shrink it */
+    -fx-max-height: 450px; /* Reduced max height for the form */
+    -fx-pref-height: 450px; /* Set preferred height to shrink it */
+}
+
+/* Login Title Label (the "Login" word) */
+.login-title-label { /* Using the styleClass as defined in FXML */
+    -fx-font-family: "Open Sans ExtraBold", "Montserrat", "Arial Black", "Impact", sans-serif; /* Added more bold fallbacks */
+    -fx-font-size: 56px; /* Significantly bigger size */
+    -fx-font-weight: 900; /* Max boldness */
+    -fx-text-fill: #2c3e50;
+    -fx-padding: 0; /* Padding handled by HBox margin now */
+    /* REMOVED: -fx-pref-width: USE_COMP_SIZE; */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 2);
+}
+
+/* Labels for Email and Password (general label style) */
+.label {
+    -fx-font-family: "Open Sans", "Verdana", sans-serif;
+    -fx-font-size: 15px; /* Slightly smaller to fit better */
+    -fx-text-fill: #555;
+    -fx-font-weight: 600;
+}
+
+/* TextFields and PasswordFields */
+.text-field, .password-field {
+    -fx-pref-height: 38px; /* Slightly smaller height */
+    -fx-font-size: 14px; /* Slightly smaller font */
+    -fx-padding: 9px 10px;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-background-color: #ecf0f1;
+    -fx-prompt-text-fill: #7f8c8d;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #27ae60;
+    -fx-background-color: #ffffff;
+    -fx-effect: innershadow(gaussian, #27ae60, 5, 0.5, 0, 0);
+}
+
+/* Login Button */
+.button {
+    -fx-pref-height: 48px; /* Slightly smaller height */
+    -fx-font-size: 19px; /* Slightly smaller font */
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: #2ecc71;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 15, 0, 0, 0);
+    -fx-max-width: infinity;
+}
+
+.button:hover {
+    -fx-background-color: #27ae60;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.button:pressed {
+    -fx-background-color: #229954;
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+/* Error Message Label */
+#errorMessageLabel {
+    -fx-text-fill: #e74c3c;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 5px 0 0 0;
+}

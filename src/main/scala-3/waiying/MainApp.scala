@@ -17,7 +17,7 @@ object MainApp extends JFXApp3:
     rootPane = Option(loader.getRoot[javafx.scene.layout.BorderPane]()) // Initialize global root pane
 
     stage = new PrimaryStage():
-      title = "Practical Concepts Revision"
+      title = "Ying's Urban Farming Management System"
       scene = new Scene():
         root = rootLayout
 
