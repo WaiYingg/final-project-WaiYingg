@@ -1,86 +1,78 @@
-/* General Body/Root Pane Styling */
+/* ============================= */
+/* Layout Containers & Overlays */
+/* ============================= */
 .anchor-pane {
-    -fx-background-color: #2c3e50; /* A darker, modern blue-grey for fallback */
+    -fx-background-color: #2c3e50;
 }
 
-/* Background MediaView - Ensure it always covers the entire area */
 .media-view {
-    -fx-background-color: black; /* To hide any gaps if video loads slowly */
+    -fx-background-color: black;
 }
 
-/* Main Content Overlay Pane (the AnchorPane wrapping the GridPane) */
 .anchor-pane > .anchor-pane {
-    -fx-background-color: rgba(0, 0, 0, 0.4); /* Slightly transparent dark overlay */
+    -fx-background-color: rgba(0, 0, 0, 0.4);
 }
 
-/* GridPane - Acts as the main container for left and right sections */
 .grid-pane {
-    -fx-alignment: CENTER; /* Ensure content is centered within the grid */
+    -fx-alignment: CENTER;
 }
 
-/* Left Section VBox (Logo and Welcome Text) */
-.grid-pane .vbox { /* General style for VBoxes in GridPane */
-    -fx-padding: 15px; /* Slightly less padding for smaller window */
-    -fx-alignment: CENTER; /* Keep content centered in this VBox */
+/* ==================== */
+/* Left Section Styling */
+/* ==================== */
+.grid-pane .vbox {
+    -fx-padding: 15px;
+    -fx-alignment: CENTER;
 }
 
-/* Welcome Text - "Welcome to Urban Farming Management System" */
-#welcomeMainText { /* Using the fx:id directly for precise targeting */
+#welcomeMainText {
     -fx-font-family: "Poppins", "Segoe UI", sans-serif;
-    -fx-font-size: 24px; /* Slightly smaller to fit smaller window */
+    -fx-font-size: 24px;
     -fx-fill: white;
     -fx-font-weight: bold;
-    -fx-text-alignment: center;
+    -fx-text-alignment: left; /* ← Change from center to left */
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0, 0, 4);
-    -fx-padding: 0 15px; /* Less horizontal padding */
 }
 
-/* Logo Image */
-.image-view {
-    /* MODIFIED: Make logo smaller */
-    -fx-max-width: 200px; /* Reduced max width */
-    -fx-max-height: 200px; /* Reduced max height */
-    -fx-preserve-ratio: true;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 20, 0, 0, 0);
-}
 
-/* Right Side VBox (Login Form) */
+
+/* ===================== */
+/* Login Form Right Side */
+/* ===================== */
 .login-form-vbox {
-    -fx-spacing: 12px; /* Slightly less spacing for smaller window */
-    -fx-padding: 30px; /* Less padding inside the VBox */
+    -fx-spacing: 12px;
+    -fx-padding: 50px;
     -fx-background-color: rgba(255, 255, 255, 0.95);
     -fx-background-radius: 15px;
     -fx-border-radius: 15px;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 25, 0, 0, 0);
-    -fx-max-width: 350px; /* Reduced max width for the form */
-    -fx-pref-width: 350px; /* Set preferred width to shrink it */
-    -fx-max-height: 450px; /* Reduced max height for the form */
-    -fx-pref-height: 450px; /* Set preferred height to shrink it */
+    -fx-max-width: 300px;
+    -fx-pref-width: 300px;
+    -fx-max-height: 400px;
+    -fx-pref-height: 400px;
 }
 
-/* Login Title Label (the "Login" word) */
-.login-title-label { /* Using the styleClass as defined in FXML */
-    -fx-font-family: "Open Sans ExtraBold", "Montserrat", "Arial Black", "Impact", sans-serif; /* Added more bold fallbacks */
-    -fx-font-size: 56px; /* Significantly bigger size */
-    -fx-font-weight: 900; /* Max boldness */
-    -fx-text-fill: #2c3e50;
-    -fx-padding: 0; /* Padding handled by HBox margin now */
-    /* REMOVED: -fx-pref-width: USE_COMP_SIZE; */
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 2);
-}
 
-/* Labels for Email and Password (general label style) */
+
+/* Input Labels */
 .label {
     -fx-font-family: "Open Sans", "Verdana", sans-serif;
-    -fx-font-size: 15px; /* Slightly smaller to fit better */
+    -fx-font-size: 15px;
     -fx-text-fill: #555;
     -fx-font-weight: 600;
 }
-
-/* TextFields and PasswordFields */
+/* Login Title */
+.login-title-label {
+    -fx-font-family: "Jazz LET", fantasy;
+    -fx-font-size: 40px;
+    -fx-font-weight: 700;
+    -fx-text-fill:black;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 2);
+}
+/* Input Fields */
 .text-field, .password-field {
-    -fx-pref-height: 38px; /* Slightly smaller height */
-    -fx-font-size: 14px; /* Slightly smaller font */
+    -fx-pref-height: 38px;
+    -fx-font-size: 14px;
     -fx-padding: 9px 10px;
     -fx-border-color: #bdc3c7;
     -fx-border-width: 1px;
@@ -98,8 +90,8 @@
 
 /* Login Button */
 .button {
-    -fx-pref-height: 48px; /* Slightly smaller height */
-    -fx-font-size: 19px; /* Slightly smaller font */
+    -fx-pref-height: 48px;
+    -fx-font-size: 19px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
     -fx-background-color: #2ecc71;
@@ -122,7 +114,7 @@
     -fx-scale-y: 0.98;
 }
 
-/* Error Message Label */
+/* Error Message */
 #errorMessageLabel {
     -fx-text-fill: #e74c3c;
     -fx-font-weight: bold;

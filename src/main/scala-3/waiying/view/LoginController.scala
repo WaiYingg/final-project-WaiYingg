@@ -1,17 +1,28 @@
+
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, Label, PasswordField, TextField} // Added Label for errorMessageLabel
+import javafx.scene.control.{Button, Label, PasswordField, TextField}
+import scalafx.scene.control.Alert
+import scalafx.stage.Stage
+import scalafx.Includes.*
 import javafx.scene.image.{Image, ImageView}
 import javafx.scene.media.{Media, MediaPlayer, MediaView}
 import javafx.scene.text.TextFlow
-import javafx.beans.binding.Bindings // Import this for binding properties
-import javafx.geometry.Pos // Import Pos for VBox alignment
+import javafx.beans.binding.Bindings
+import scalafx.scene.control.Alert.AlertType
+
+// Imports for the new TextFlow animation
+import scalafx.animation.{FadeTransition, PauseTransition}
+import scalafx.scene.paint.Color
+import scalafx.scene.text.{Font, Text}
+import scalafx.util.Duration
+import scala.util.Random
 
 class LoginController {
 
   @FXML
-  private var backgroundMediaView: MediaView =null
+  private var backgroundMediaView: MediaView = null
   @FXML
   private var emailField: TextField = null
   @FXML
@@ -21,37 +32,33 @@ class LoginController {
   @FXML
   private var logoImageView: ImageView = null
   @FXML
-  private var welcomeTextFlow: TextFlow = null // Still here, but might not be used
+  private var welcomeTextFlow: TextFlow = null
   @FXML
-  private var welcomeMainText: javafx.scene.text.Text = null // Added fx:id to Text element
+  private var welcomeMainText: javafx.scene.text.Text = null
   @FXML
-  private var errorMessageLabel: Label = null // Added for error messages
+  private var errorMessageLabel: Label = null
+
+  private var backgroundMediaPlayer: MediaPlayer = _
+  private val random = new Random()
 
   @FXML
   def initialize(): Unit = {
-    // Load background video
+    // ... (rest of initialize method remains unchanged) ...
+
     try {
       val media = new Media(getClass.getResource("/images/backgroundVideo.mp4").toExternalForm)
-      val player = new MediaPlayer(media)
-      player.setCycleCount(MediaPlayer.INDEFINITE)
-      player.setAutoPlay(true)
+      backgroundMediaPlayer = new MediaPlayer(media)
+      backgroundMediaPlayer.setCycleCount(MediaPlayer.INDEFINITE)
+      backgroundMediaPlayer.setAutoPlay(true)
 
-      // CRITICAL: Set preserveRatio to false for full screen fill
-      // This will stretch the video if its aspect ratio doesn't match the window,
-      // but it will eliminate black/white bars.
       backgroundMediaView.setPreserveRatio(false)
-      backgroundMediaView.setMediaPlayer(player)
+      backgroundMediaView.setMediaPlayer(backgroundMediaPlayer)
 
-
-      // CRUCIAL: Bind MediaView size to its parent's scene dimensions
-      // This ensures the video scales to fill the entire window.
       backgroundMediaView.sceneProperty().addListener((obs, oldScene, newScene) => {
         if (newScene != null) {
-          // Bind to the scene's width and height directly for full coverage
           backgroundMediaView.fitWidthProperty().bind(newScene.widthProperty())
           backgroundMediaView.fitHeightProperty().bind(newScene.heightProperty())
         } else {
-          // Unbind if scene becomes null (e.g., if the MediaView is removed)
           backgroundMediaView.fitWidthProperty().unbind()
           backgroundMediaView.fitHeightProperty().unbind()
         }
@@ -60,57 +67,152 @@ class LoginController {
     } catch {
       case e: Exception =>
         println(s"⚠️ Could not load video: ${e.getMessage}")
-        e.printStackTrace() // Print stack trace for debugging
-      // Consider setting a static background image or color as a fallback
+        e.printStackTrace()
     }
 
-    // Load logo image
     try {
       val logo = new Image(getClass.getResourceAsStream("/images/logo.png"))
       logoImageView.setImage(logo)
     } catch {
       case e: Exception =>
         println(s"⚠️ Could not load logo: ${e.getMessage}")
-        e.printStackTrace() // Print stack trace for debugging
-      // Consider setting a placeholder image or a default color
+        e.printStackTrace()
+    }
+
+    errorMessageLabel.setVisible(false)
+
+    setupWelcomeTextAnimation()
+  }
+
+  def isInputValid(): Boolean = {
+    // ... (rest of isInputValid method remains unchanged) ...
+    var errorMessage = ""
+    val email = emailField.getText
+    val password = passwordField.getText
+
+    if (email.isEmpty) {
+      errorMessage += "Email cannot be empty!\n"
+    } else if (!email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$")) {
+      errorMessage += "Invalid email format (e.g., name@example.com, must include '@' and a domain like '.com').\n"
+    }
+
+    if (password.isEmpty) {
+      errorMessage += "Password cannot be empty!\n"
+    }
+
+    if (errorMessage.isEmpty) {
+      if (email != "admin@example.com" || password != "admin123") {
+        errorMessage += "Invalid email or password."
+      }
+    }
+
+    if (errorMessage.isEmpty) {
+      true
+    } else {
+      val javaFxOwnerStage: javafx.stage.Stage = loginButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+      val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
+
+      val alert = new Alert(AlertType.Error)
+      alert.initOwner(scalaFxOwnerStage)
+      alert.setTitle("Login Failed")
+      alert.setHeaderText("Please correct login fields")
+      alert.setContentText(errorMessage)
+      alert.showAndWait()
+      false
     }
   }
 
   @FXML
   def handleLogin(): Unit = {
-    val email = emailField.getText
-    val password = passwordField.getText
-
-    if (email == "admin@example.com" && password == "admin123") {
+    // ... (rest of handleLogin method remains unchanged) ...
+    if (isInputValid()) {
       println("✅ Login successful!")
       errorMessageLabel.setVisible(false)
-      // TODO: Navigate to main application window
-      // Example navigation (ensure MainApplication.fxml exists)
-      /*
-      import javafx.fxml.FXMLLoader
-      import javafx.scene.Scene
-      import javafx.stage.Stage
-      import javafx.scene.Parent
-
-      try {
-          val fxmlLoader = new FXMLLoader(getClass.getResource("/waiying/view/MainApplication.fxml")) // Adjust path
-          val parent: Parent = fxmlLoader.load()
-          val scene = new Scene(parent)
-          val stage: Stage = loginButton.getScene.getWindow.asInstanceOf[Stage]
-          stage.setScene(scene)
-          stage.setTitle("Urban Farming Management System - Main")
-          stage.show()
-      } catch {
-          case e: Exception =>
-              println(s"Error navigating to main application: ${e.getMessage}")
-              e.printStackTrace()
-      }
-      */
+      passwordField.clear()
     } else {
-      println("❌ Invalid email or password.")
-      errorMessageLabel.setText("Invalid email or password.")
-      errorMessageLabel.setVisible(true)
       passwordField.clear()
     }
+  }
+
+  private def setupWelcomeTextAnimation(): Unit = {
+    if (welcomeTextFlow == null) {
+      println("⚠️ Warning: welcomeTextFlow is null. Ensure fx:id=\"welcomeTextFlow\" is defined and linked in your FXML.")
+      return
+    }
+
+    if (welcomeMainText != null) {
+      welcomeMainText.setText("")
+      welcomeMainText.setVisible(false)
+    }
+
+    val textToDisplay = "Welcome to Urban Farming Management System!"
+    val underscore = "|"
+
+    val mainText = new Text("") {
+      font = Font.font("Consolas", 25)
+      fill = Color.White
+    }
+
+    val blinkText = new Text(underscore) {
+      font = Font.font("Arial", 28)
+      fill = Color.Beige
+      opacity = 0.0
+    }
+
+    welcomeTextFlow.children.setAll(mainText, blinkText)
+
+    def randomDelay(min: Int, max: Int): Duration =
+      Duration(random.nextInt(max - min + 1) + min)
+
+    def typeText(index: Int): Unit = {
+      if (index <= textToDisplay.length) {
+        mainText.text = textToDisplay.substring(0, index)
+        blinkText.opacity = 1.0
+        new PauseTransition(randomDelay(20, 150)) {
+          onFinished = _ => typeText(index + 1)
+        }.play()
+      } else {
+        new PauseTransition(Duration(1000)) {
+          onFinished = _ => deleteText(textToDisplay.length)
+        }.play()
+      }
+    }
+
+    def deleteText(index: Int): Unit = {
+      if (index >= 0) {
+        mainText.text = textToDisplay.substring(0, index)
+        blinkText.opacity = 1.0
+        new PauseTransition(randomDelay(20, 50)) {
+          onFinished = _ => deleteText(index - 1)
+        }.play()
+      } else {
+        blinkText.opacity = 0.0
+        new PauseTransition(Duration(1000)) {
+          onFinished = _ => typeText(0)
+        }.play()
+      }
+    }
+
+    // FIX APPLIED HERE: Removed 'private' keyword
+    def startBlinkingUnderscore(): Unit = {
+      val fadeOut = new FadeTransition(Duration(500), blinkText) {
+        fromValue = 1.0
+        toValue = 0.0
+        cycleCount = FadeTransition.Indefinite
+        autoReverse = true
+      }
+      fadeOut.play()
+    }
+
+    typeText(0)
+    startBlinkingUnderscore()
+  }
+
+  def dispose(): Unit = {
+    if (backgroundMediaPlayer != null) {
+      backgroundMediaPlayer.stop()
+      backgroundMediaPlayer.dispose()
+    }
+    println("LoginController resources disposed.")
   }
 }

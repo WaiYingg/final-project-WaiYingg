@@ -14,16 +14,17 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Text?>
-
-<AnchorPane prefHeight="500.0" prefWidth="800.0" stylesheets="@login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.LoginController">
+<?import javafx.scene.text.TextFlow?> <AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.LoginController">
     <children>
-        <MediaView fx:id="backgroundMediaView" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+        <MediaView fx:id="backgroundMediaView" fitHeight="650.0" fitWidth="1200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
-        <AnchorPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <AnchorPane prefHeight="436.0" prefWidth="600.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
-                <GridPane alignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                <GridPane alignment="CENTER" prefHeight="800.0" prefWidth="900.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                     <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" /> <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" /> </columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="62.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="38.0" />
+                    </columnConstraints>
                     <rowConstraints>
                         <RowConstraints vgrow="ALWAYS" />
                     </rowConstraints>
@@ -33,8 +34,15 @@
                             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                         </padding>
                         <children>
-                            <ImageView fx:id="logoImageView" pickOnBounds="true" preserveRatio="true" />
-                            <Text fx:id="welcomeMainText" strokeType="OUTSIDE" strokeWidth="0.0" text="Welcome to Urban Farming Management System" textAlignment="CENTER" wrappingWidth="300.0" />
+                            <TextFlow fx:id="welcomeTextFlow" prefWidth="399.55560302734375">
+                                <VBox.margin>
+                                    <Insets right="40.0" top="-80.0" />
+                                </VBox.margin>
+                            </TextFlow>
+                            <ImageView fx:id="logoImageView" fitHeight="208.0" fitWidth="239.0" pickOnBounds="true" preserveRatio="true" styleClass="logoImage">
+                                <VBox.margin>
+                                    <Insets right="40.0" top="40.0" />
+                                </VBox.margin></ImageView>
                         </children>
                     </VBox>
 
@@ -47,8 +55,6 @@
                                 <children>
                                     <Label styleClass="login-title-label" text="Login" />
                                 </children>
-                                <VBox.margin>
-                                    <Insets bottom="10.0" /> </VBox.margin>
                             </HBox>
 
                             <Label text="Email" />
@@ -56,10 +62,7 @@
                             <Label text="Password" />
                             <PasswordField fx:id="passwordField" promptText="Enter your password" />
                             <Label fx:id="errorMessageLabel" textFill="red" visible="false" />
-                            <Button fx:id="loginButton" defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" text="Login">
-                                <VBox.margin>
-                                    <Insets top="15.0" /> </VBox.margin>
-                            </Button>
+                            <Button fx:id="loginButton" defaultButton="true" onAction="#handleLogin" text="Login" />
                         </children>
                     </VBox>
                 </GridPane>

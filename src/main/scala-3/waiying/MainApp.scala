@@ -18,6 +18,9 @@ object MainApp extends JFXApp3:
 
     stage = new PrimaryStage():
       title = "Ying's Urban Farming Management System"
+      minWidth = 900
+      minHeight = 600
+
       scene = new Scene():
         root = rootLayout
 
@@ -25,7 +28,7 @@ object MainApp extends JFXApp3:
   }
 
   def showLogin(): Unit =
-    val login = getClass.getResource("/waiying/view/Login.fxml") // ✅ Correct file
+    val login = getClass.getResource("/waiying/view/Login.fxml")
     val loader = new FXMLLoader(login)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
