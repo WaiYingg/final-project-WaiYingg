@@ -5,6 +5,10 @@ import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.scene.Scene
 import scalafx.Includes.*
+import scalafx.stage.Modality.ApplicationModal
+import scalafx.stage.Stage
+import waiying.view.AboutController
+
 import java.net.URL
 
 object MainApp extends JFXApp3:
@@ -32,3 +36,20 @@ object MainApp extends JFXApp3:
     val loader = new FXMLLoader(login)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
+
+  def showAbout(): Boolean =
+    val about = getClass.getResource("/waiying/view/About.fxml")
+    val loader = new FXMLLoader(about)
+    loader.load()
+    val pane = loader.getRoot[javafx.scene.control.SplitPane]()
+
+    val mywindow = new Stage()
+    mywindow.initOwner(stage) // Make sure 'stage' isn't circular
+    mywindow.initModality(ApplicationModal)
+    mywindow.title = "About"
+    mywindow.scene = new Scene(pane) // Direct constructor
+
+    val ctrl = loader.getController[AboutController]()
+    ctrl.stage = Option(mywindow)
+    mywindow.showAndWait() //pop up
+    ctrl.okClicked
