@@ -8,43 +8,110 @@ import scalafx.Includes.*
 import scalafx.stage.Modality.ApplicationModal
 import scalafx.stage.Stage
 import waiying.view.AboutController
+import waiying.view.{LoginController, DashboardController} // Import controllers
 
 import java.net.URL
 
 object MainApp extends JFXApp3:
   var rootPane: Option[javafx.scene.layout.BorderPane] = None // Global reference to root layout
+  private var primaryStage: PrimaryStage = _ // Reference to the primary stage
 
   override def start(): Unit = {
+    // Store the primary stage reference
+    primaryStage = new PrimaryStage()
+
     val rootLayoutResource: URL = getClass.getResource("/waiying/view/rootLayout.fxml")
+    if (rootLayoutResource == null) {
+      throw new RuntimeException("rootLayout.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+    }
+
     val loader = new FXMLLoader(rootLayoutResource)
     val rootLayout = loader.load[javafx.scene.layout.BorderPane]()
-    rootPane = Option(loader.getRoot[javafx.scene.layout.BorderPane]()) // Initialize global root pane
+    rootPane = Option(rootLayout) // Initialize global root pane with the loaded layout
 
-    stage = new PrimaryStage():
-      title = "Ying's Urban Farming Management System"
-      minWidth = 900
-      minHeight = 600
+    primaryStage.title = "Ying's Urban Farming Management System"
+    primaryStage.minWidth = 1100
+    primaryStage.minHeight = 600
+    primaryStage.scene = new Scene(rootLayout)
 
-      scene = new Scene():
-        root = rootLayout
+    stage = primaryStage // Set the JFXApp3 stage
 
     showLogin() // Load login as the first window
   }
 
-  def showLogin(): Unit =
-    val login = getClass.getResource("/waiying/view/Login.fxml")
-    val loader = new FXMLLoader(login)
+  /**
+   * Shows the login scene in the center of the root layout.
+   * This method also passes a reference to MainApp to the LoginController
+   * so it can call navigation methods on MainApp.
+   */
+  def showLogin(): Unit = {
+    val loginResource: URL = getClass.getResource("/waiying/view/Login.fxml")
+    if (loginResource == null) {
+      throw new RuntimeException("Login.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+    }
+    val loader = new FXMLLoader(loginResource)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
-    rootPane.foreach(_.setCenter(pane))
 
-  def showAbout(): Boolean =
+    // Get the controller and set a reference to MainApp
+    val controller = loader.getController[LoginController]()
+    // You would typically pass a callback or a more specific interface
+    // For simplicity, we'll assume LoginController can take a MainApp reference.
+    // If LoginController needs a reference to MainApp, you would add a setter in LoginController:
+    // controller.setMainApp(this) // This requires a `setMainApp` method in LoginController
+
+    rootPane.foreach(_.setCenter(pane))
+    primaryStage.title = "Urban Farming System - Login"
+  }
+
+  /**
+   * Shows the dashboard scene in the center of the root layout.
+   */
+  def showDashboard(): Unit = {
+    val dashboardResource: URL = getClass.getResource("/waiying/view/Dashboard.fxml")
+    if (dashboardResource == null) {
+      throw new RuntimeException("Dashboard.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+    }
+    val loader = new FXMLLoader(dashboardResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+
+    // Optionally get the controller if you need to pass data or initialize further
+    // val controller = loader.getController[DashboardController]()
+    // controller.setMainApp(this) // If DashboardController needs MainApp reference
+
+    rootPane.foreach(_.setCenter(pane))
+    primaryStage.title = "Urban Farming System - Dashboard"
+  }
+
+  /**
+   * Shows the sign-up scene in the center of the root layout.
+   */
+  def showSignUp(): Unit = {
+    val signUpResource: URL = getClass.getResource("/waiying/view/SignUp.fxml")
+    if (signUpResource == null) {
+      throw new RuntimeException("SignUp.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+    }
+    val loader = new FXMLLoader(signUpResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+
+    // Optionally get the controller if you need to pass data or initialize further
+    // val controller = loader.getController[SignUpController]() // Assuming you have a SignUpController
+    // controller.setMainApp(this) // If SignUpController needs MainApp reference
+
+    rootPane.foreach(_.setCenter(pane))
+    primaryStage.title = "Urban Farming System - Sign Up"
+  }
+
+  def showAbout(): Boolean = {
     val about = getClass.getResource("/waiying/view/About.fxml")
+    if (about == null) {
+      throw new RuntimeException("About.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+    }
     val loader = new FXMLLoader(about)
     loader.load()
     val pane = loader.getRoot[javafx.scene.control.SplitPane]()
 
     val mywindow = new Stage()
-    mywindow.initOwner(stage) // Make sure 'stage' isn't circular
+    mywindow.initOwner(primaryStage) // Use the stored primaryStage
     mywindow.initModality(ApplicationModal)
     mywindow.title = "About"
     mywindow.scene = new Scene(pane) // Direct constructor
@@ -53,3 +120,4 @@ object MainApp extends JFXApp3:
     ctrl.stage = Option(mywindow)
     mywindow.showAndWait() //pop up
     ctrl.okClicked
+  }

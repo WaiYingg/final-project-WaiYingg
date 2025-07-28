@@ -1,0 +1,178 @@
+/*
+ * COMBINED APPLICATION STYLESHEET
+ *
+ * This file contains styles for various parts of the Urban Farming Management System.
+ * Organize your styles into logical sections for better maintainability.
+ */
+
+/* ========================================================================== */
+/* 1. GENERAL APPLICATION STYLES                                              */
+/* ========================================================================== */
+.root {
+    -fx-background-color: #F5F5F5; /* Light grey background for the whole application */
+    -fx-font-family: "Arial", sans-serif; /* Default application font */
+    -fx-font-size: 14px;
+}
+
+/* Common text colors */
+.text-black {
+    -fx-text-fill: black;
+}
+
+.text-dark-grey {
+    -fx-text-fill: #333333;
+}
+
+.text-medium-grey {
+    -fx-text-fill: #555555;
+}
+
+/* General button styles (example, adapt as needed) */
+.button {
+    -fx-background-color: #A9D18E; /* Example green button */
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 8px 15px;
+    -fx-background-radius: 5px;
+}
+
+.button:hover {
+    -fx-background-color: #8CBB6D; /* Darker green on hover */
+}
+
+
+/* ========================================================================== */
+/* 2. HEADER STYLES (TOP BAR)                                                 */
+/* ========================================================================== */
+#headerHBox { /* Targeting the HBox with fx:id="headerHBox" */
+    -fx-background-color: #F8ECC2;
+}
+
+/* Styles for the main application title in the header */
+.header-title {
+    -fx-font-family: "Impact", "Arial Black", sans-serif; /* Strong sans-serif font for title */
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333; /* Darker text for better contrast */
+    -fx-padding: 0 10px 0 0; /* Add some right padding to separate from next element */
+}
+
+/* Styles for date/time and logout labels in the header */
+.header-datetime,
+.header-logout {
+    -fx-font-family: "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: #555555;
+}
+
+.header-logout:hover {
+    -fx-underline: true;
+    -fx-cursor: hand;
+}
+
+
+/* ========================================================================== */
+/* 3. LEFT PANE STYLES (DAILY REMINDERS)                                      */
+/* ========================================================================== */
+#reminderPane { /* Targeting the StackPane with fx:id="reminderPane" */
+    /* prefHeight and prefWidth are now correctly set directly in FXML */
+}
+
+/* Container for the reminder box (the VBox directly containing reminders) */
+#reminderVBox { /* Targeting the VBox with fx:id="reminderVBox" */
+    /* These values are adjusted for the 480x350 envelope. */
+    /* Fine-tune 'top' and 'left' to position precisely on the white paper. */
+    -fx-padding: 110px 0 0 95px; /* Top, Right, Bottom, Left */
+}
+
+/* Title for the reminders section */
+.reminder-title {
+    -fx-font-family: "Arial", sans-serif;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+    -fx-padding: 0 0 10px 0; /* No left padding needed here, managed by VBox padding */
+}
+
+/* Checkboxes within the reminders section */
+.reminder-checkbox {
+    -fx-font-family: "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333;
+    -fx-padding: 5px 0 0 0; /* No left padding needed here, managed by VBox padding */
+}
+
+/* ========================================================================== */
+/* 4. DASHBOARD MODULES STYLES (GRID ITEMS)                                   */
+/* ========================================================================== */
+#mainGrid { /* Targeting the GridPane with fx:id="mainGrid" */
+    -fx-hgap: 0.0; /* Horizontal gap between cells */
+    -fx-vgap: 0.0; /* Vertical gap between cells */
+    /* BorderPane.margin is now handled in FXML directly on the GridPane */
+}
+
+/* Column and Row Constraints for the GridPane controlled by CSS */
+/* These target the implicit column/row constraints created by the GridPane */
+#mainGrid .column-constraint {
+    -fx-pref-width: 220.0; /* Matches GardenPlot.png width from FXML */
+}
+
+#mainGrid .row-constraint {
+    -fx-pref-height: 180.0; /* Matches GardenPlot.png height from FXML */
+}
+
+
+/* Styles for each individual module pane (the StackPane holding the image and content) */
+.module-pane {
+    -fx-background-color: transparent; /* Ensure StackPane itself doesn't have a background color */
+    -fx-padding: 0; /* No padding on the StackPane, the VBox inside handles content spacing */
+    -fx-cursor: hand; /* Indicate it's clickable */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2); /* Subtle shadow for depth */
+}
+
+.module-pane:hover {
+    -fx-opacity: 0.8; /* Subtle hover effect */
+}
+
+/* Styles for the labels within each module (e.g., "Crop Management") */
+.module-label {
+    /* --- CUSTOM FONT INSTRUCTIONS --- */
+    /* 1. Download your desired retro font (e.g., 'Press Start 2P' .ttf file). */
+    /* 2. Place it in 'src/main/resources/fonts/' (create the 'fonts' folder if it doesn't exist). */
+    /* 3. Uncomment and adjust the @font-face rule below to match your font file. */
+    /*
+    @font-face {
+        font-family: 'Press Start 2P';
+        src: url('../fonts/PressStart2P-Regular.ttf');
+    }
+    */
+    -fx-font-family: "Impact", "Arial Black", sans-serif; /* Fallback or alternative retro-like font */
+    -fx-font-size: 16px; /* Adjust font size as needed */
+    -fx-font-weight: bold;
+    -fx-text-fill: #000000; /* Black text as in screenshot, textFill moved from FXML */
+    -fx-padding: 5px 0 0 0; /* Padding between image and text */
+}
+
+/* Ensure the VBox inside each module pane keeps content centered */
+.module-pane > VBox {
+    -fx-alignment: center; /* Alignment property moved from FXML if present */
+}
+
+
+/* ========================================================================== */
+/* 5. ADD MORE SECTIONS AS NEEDED (e.g., Forms, Tables, Dialogs)              */
+/* ========================================================================== */
+
+/*
+.form-field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #444444;
+}
+
+.text-field, .text-area {
+    -fx-background-color: white;
+    -fx-border-color: #CCCCCC;
+    -fx-border-radius: 3px;
+    -fx-padding: 5px;
+}
+*/

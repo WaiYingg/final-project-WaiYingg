@@ -110,7 +110,7 @@ class LoginController {
     }
 
     if (errorMessage.isEmpty) {
-      if (email != "admin@example.com" || password != "admin123") {
+      if (email != "ying@email.com" || password != "ying123") {
         errorMessage += "Invalid email or password."
       }
     }
@@ -133,15 +133,43 @@ class LoginController {
 
   @FXML
   def handleLogin(): Unit = {
-    // ... (rest of handleLogin method remains unchanged) ...
     if (isInputValid()) {
-      println("✅ Login successful!")
+      println("✅ Login successful! Navigating to Dashboard.")
       errorMessageLabel.setVisible(false)
       passwordField.clear()
-      // In a real application, you would navigate to the main dashboard here
-      // For example:
-      // val app = new MainApp() // Assuming MainApp is your primary application class
-      // app.showMainOverview()
+
+      try {
+        // Load the Dashboard FXML
+        val resource = getClass.getResource("/waiying/view/Dashboard.fxml") // Ensure this path is correct
+        if (resource == null) {
+          throw new Exception("Dashboard.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+        }
+        val loader = new FXMLLoader(resource)
+        val javaFxDashboardPane: javafx.scene.layout.AnchorPane = loader.load()
+        val dashboardPane: SfxAnchorPane = new SfxAnchorPane(javaFxDashboardPane)
+
+        // Get the current stage from the button's scene
+        val currentStage = loginButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+
+        // Set the new scene on the current stage
+        currentStage.setScene(new Scene(dashboardPane))
+        currentStage.setTitle("Urban Farming System - Dashboard") // Set a new title for the dashboard
+        println("Successfully navigated to Dashboard.")
+
+      } catch {
+        case e: Exception =>
+          println(s"Error loading Dashboard page: ${e.getMessage}")
+          e.printStackTrace()
+          // Show an error alert to the user
+          val javaFxOwnerStage: javafx.stage.Stage = loginButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+          val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
+          new Alert(AlertType.Error) {
+            initOwner(scalaFxOwnerStage)
+            title = "Navigation Error"
+            headerText = "Could not open Dashboard page"
+            contentText = s"An error occurred: ${e.getMessage}. Please check the FXML path."
+          }.showAndWait()
+      }
     } else {
       passwordField.clear()
     }
@@ -267,7 +295,6 @@ class LoginController {
       }
     }
 
-    // FIX APPLIED HERE: Removed 'private' keyword
     def startBlinkingUnderscore(): Unit = {
       val fadeOut = new FadeTransition(Duration(500), blinkText) {
         fromValue = 1.0
