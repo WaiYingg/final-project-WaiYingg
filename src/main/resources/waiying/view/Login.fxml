@@ -14,6 +14,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.media.MediaView?>
+<?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
 <AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.LoginController">
@@ -67,6 +68,13 @@
                             <TextField fx:id="emailField" promptText="Enter your email" />
                             <Label text="Password" />
                             <PasswordField fx:id="passwordField" promptText="Enter your password" />
+                            <!-- NEW: HBox to place text and button on the same line with reduced spacing -->
+                            <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                <children>
+                                    <Text fx:id="dontHaveAccountText" strokeType="OUTSIDE" strokeWidth="0.0" text="Don't have an account?"  />
+                                    <Button fx:id="signUpButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="60.0" text="Sign Up" onAction="#handleSignUp"  />
+                                </children>
+                            </HBox>
                             <Label fx:id="errorMessageLabel" textFill="red" visible="false" />
                             <Button fx:id="loginButton" defaultButton="true" onAction="#handleLogin" text="Login" />
                         </children>

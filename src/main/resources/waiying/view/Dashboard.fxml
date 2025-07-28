@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.DashboardController">
+   <children>
+      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <top>
+            <HBox alignment="CENTER_LEFT" prefHeight="60.0" style="-fx-background-color: #F8ECC2;" BorderPane.alignment="CENTER">
+               <children>
+                  <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@/images/Logo.png" /> </image>
+                     <HBox.margin>
+                        <Insets left="15.0" right="10.0" />
+                     </HBox.margin>
+                  </ImageView>
+                  <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="dateTimeLabel" text="Monday, Date, Time">
+                           <HBox.margin>
+                              <Insets right="20.0" />
+                           </HBox.margin>
+                        </Label>
+                        <HBox alignment="CENTER_RIGHT" prefWidth="100.0">
+                           <children>
+                              <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@/images/Logout.png" /> </image>
+                              </ImageView>
+                              <Label fx:id="logoutLabel" onMouseClicked="#handleLogoutClick" text="Logout">
+                                 <HBox.margin>
+                                    <Insets right="15.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <HBox.margin>
+                              <Insets left="20.0" />
+                           </HBox.margin>
+                        </HBox>
+                     </children>
+                     <HBox.margin>
+                        <Insets right="15.0" />
+                     </HBox.margin>
+                  </HBox>
+               </children>
+            </HBox>
+         </top>
+         <left>
+            <StackPane prefHeight="340.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+               <ImageView fitHeight="280.0" fitWidth="180.0" pickOnBounds="true" preserveRatio="true">
+                  <image>
+                     <Image url="@/images/TaskReminderBackground.png" /> </image>
+               </ImageView>
+               <VBox alignment="TOP_LEFT" prefHeight="200.0" prefWidth="100.0">
+                  <Label text="Daily Reminders">
+                     <padding>
+                        <Insets left="40.0" top="30.0" />
+                     </padding>
+                  </Label>
+                  <CheckBox fx:id="waterTomatoCheckBox" mnemonicParsing="false" onAction="#handleReminderChecked" text="Water Tomato">
+                     <VBox.margin>
+                        <Insets left="40.0" top="10.0" />
+                     </VBox.margin>
+                  </CheckBox>
+                  <CheckBox fx:id="waterSpinachCheckBox" mnemonicParsing="false" onAction="#handleReminderChecked" text="Water Spinach">
+                     <VBox.margin>
+                        <Insets left="40.0" top="5.0" />
+                     </VBox.margin>
+                  </CheckBox>
+               </VBox>
+            </StackPane>
+         </left>
+         <center>
+            <GridPane hgap="15.0" vgap="15.0" BorderPane.alignment="CENTER">
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+               </rowConstraints>
+               <children>
+                  <VBox alignment="CENTER" onMouseClicked="#handleCropManagementClick" style="-fx-padding: 10; -fx-background-radius: 5;">
+                     <ImageView fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                           <Image url="@/images/CropManagement.png" /> </image>
+                     </ImageView>
+                     <Label text="Crop Management" textFill="BLACK" />
+                  </VBox>
+                  <VBox alignment="CENTER" onMouseClicked="#handleGardenLayoutClick" style="-fx-padding: 10; -fx-background-radius: 5;" GridPane.columnIndex="1">
+                     <ImageView fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                           <Image url="@/images/GardenLayout.png" /> </image>
+                     </ImageView>
+                     <Label text="Garden Layout" textFill="BLACK" />
+                  </VBox>
+                  <VBox alignment="CENTER" onMouseClicked="#handleTaskSchedulerClick" style="-fx-padding: 10; -fx-background-radius: 5;" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fitHeight="91.0" fitWidth="103.0" pickOnBounds="true" preserveRatio="true" />
+                        <Label text="Health Diary" textFill="BLACK" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="CENTER" onMouseClicked="#handleHealthDiaryClick" style="-fx-padding: 10; -fx-background-radius: 5;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fitHeight="62.0" fitWidth="82.0" pickOnBounds="true" preserveRatio="true" />
+                        <Label text="Inventory" textFill="BLACK" />
+                     </children>
+                  </VBox>
+                  <ImageView fitHeight="81.0" fitWidth="95.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="2" />
+                  <Label text="Task Scheduler" textFill="BLACK" GridPane.columnIndex="2" />
+                  <Label text="User Management" textFill="BLACK" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <ImageView fitHeight="66.0" fitWidth="75.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+               </children>
+               <BorderPane.margin>
+                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+               </BorderPane.margin>
+            </GridPane>
+         </center>
+      </BorderPane>
+   </children>
+</AnchorPane>

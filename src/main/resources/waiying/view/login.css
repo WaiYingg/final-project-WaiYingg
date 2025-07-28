@@ -88,8 +88,22 @@
     -fx-effect: innershadow(gaussian, #27ae60, 5, 0.5, 0, 0);
 }
 
+#signUpButton {
+    -fx-pref-height: 20px; /* Smaller height */
+    -fx-background-color: #cccccc; /* Grey color */
+    -fx-text-fill: #333333; /* Darker text for contrast */
+    -fx-font-size: 12px; /* Smaller font size */
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+    -fx-cursor: hand;
+}
+
+#signUpButton:hover {
+    -fx-background-color: #4CAF50; /* Green on hover */
+    -fx-text-fill: white; /* White text on green background */
+}
 /* Login Button */
-.button {
+#loginButton{
     -fx-pref-height: 48px;
     -fx-font-size: 19px;
     -fx-font-weight: bold;
@@ -102,16 +116,20 @@
     -fx-max-width: infinity;
 }
 
-.button:hover {
+#loginButton:hover {
     -fx-background-color: #27ae60;
     -fx-scale-x: 1.02;
     -fx-scale-y: 1.02;
 }
 
-.button:pressed {
+#loginButton:pressed {
     -fx-background-color: #229954;
     -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
+}
+#dontHaveAccountText {
+    -fx-underline: true;
+    -fx-cursor: hand;
 }
 
 /* Error Message */

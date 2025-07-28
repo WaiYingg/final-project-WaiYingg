@@ -1,7 +1,6 @@
-
 package waiying.view
 
-import javafx.fxml.FXML
+import javafx.fxml.{FXML, FXMLLoader}
 import javafx.scene.control.{Button, Label, PasswordField, TextField}
 import scalafx.scene.control.Alert
 import scalafx.stage.Stage
@@ -11,11 +10,17 @@ import javafx.scene.media.{Media, MediaPlayer, MediaView}
 import javafx.scene.text.TextFlow
 import javafx.beans.binding.Bindings
 import scalafx.scene.control.Alert.AlertType
+import javafx.event.ActionEvent
+import javafx.scene.input.MouseEvent
+import javafx.scene.text.Text // Import for Text element
 
+// Imports for loading new scenes
+import scalafx.scene.Scene
+import scalafx.scene.layout.{Pane, AnchorPane => SfxAnchorPane} // Import ScalaFX AnchorPane and alias it
 // Imports for the new TextFlow animation
 import scalafx.animation.{FadeTransition, PauseTransition}
 import scalafx.scene.paint.Color
-import scalafx.scene.text.{Font, Text}
+import scalafx.scene.text.{Font, Text => SfxText} // Alias ScalaFX Text to avoid conflict
 import scalafx.util.Duration
 import scala.util.Random
 
@@ -34,9 +39,13 @@ class LoginController {
   @FXML
   private var welcomeTextFlow: TextFlow = null
   @FXML
-  private var welcomeMainText: javafx.scene.text.Text = null
+  private var welcomeMainText: javafx.scene.text.Text = null // Keep this as JavaFX Text
   @FXML
   private var errorMessageLabel: Label = null
+  @FXML
+  private var signUpButton: Button = null // FXML injected for the Sign Up button
+  @FXML
+  private var dontHaveAccountText: javafx.scene.text.Text = null // FXML injected for the "Don't have an account?" text
 
   private var backgroundMediaPlayer: MediaPlayer = _
   private val random = new Random()
@@ -129,10 +138,75 @@ class LoginController {
       println("✅ Login successful!")
       errorMessageLabel.setVisible(false)
       passwordField.clear()
+      // In a real application, you would navigate to the main dashboard here
+      // For example:
+      // val app = new MainApp() // Assuming MainApp is your primary application class
+      // app.showMainOverview()
     } else {
       passwordField.clear()
     }
   }
+
+  // UPDATED: Handler for "Sign Up" button to load SignUp page
+  @FXML
+  def handleSignUp(event: ActionEvent): Unit = {
+    println("Sign Up button clicked! Attempting to load Sign Up page.")
+    try {
+      // Load the SignUp FXML - CORRECTED PATH TO "SignUp.fxml"
+      val resource = getClass.getResource("/waiying/view/SignUp.fxml")
+      if (resource == null) {
+        throw new Exception("SignUp.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+      }
+      val loader = new FXMLLoader(resource)
+      // FIX: Explicitly cast to JavaFX AnchorPane and then wrap in ScalaFX AnchorPane
+      val javaFxSignUpPane: javafx.scene.layout.AnchorPane = loader.load()
+      val signUpPane: SfxAnchorPane = new SfxAnchorPane(javaFxSignUpPane)
+
+
+      // Get the current stage from the button's scene
+      val currentStage = signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+
+      // Set the new scene on the current stage
+      currentStage.setScene(new Scene(signUpPane))
+      currentStage.setTitle("Sign Up for Urban Farming System") // Set a new title for the sign-up page
+
+      // Optionally, if you have a controller for SignUpView, you can get it here:
+      // val signUpController = loader.getController[SignUpController]()
+      // signUpController.setStage(new Stage(currentStage)) // Pass the stage if needed
+      println("Successfully navigated to Sign Up page.")
+
+    } catch {
+      case e: Exception =>
+        println(s"Error loading Sign Up page: ${e.getMessage}")
+        e.printStackTrace()
+        // Show an error alert to the user
+        val javaFxOwnerStage: javafx.stage.Stage = signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+        val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
+        new Alert(AlertType.Error) {
+          initOwner(scalaFxOwnerStage)
+          title = "Navigation Error"
+          headerText = "Could not open Sign Up page"
+          contentText = s"An error occurred: ${e.getMessage}. Please check the FXML path."
+        }.showAndWait()
+    }
+  }
+
+  // NEW: Handler for "Don't have an account?" text click
+  @FXML
+  def handleDontHaveAccount(event: MouseEvent): Unit = {
+    println("Don't have an account? text clicked!")
+    // This could also navigate to the registration page,
+    // or perhaps just highlight the "Sign Up" button.
+    val javaFxOwnerStage: javafx.stage.Stage = dontHaveAccountText.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+    val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
+    new Alert(AlertType.Information) {
+      initOwner(scalaFxOwnerStage)
+      title = "Information"
+      headerText = "No Account?"
+      contentText = "Please click the 'Sign Up' button below to register."
+    }.showAndWait()
+  }
+
 
   private def setupWelcomeTextAnimation(): Unit = {
     if (welcomeTextFlow == null) {
@@ -148,12 +222,12 @@ class LoginController {
     val textToDisplay = "Welcome to Urban Farming Management System!"
     val underscore = "|"
 
-    val mainText = new Text("") {
+    val mainText = new SfxText("") { // Use SfxText for ScalaFX Text
       font = Font.font("Consolas", 25)
       fill = Color.White
     }
 
-    val blinkText = new Text(underscore) {
+    val blinkText = new SfxText(underscore) { // Use SfxText for ScalaFX Text
       font = Font.font("Arial", 28)
       fill = Color.Beige
       opacity = 0.0
