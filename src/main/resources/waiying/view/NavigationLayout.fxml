@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ButtonBar?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+
+<AnchorPane prefHeight="650.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.NavigationController">
+    <children>
+        <HBox fx:id="NavigationHeader" alignment="CENTER_LEFT" layoutX="-2.0" layoutY="-1.0" prefHeight="79.0" prefWidth="1200.0">
+            <children>
+                <ImageView fx:id="logoImageView" fitHeight="57.0" fitWidth="77.0" onMouseClicked="#handleDashboardClick" pickOnBounds="true" preserveRatio="true">
+                    <image>
+                        <Image url="@../../images/Logo.png" />
+                    </image>
+                    <HBox.margin>
+                        <Insets left="15.0" right="10.0" />
+                    </HBox.margin>
+                </ImageView>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="cropManagementButton" onMouseClicked="#handleCropManagementClick" prefHeight="60.0"> <buttons>
+                        <ImageView fitHeight="43.0" fitWidth="31.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/CropManagement.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Crop Management" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="gardenLayoutButton" onMouseClicked="#handleGardenLayoutClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/GardenLayout.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Garden Layout" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="taskSchedulerButton" onMouseClicked="#handleTaskSchedulerClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="34.0" fitWidth="26.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/TaskScheduler.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Task Scheduler" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="healthDiaryButton" onMouseClicked="#handleHealthDiaryClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="63.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/HealthDiary.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Health Diary" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="inventoryManagementButton" onMouseClicked="#handleInventoryManagementClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="36.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/InventoryManagement.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Inventory Management" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="userManagementButton" onMouseClicked="#handleUserManagementClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="42.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/UserManagement.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="User Management" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+                <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
+                    <ButtonBar fx:id="logoutButton" onMouseClicked="#handleLogoutClick" prefHeight="40.0"> <buttons>
+                        <ImageView fitHeight="64.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../images/Logout.png" />
+                            </image>
+                        </ImageView>
+                        <Label styleClass="wrapped-header-label" text="Logout" />
+                    </buttons>
+                    </ButtonBar>
+                </children>
+                </HBox>
+            </children>
+        </HBox>
+    </children>
+</AnchorPane>

@@ -30,8 +30,10 @@ object MainApp extends JFXApp3:
     rootPane = Option(rootLayout) // Initialize global root pane with the loaded layout
 
     primaryStage.title = "Ying's Urban Farming Management System"
-    primaryStage.minWidth = 1100
-    primaryStage.minHeight = 600
+    primaryStage.minWidth = 1200
+    primaryStage.minHeight = 650
+    primaryStage.maxWidth = 1200
+    primaryStage.maxHeight = 650
     primaryStage.scene = new Scene(rootLayout)
 
     stage = primaryStage // Set the JFXApp3 stage

@@ -44,8 +44,15 @@
 /* ========================================================================== */
 /* 2. HEADER STYLES (TOP BAR)                                                 */
 /* ========================================================================== */
-#headerHBox { /* Targeting the HBox with fx:id="headerHBox" */
-    -fx-background-color: #F8ECC2;
+#headerHBox { /* Targeting the HBox with fx:id="headerHBox" if it exists elsewhere */
+    -fx-background-color: #F8ECC2; /* Original simple background */
+}
+
+/* Specific styles for the top navigation HBox */
+#NavigationHeader { /* Targeting the HBox with fx:id="NavigationHeader" from your FXML */
+    -fx-background-color: #F8ECC2; /* Still the same header background */
+    -fx-spacing: 5px; /* Reduced spacing here, as HBox.hgrow will add flexible space */
+    -fx-padding: 5px 0; /* Add vertical padding to the header bar */
 }
 
 /* Styles for the main application title in the header */
@@ -68,6 +75,46 @@
 .header-logout:hover {
     -fx-underline: true;
     -fx-cursor: hand;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2.1. NAVIGATION ITEM STYLES (Specific to the provided FXML header)         */
+/* -------------------------------------------------------------------------- */
+
+/* Styles for the ButtonBar containing the image and label for each navigation item */
+.button-bar { /* Targets all ButtonBar elements */
+    -fx-background-color: transparent; /* Make them invisible initially */
+    -fx-alignment: center; /* Center content horizontally within the button bar */
+    -fx-padding: 5px 0px; /* Adjusted padding around the content, try 0 for tight fit */
+    -fx-min-width: 60px; /* Minimum width for the button bar itself */
+}
+
+.button-bar:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2); /* Subtle highlight on hover */
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+/* Styles for the labels within each navigation item that need to wrap */
+.wrapped-header-label {
+    -fx-wrap-text: true; /* Crucial: Enables text wrapping */
+    -fx-pref-width: 80px; /* <<<<<<<<<<<<< INCREASED THIS VALUE - TUNE AGAIN! >>>>>>>>>>>> */
+    /* Start with 80px. If still truncating, increase gradually (e.g., 85px, 90px). */
+    /* If it's *still* on one line, you might need to *decrease* it slightly
+       to force the wrap after "Crop" or "Task". */
+    -fx-text-alignment: center; /* Centers the wrapped text horizontally within the label's bounds */
+    -fx-alignment: center;      /* Centers the label's content itself */
+    -fx-font-size: 11px;        /* Keeping this at 11px for now, as it appeared in your target image. */
+    -fx-font-weight: bold;      /* Keep it bold as in the example */
+    -fx-text-fill: #333333;     /* Dark grey text for readability */
+    -fx-padding: 2px 0 0 0;     /* Small top padding for text below image */
+}
+
+/* Adjustments for the image within the button bar */
+.button-bar .image-view {
+    -fx-fit-width: 35px;  /* Standardize icon size */
+    -fx-fit-height: 35px; /* Standardize icon size */
+    -fx-preserve-ratio: true;
 }
 
 
@@ -151,6 +198,14 @@
     -fx-font-weight: bold;
     -fx-text-fill: #000000; /* Black text as in screenshot, textFill moved from FXML */
     -fx-padding: 5px 0 0 0; /* Padding between image and text */
+
+    /* --- ADDED FOR TEXT WRAPPING --- */
+    -fx-wrap-text: true; /* Enable text wrapping */
+    -fx-pref-width: 100px; /* **ADJUST THIS VALUE** based on your font and desired break point */
+    /* For "Crop Management" to break like "Crop\nManagement" */
+    /* or "Inventory\nManagement". Experiment with this number. */
+    -fx-text-alignment: center; /* Center the wrapped text horizontally */
+    -fx-alignment: center;      /* Center the label's content (helpful for labels with graphics) */
 }
 
 /* Ensure the VBox inside each module pane keeps content centered */
