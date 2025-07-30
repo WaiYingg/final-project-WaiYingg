@@ -7,8 +7,7 @@ import scalafx.scene.Scene
 import scalafx.Includes.*
 import scalafx.stage.Modality.ApplicationModal
 import scalafx.stage.Stage
-import waiying.view.AboutController
-import waiying.view.{LoginController, DashboardController} // Import controllers
+import waiying.view.{AboutController, LoginController, DashboardController, CropManagementController} // Import CropManagementController
 
 import java.net.URL
 
@@ -101,6 +100,26 @@ object MainApp extends JFXApp3:
 
     rootPane.foreach(_.setCenter(pane))
     primaryStage.title = "Urban Farming System - Sign Up"
+  }
+
+  /**
+   * Shows the Crop Management scene in the center of the root layout.
+   * This method loads YourMainScreen.fxml, which is controlled by CropManagementController.
+   */
+  def showCropManagement(): Unit = {
+    val cropManagementResource: URL = getClass.getResource("/waiying/view/CropManagement.fxml") // Assuming this FXML is in resources root
+    if (cropManagementResource == null) {
+      throw new RuntimeException("YourMainScreen.fxml not found! Please ensure it's in src/main/resources/")
+    }
+    val loader = new FXMLLoader(cropManagementResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+
+    // Optionally get the controller if you need to pass data or initialize further
+    // val controller = loader.getController[CropManagementController]()
+    // controller.setMainApp(this) // If CropManagementController needs MainApp reference
+
+    rootPane.foreach(_.setCenter(pane))
+    primaryStage.title = "Urban Farming System - Crop Management"
   }
 
   def showAbout(): Boolean = {

@@ -231,3 +231,18 @@
     -fx-padding: 5px;
 }
 */
+
+/* Styles for dynamically created crop status labels in the right panel */
+.crop-status-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333;
+    -fx-padding: 5px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity; /* Allow labels to expand */
+}
+
+.crop-status-label:hover {
+    -fx-background-color: rgba(0, 0, 0, 0.1); /* Subtle hover effect */
+}

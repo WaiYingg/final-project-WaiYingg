@@ -6,95 +6,74 @@ import javafx.scene.input.MouseEvent
 import java.net.URL
 import java.util.ResourceBundle
 import scalafx.application.Platform
-import scalafx.stage.Stage
+import scalafx.stage.Stage // This import is fine if you need ScalaFX Stage elsewhere, but not for direct casting here
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
-import scalafx.Includes._ // Keep this for implicit conversions where needed
+import scalafx.Includes._
+import waiying.MainApp // Import MainApp object
 
 class DashboardController extends Initializable {
 
-  // Explicitly declare FXML injected fields as JavaFX types and use @FXML
   @FXML private var dateTimeLabel: javafx.scene.control.Label = _
   @FXML private var logoutLabel: javafx.scene.control.Label = _
   @FXML private var waterTomatoCheckBox: javafx.scene.control.CheckBox = _
   @FXML private var waterSpinachCheckBox: javafx.scene.control.CheckBox = _
 
-  // The root pane reference, useful for getting the stage
-  // If your AnchorPane in FXML had fx:id="rootPane", you would annotate it:
-  // @FXML private var rootPane: javafx.scene.layout.AnchorPane = _
-
-  /**
-   * Initializes the controller class. This method is automatically called
-   * after the FXML file has been loaded.
-   */
   override def initialize(location: URL, resources: ResourceBundle): Unit = {
-    // When accessing these, you can either use their JavaFX methods directly (e.g., .setText())
-    // or rely on scalafx.Includes._ for implicit conversions to ScalaFX types (e.g., .text =).
-    // The latter is generally preferred for idiomatic ScalaFX.
-
     updateDateTime()
     startDateTimeUpdater()
   }
 
-  /**
-   * Updates the dateTimeLabel with the current date and time.
-   */
   private def updateDateTime(): Unit = {
     val now = LocalDateTime.now()
     val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM dd, yyyy HH:mm:ss")
     Platform.runLater {
       if (dateTimeLabel != null) {
-        dateTimeLabel.setText(now.format(formatter)) // Using setText for JavaFX Label
+        dateTimeLabel.setText(now.format(formatter))
       }
     }
   }
 
-  /**
-   * Starts a background thread to update the date and time label every second.
-   */
   private def startDateTimeUpdater(): Unit = {
     Future {
       while (true) {
         updateDateTime()
-        Thread.sleep(1000) // Update every second
+        Thread.sleep(1000)
       }
     }
   }
 
-  /**
-   * Handles the logout click event.
-   */
-  @FXML // It's good practice to annotate event handlers with @FXML
+  @FXML
   def handleLogoutClick(event: MouseEvent): Unit = {
     println("Logout clicked!")
-    val sourceNode = event.getSource.asInstanceOf[javafx.scene.Node]
-    val currentStage = sourceNode.getScene.getWindow.asInstanceOf[Stage] // Cast to ScalaFX Stage
-    currentStage.close()
+    // Get the JavaFX Stage from the event source's scene's window
+    val currentJavaFXStage = event.getSource.asInstanceOf[javafx.scene.Node].getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+    // Now convert it to ScalaFX Stage using implicit conversion from scalafx.Includes._
+    val currentScalaFXStage: Stage = currentJavaFXStage
+    currentScalaFXStage.close()
     // In a real application, you might want to navigate back to the login screen
-    // For example, if you had a reference to MainApp:
-    // MainApp.showLogin()
+    // MainApp.showLogin() // Example
   }
 
-  /**
-   * Handles the reminder checkbox checked event.
-   */
   @FXML
-  def handleReminderChecked(event: javafx.event.ActionEvent): Unit = { // Use JavaFX ActionEvent
+  def handleReminderChecked(event: javafx.event.ActionEvent): Unit = {
     val source = event.getSource.asInstanceOf[javafx.scene.control.CheckBox]
-    println(s"Reminder '${source.getText}' checked: ${source.isSelected}") // Use getText and isSelected
-    // Implement logic for when a reminder is checked/unchecked
+    println(s"Reminder '${source.getText}' checked: ${source.isSelected}")
   }
 
   /**
    * Handles the Crop Management module click.
+   * Now calls MainApp.showCropManagement() for centralized navigation.
    */
   @FXML
   def handleCropManagementClick(event: MouseEvent): Unit = {
-    println("Crop Management clicked!")
-    // Navigation logic would go here, likely calling a method on MainApp
-    // Example: MainApp.showCropManagement()
+    println("Crop Management clicked! Requesting navigation to Crop Management page via MainApp.")
+    // Directly call the centralized navigation method in MainApp.
+    // The MainApp object holds the primary stage and manages scene changes.
+    // No need to get the current stage or set its root here.
+    MainApp.showCropManagement()
   }
 
   @FXML def handleGardenLayoutClick(event: MouseEvent): Unit = { println("Garden Layout clicked!") }
