@@ -47,7 +47,7 @@
                                     <Insets right="40.0" top="60.0" />
                                 </VBox.margin>
                                 <image>
-                                    <Image url="@/images/Logo.png" />
+                                    <Image url="@../../images/Logo.png" />
                                 </image>
                             </ImageView>
                         </children>
@@ -71,8 +71,8 @@
                             <!-- NEW: HBox to place text and button on the same line with reduced spacing -->
                             <HBox alignment="CENTER_LEFT" spacing="5.0">
                                 <children>
-                                    <Text fx:id="dontHaveAccountText" strokeType="OUTSIDE" strokeWidth="0.0" text="Don't have an account?"  />
-                                    <Button fx:id="signUpButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="60.0" text="Sign Up" onAction="#handleSignUp"  />
+                                    <Text fx:id="dontHaveAccountText" strokeType="OUTSIDE" strokeWidth="0.0" text="Don't have an account?" />
+                                    <Button fx:id="signUpButton" mnemonicParsing="false" onAction="#handleSignUp" prefHeight="25.0" prefWidth="60.0" text="Sign Up" />
                                 </children>
                             </HBox>
                             <Label fx:id="errorMessageLabel" textFill="red" visible="false" />

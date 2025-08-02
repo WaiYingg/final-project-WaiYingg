@@ -24,6 +24,9 @@ import scalafx.scene.paint.Color
 import scalafx.scene.text.{Font, Text => SfxText} // Alias ScalaFX Text to avoid conflict
 import scalafx.util.Duration
 import scala.util.Random
+import waiying.model.User
+import waiying.util.Database.given
+import waiying.MainApp // <--- IMPORT MainApp HERE
 
 class SignUpController {
 
@@ -156,65 +159,52 @@ class SignUpController {
   @FXML
   def handleSignUp(event: ActionEvent): Unit = {
     if (isInputValid()) {
-      println("✅ Sign Up form is valid!")
-      // Here, you would typically send the user data to a backend service for registration.
-      // For now, we'll just show a success message.
-      val javaFxOwnerStage: javafx.stage.Stage = signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
-      val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
+      val fullName = fullNameField.getText
+      val phoneNumber = Option(phoneNumberField.getText).filter(_.nonEmpty)
+      val email = emailField.getText
+      val password = passwordField.getText
 
-      new Alert(AlertType.Information) {
-        initOwner(scalaFxOwnerStage)
-        title = "Sign Up Successful!"
-        headerText = "Account Created"
-        contentText = s"Welcome, ${fullNameField.getText}! Your account has been created."
-      }.showAndWait()
+      // Check for duplicate email
+      if (User.findByEmail(email).isDefined) {
+        showError("Email Already Used", "The provided email is already registered. Please login or use a different email.")
+        return
+      }
 
-      // After successful sign-up, you might want to navigate back to the login page
-      // or directly to the main application dashboard.
-      handleBackToLogin(null) // Navigate back to login
-    } else {
-      println("❌ Sign Up form has validation errors.")
-      // Error message is already displayed by isInputValid()
+      val created = User.create(fullName, phoneNumber, email, password)
+
+      if (created) {
+        val scalaFxOwnerStage = new Stage(signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage])
+        new Alert(AlertType.Information) {
+          initOwner(scalaFxOwnerStage)
+          title = "Sign Up Successful!"
+          headerText = "Account Created"
+          contentText = s"Welcome, $fullName! Your account has been created."
+        }.showAndWait()
+
+        // After successful sign-up, navigate back to login using MainApp
+        handleBackToLogin(null) // Call the existing method that now uses MainApp
+      } else {
+        showError("Registration Failed", "An error occurred while creating your account. Please try again.")
+      }
     }
+  }
+
+  private def showError(title: String, message: String): Unit = {
+    val scalaFxOwnerStage = new Stage(signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage])
+    val alert = new Alert(AlertType.Error)
+    alert.initOwner(scalaFxOwnerStage)
+    alert.setTitle(title)
+    alert.setHeaderText(title)
+    alert.setContentText(message)
+    alert.showAndWait()
   }
 
   @FXML
   def handleBackToLogin(event: MouseEvent): Unit = {
-    println("Navigating back to Login page.")
-    try {
-      // Corrected FXML path from "LoginView.fxml" to "Login.fxml"
-      val resource = getClass.getResource("/waiying/view/Login.fxml")
-      if (resource == null) {
-        throw new Exception("Login.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
-      }
-      val loader = new FXMLLoader(resource)
-      // Explicitly cast to JavaFX AnchorPane and then wrap in ScalaFX AnchorPane
-      val javaFxLoginPane: javafx.scene.layout.AnchorPane = loader.load()
-      val loginPane: SfxAnchorPane = new SfxAnchorPane(javaFxLoginPane)
-
-
-      val currentStage = backToLoginText.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
-      currentStage.setScene(new Scene(loginPane))
-      currentStage.setTitle("Urban Farming Management System - Login")
-
-      // Dispose of resources if the LoginController has a dispose method
-      // (You might need to pass the controller instance if you want to call its dispose method)
-      // val loginController = loader.getController[LoginController]()
-      // if (loginController != null) loginController.dispose()
-
-    } catch {
-      case e: Exception =>
-        println(s"Error loading Login page: ${e.getMessage}")
-        e.printStackTrace()
-        val javaFxOwnerStage: javafx.stage.Stage = backToLoginText.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
-        val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
-        new Alert(AlertType.Error) {
-          initOwner(scalaFxOwnerStage)
-          title = "Navigation Error"
-          headerText = "Could not open Login page"
-          contentText = s"An error occurred: ${e.getMessage}. Please check the FXML path."
-        }.showAndWait()
-    }
+    println("Navigating back to Login page via MainApp.showLogin().")
+    // --- CHANGED: Use MainApp to show Login ---
+    MainApp.showLogin()
+    // No need to manually load FXML or change scene/title here, MainApp does it
   }
 
   // Reusing the welcome text animation from LoginController

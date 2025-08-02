@@ -1,144 +1,219 @@
 package waiying
 
 import javafx.fxml.FXMLLoader
+import javafx.scene.Scene
+import javafx.scene.layout.{VBox, AnchorPane}
+import javafx.stage.{Modality, Stage}
+import waiying.model.{Crop, Task} // Import Task model
+import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController} // Import new task controllers
+import waiying.util.Database
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
-import scalafx.scene.Scene
 import scalafx.Includes.*
 import scalafx.stage.Modality.ApplicationModal
-import scalafx.stage.Stage
-import waiying.view.{AboutController, LoginController, DashboardController, CropManagementController} // Import CropManagementController
-
+import scalafx.collections.ObservableBuffer
 import java.net.URL
+import java.time.LocalDate
+import scala.util.control.NonFatal
+
 
 object MainApp extends JFXApp3:
-  var rootPane: Option[javafx.scene.layout.BorderPane] = None // Global reference to root layout
-  private var primaryStage: PrimaryStage = _ // Reference to the primary stage
 
-  override def start(): Unit = {
-    // Store the primary stage reference
-    primaryStage = new PrimaryStage()
+  // 🟢 Set up database and initialize tables
+  Database.setupDB()
 
+  // 🟢 Global data
+  var cropData: ObservableBuffer[Crop] = ObservableBuffer.empty[Crop]
+  var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
+
+  refreshCropData()
+  refreshTaskData() // NEW: Load task data on startup
+
+  // 🟢 Root layout reference
+  var rootPane: Option[javafx.scene.layout.BorderPane] = None
+
+  override def start(): Unit =
     val rootLayoutResource: URL = getClass.getResource("/waiying/view/rootLayout.fxml")
-    if (rootLayoutResource == null) {
-      throw new RuntimeException("rootLayout.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
-    }
-
     val loader = new FXMLLoader(rootLayoutResource)
     val rootLayout = loader.load[javafx.scene.layout.BorderPane]()
-    rootPane = Option(rootLayout) // Initialize global root pane with the loaded layout
-
-    primaryStage.title = "Ying's Urban Farming Management System"
-    primaryStage.minWidth = 1200
-    primaryStage.minHeight = 650
-    primaryStage.maxWidth = 1200
-    primaryStage.maxHeight = 650
-    primaryStage.scene = new Scene(rootLayout)
-
-    stage = primaryStage // Set the JFXApp3 stage
-
-    showLogin() // Load login as the first window
-  }
+    rootPane = Option(loader.getRoot[javafx.scene.layout.BorderPane]())
+    stage = new PrimaryStage():
+      title = "Ying's Urban Farming Management System"
+      minWidth = 1200
+      minHeight = 700
+      maxWidth = 1200
+      maxHeight = 700
+      scene = new Scene(rootLayout) // Corrected Scene instantiation
+    showLogin()
 
   /**
-   * Shows the login scene in the center of the root layout.
-   * This method also passes a reference to MainApp to the LoginController
-   * so it can call navigation methods on MainApp.
+   * Fetches all crop data from the database and updates the global ObservableBuffer.
    */
-  def showLogin(): Unit = {
-    val loginResource: URL = getClass.getResource("/waiying/view/Login.fxml")
-    if (loginResource == null) {
-      throw new RuntimeException("Login.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
-    }
-    val loader = new FXMLLoader(loginResource)
+  def refreshCropData(): Unit =
+    println("🔄 Refreshing crop data from database...")
+    cropData.clear()
+    cropData ++= Crop.findAll()
+
+  /**
+   * NEW: Fetches all task data from the database and updates the global ObservableBuffer.
+   */
+  def refreshTaskData(): Unit =
+    println("🔄 Refreshing task data from database...")
+    taskData.clear()
+    taskData ++= Task.findAll()
+
+  // 🟢 Screen navigation methods
+  def showLogin(): Unit =
+    val login = getClass.getResource("/waiying/view/Login.fxml")
+    val loader = new FXMLLoader(login)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
-
-    // Get the controller and set a reference to MainApp
-    val controller = loader.getController[LoginController]()
-    // You would typically pass a callback or a more specific interface
-    // For simplicity, we'll assume LoginController can take a MainApp reference.
-    // If LoginController needs a reference to MainApp, you would add a setter in LoginController:
-    // controller.setMainApp(this) // This requires a `setMainApp` method in LoginController
-
     rootPane.foreach(_.setCenter(pane))
-    primaryStage.title = "Urban Farming System - Login"
-  }
 
-  /**
-   * Shows the dashboard scene in the center of the root layout.
-   */
-  def showDashboard(): Unit = {
-    val dashboardResource: URL = getClass.getResource("/waiying/view/Dashboard.fxml")
-    if (dashboardResource == null) {
-      throw new RuntimeException("Dashboard.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
-    }
+  def showDashboard(): Unit =
+    val dashboardResource = getClass.getResource("/waiying/view/Dashboard.fxml")
+    if dashboardResource == null then
+      throw new RuntimeException("Dashboard.fxml not found! Check path and build config.")
+
     val loader = new FXMLLoader(dashboardResource)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
-
-    // Optionally get the controller if you need to pass data or initialize further
-    // val controller = loader.getController[DashboardController]()
-    // controller.setMainApp(this) // If DashboardController needs MainApp reference
-
     rootPane.foreach(_.setCenter(pane))
-    primaryStage.title = "Urban Farming System - Dashboard"
-  }
+    stage.title = "Urban Farming System - Dashboard"
+    println("➡️  Navigated to Dashboard")
 
-  /**
-   * Shows the sign-up scene in the center of the root layout.
-   */
-  def showSignUp(): Unit = {
-    val signUpResource: URL = getClass.getResource("/waiying/view/SignUp.fxml")
-    if (signUpResource == null) {
-      throw new RuntimeException("SignUp.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
-    }
+  def showSignUp(): Unit =
+    val signUpResource = getClass.getResource("/waiying/view/SignUp.fxml")
+    if signUpResource == null then
+      throw new RuntimeException("SignUp.fxml not found! Check path and build config.")
+
     val loader = new FXMLLoader(signUpResource)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
-
-    // Optionally get the controller if you need to pass data or initialize further
-    // val controller = loader.getController[SignUpController]() // Assuming you have a SignUpController
-    // controller.setMainApp(this) // If SignUpController needs MainApp reference
-
     rootPane.foreach(_.setCenter(pane))
-    primaryStage.title = "Urban Farming System - Sign Up"
-  }
+    stage.title = "Urban Farming System - Sign Up"
+    println("➡️  Navigated to Sign Up")
+
+  def showCropManagement(): Unit =
+    val cropResource = getClass.getResource("/waiying/view/CropManagement.fxml")
+    if cropResource == null then
+      throw new RuntimeException("CropManagement.fxml not found! Check path and build config.")
+
+    val loader = new FXMLLoader(cropResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+    rootPane.foreach(_.setCenter(pane))
+    stage.title = "Urban Farming System - Crop Management"
+    println("➡️  Navigated to Crop Management")
 
   /**
-   * Shows the Crop Management scene in the center of the root layout.
-   * This method loads YourMainScreen.fxml, which is controlled by CropManagementController.
+   * NEW: Displays the main Task Scheduler screen.
    */
-  def showCropManagement(): Unit = {
-    val cropManagementResource: URL = getClass.getResource("/waiying/view/CropManagement.fxml") // Assuming this FXML is in resources root
-    if (cropManagementResource == null) {
-      throw new RuntimeException("YourMainScreen.fxml not found! Please ensure it's in src/main/resources/")
+  def showTaskScheduler(): Unit = {
+    val taskSchedulerResource = getClass.getResource("/waiying/view/TaskScheduler.fxml")
+    if (taskSchedulerResource == null) {
+      throw new RuntimeException("TaskScheduler.fxml not found! Check path and build config.")
     }
-    val loader = new FXMLLoader(cropManagementResource)
+    val loader = new FXMLLoader(taskSchedulerResource)
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
-
-    // Optionally get the controller if you need to pass data or initialize further
-    // val controller = loader.getController[CropManagementController]()
-    // controller.setMainApp(this) // If CropManagementController needs MainApp reference
-
     rootPane.foreach(_.setCenter(pane))
-    primaryStage.title = "Urban Farming System - Crop Management"
+    stage.title = "Urban Farming System - Task Scheduler"
+    println("➡️  Navigated to Task Scheduler")
   }
 
-  def showAbout(): Boolean = {
-    val about = getClass.getResource("/waiying/view/About.fxml")
-    if (about == null) {
-      throw new RuntimeException("About.fxml not found! Please ensure it's in src/main/resources/waiying/view/")
+
+  // 🟢 Dialogs and popups
+  def showCropEdit(crop: Option[Crop]): Boolean =
+    try {
+      val loader = new FXMLLoader(getClass.getResource("/waiying/view/CropEdit.fxml"))
+      val page = loader.load[javafx.scene.layout.VBox]()
+
+      val dialogStage = new Stage()
+      dialogStage.title = if (crop.isDefined) "Edit Crop" else "Add New Crop"
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(stage.delegate)
+      val scene = new Scene(page)
+      dialogStage.setScene(scene.delegate)
+
+      val controller = loader.getController[CropEditController]()
+      controller.setDialogStage(dialogStage)
+      crop.foreach(controller.setCrop)
+
+      dialogStage.showAndWait()
+
+      if (controller.isOkClicked) {
+        val updatedCrop = controller.getCrop.get
+        updatedCrop.save()
+        refreshCropData()
+        true
+      } else {
+        false
+      }
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
+          initOwner(stage)
+          title = "Error"
+          headerText = "Could not load dialog"
+          contentText = s"Error loading CropEditDialog.fxml: ${e.getMessage}"
+        }.showAndWait()
+        false
     }
+
+  /**
+   * Opens a dialog to add or edit a Task.
+   *
+   * @param taskOpt The Task to edit, or None for a new task.
+   * @return true if the user clicked OK, false otherwise.
+   */
+  def showTaskEditDialog(taskOpt: Option[Task]): Boolean = {
+    try {
+      // Load the FXML and controller for the dialog
+      val loader = new FXMLLoader(getClass.getResource("/waiying/view/TaskSchedulerEdit.fxml"))
+      val page = loader.load[javafx.scene.layout.VBox]()
+      val controller = loader.getController[waiying.view.TaskSchedulerEditController]()
+
+      val dialogStage = new Stage()
+      dialogStage.title = if (taskOpt.isEmpty) "Add New Task" else "Edit Task"
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(stage.delegate)
+      val scene = new Scene(page)
+      dialogStage.setScene(scene.delegate)
+
+      // Set the task for the controller and show the dialog
+      controller.setDialogStage(dialogStage)
+      controller.setTask(taskOpt)
+
+      dialogStage.showAndWait()
+
+      controller.getIsOkClicked // Return the result of the dialog
+
+    } catch {
+      case e: Exception => // Corrected to catch a general Exception
+        e.printStackTrace()
+        new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
+          initOwner(stage)
+          title = "Error"
+          headerText = "Could not load Task dialog"
+          contentText = s"Error loading TaskSchedulerEdit.fxml: ${e.getMessage}"
+        }.showAndWait()
+        false
+    }
+  }
+
+  def showAbout(): Boolean =
+    val about = getClass.getResource("/waiying/view/About.fxml")
+    if about == null then
+      throw new RuntimeException("About.fxml not found! Check path and build config.")
+
     val loader = new FXMLLoader(about)
     loader.load()
     val pane = loader.getRoot[javafx.scene.control.SplitPane]()
 
     val mywindow = new Stage()
-    mywindow.initOwner(primaryStage) // Use the stored primaryStage
+    mywindow.initOwner(stage)
     mywindow.initModality(ApplicationModal)
     mywindow.title = "About"
-    mywindow.scene = new Scene(pane) // Direct constructor
+    mywindow.scene = new Scene(pane)
 
     val ctrl = loader.getController[AboutController]()
     ctrl.stage = Option(mywindow)
-    mywindow.showAndWait() //pop up
+    mywindow.showAndWait()
     ctrl.okClicked
-  }

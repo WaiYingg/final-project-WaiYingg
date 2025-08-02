@@ -1,346 +1,165 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.fxml.Initializable
-import javafx.scene.control.{Button, DatePicker, Label, Spinner, TextArea, TextField}
+import javafx.scene.control.{Button, Label}
 import javafx.scene.layout.{HBox, VBox}
-import javafx.scene.input.MouseEvent
-import javafx.stage.FileChooser
-
-import java.net.URL
-import java.time.LocalDate
-import java.util.ResourceBundle
-import scala.collection.mutable.ListBuffer
-
-// ScalaFX imports for reactive properties and implicit conversions
-import scalafx.Includes._
-import scalafx.beans.property.{ObjectProperty, StringProperty}
-import scalafx.collections.ObservableBuffer
+import javafx.scene.text.Text
+import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
-import scalafx.stage.FileChooser.ExtensionFilter // Ensure this is scalafx.stage.FileChooser.ExtensionFilter
-
-// Explicitly import JavaFX SpinnerValueFactory for clarity and to resolve ambiguity
-import javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory
-
+import waiying.MainApp
 import waiying.model.Crop
+import javafx.event.ActionEvent
+import javafx.scene.image.{Image, ImageView}
+import java.time.LocalDate
+import java.io.File
+import scalafx.scene.paint.Color // Import for setting text fill color
 
-/**
- * Controller for the main application screen, managing crop management features.
- * Implements dynamic form updates for adding and editing crop details.
- */
-class CropManagementController extends Initializable {
+class CropManagementController:
 
-  // --- FXML Injected UI Elements ---
-
-  // Form Fields
-  @FXML private var formTitleLabel: Label = _
-  @FXML private var cropNameField: TextField = _
-  @FXML private var plantingDateField: DatePicker = _
-  @FXML private var harvestDateField: DatePicker = _
-  @FXML private var wateringFreqSpinner: Spinner[Integer] = _
-  @FXML private var fertilizerInfoArea: TextArea = _
-  @FXML private var imagePathField: TextField = _
-  @FXML private var browseImageButton: Button = _
-
-  // Form Action Buttons
-  @FXML private var saveButton: Button = _
-  @FXML private var cancelButton: Button = _
-
-  // Left Panel Buttons
+  @FXML private var cropOverviewVBox: VBox = _
+  @FXML private var cropStatusListVBox: VBox = _
   @FXML private var addNewCropButton: Button = _
   @FXML private var editCropButton: Button = _
   @FXML private var deleteCropButton: Button = _
 
-  // Right Panel - Crop Status Overview
-  @FXML private var cropStatusListVBox: VBox = _
+  private var selectedCrop: Option[Crop] = None
+  private var currentlyHighlightedCard: Option[VBox] = None
 
-  // Center Panel - Selected Crop Details Display
-  @FXML private var selectedCropDetailsVBox: VBox = _
-  @FXML private var detailNameLabel: Label = _
-  @FXML private var detailStatusLabel: Label = _
-  @FXML private var detailNextWateringLabel: Label = _
+  def initialize(): Unit =
+    refreshCropOverview()
+    editCropButton.setDisable(true)
+    deleteCropButton.setDisable(true)
+    cropOverviewVBox.setStyle("-fx-border-color: transparent;")
 
-  // --- Internal State ---
-
-  // Simulated in-memory database of crops
-  private val allCrops: ObservableBuffer[Crop] = ObservableBuffer(
-    Crop("c1", "Lettuce", LocalDate.of(2024, 5, 1), LocalDate.of(2024, 7, 1), 2, "Standard organic fertilizer", None, "Healthy"),
-    Crop("c2", "Tomato", LocalDate.of(2024, 4, 15), LocalDate.of(2024, 8, 1), 3, "High potassium fertilizer", None, "Needs Water"),
-    Crop("c3", "Spinach", LocalDate.of(2024, 6, 10), LocalDate.of(2024, 7, 15), 1, "Nitrogen rich compost", None, "Overdue")
-  )
-
-  // Reactive property to hold the currently selected crop for editing
-  private val currentEditingCrop: ObjectProperty[Option[Crop]] = ObjectProperty(None)
-
-  // --- Initialization ---
-
-  override def initialize(location: URL, resources: ResourceBundle): Unit = {
-    println("CropManagementController initialized.")
-
-    // Initialize spinner value factory
-    // Fix 1: Use the fully qualified JavaFX class for IntegerSpinnerValueFactory
-    val valueFactory = new IntegerSpinnerValueFactory(1, 30, 7)
-    wateringFreqSpinner.setValueFactory(valueFactory)
-
-    // Listen for changes in currentEditingCrop to update UI state
-    currentEditingCrop.onChange { (_, _, newValue) =>
-      updateFormFields(newValue)
-      editCropButton.disable = newValue.isEmpty
-      deleteCropButton.disable = newValue.isEmpty
-    }
-
-    // Initial UI setup
-    clearForm()
-    refreshCropStatusList()
-    updateSelectedCropDetails(None)
-  }
-
-  // --- UI Update Methods ---
+    addNewCropButton.setOnAction((_) => handleAddNewCrop())
+    editCropButton.setOnAction((_) => handleEditCrop())
+    deleteCropButton.setOnAction((_) => handleDeleteCrop())
 
   /**
-   * Populates the form fields with data from a given Crop, or clears them if None.
-   * @param cropOption An Option containing the Crop to display, or None to clear.
+   * Refreshes the UI by clearing existing nodes and repopulating them
+   * from the data source (now the database via MainApp.cropData).
    */
-  private def updateFormFields(cropOption: Option[Crop]): Unit = {
-    cropOption match {
-      case Some(crop) =>
-        formTitleLabel.setText(s"Edit Crop Entry: ${crop.name}")
-        cropNameField.setText(crop.name)
-        plantingDateField.setValue(crop.plantingDate)
-        harvestDateField.setValue(crop.harvestDate)
-        wateringFreqSpinner.getValueFactory.setValue(crop.wateringFrequencyDays)
-        fertilizerInfoArea.setText(crop.fertilizerInfo)
-        imagePathField.setText(crop.imageUrl.getOrElse(""))
-        updateSelectedCropDetails(Some(crop))
-      case None =>
-        formTitleLabel.setText("Add New Crop Entry")
-        cropNameField.clear()
-        plantingDateField.setValue(null)
-        harvestDateField.setValue(null)
-        wateringFreqSpinner.getValueFactory.setValue(7)
-        fertilizerInfoArea.clear()
-        imagePathField.clear()
-        updateSelectedCropDetails(None)
-    }
-  }
-
-  /**
-   * Clears all form fields and resets to "Add New Crop" mode.
-   */
-  private def clearForm(): Unit = {
-    currentEditingCrop.value = None
-  }
-
-  /**
-   * Refreshes the list of crops in the right panel (Crop Status Overview).
-   * Makes each crop status clickable to load details.
-   */
-  private def refreshCropStatusList(): Unit = {
+  private def refreshCropOverview(): Unit =
+    cropOverviewVBox.getChildren.clear()
     cropStatusListVBox.getChildren.clear()
+    selectedCrop = None
+    currentlyHighlightedCard = None
+    editCropButton.setDisable(true)
+    deleteCropButton.setDisable(true)
 
-    allCrops.foreach { crop =>
-      val statusEmoji = crop.status match {
-        case "Healthy" => "🟢"
-        case "Needs Water" => "🟠"
-        case "Overdue" => "🔴"
-        case _ => "⚪"
-      }
-      val cropLabel = new Label(s"${crop.name} ${statusEmoji} ${crop.status}")
-      cropLabel.getStyleClass.add("crop-status-label")
+    for crop <- MainApp.cropData do
+      val card = new VBox()
+      val unselectedStyle = "-fx-background-color: #e8f5e9; -fx-padding: 10; -fx-border-color: #c8e6c9; -fx-border-width: 1; -fx-cursor: hand; -fx-background-radius: 5; -fx-border-radius: 5;"
+      val selectedStyle = "-fx-background-color: #b2dfdb; -fx-padding: 10; -fx-border-color: #00796b; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.0, 0, 0); -fx-cursor: hand; -fx-background-radius: 5; -fx-border-radius: 5;"
 
-      cropLabel.setUserData(crop.id)
+      card.setStyle(unselectedStyle)
+      card.setSpacing(5)
+      VBox.setMargin(card, new javafx.geometry.Insets(5, 0, 5, 0))
 
-      cropLabel.onMouseClicked = (event: MouseEvent) => {
-        val clickedId = cropLabel.getUserData.asInstanceOf[String]
-        allCrops.find(_.id == clickedId).foreach { selected =>
-          currentEditingCrop.value = Some(selected)
+      val nameLabel = new Label(s"🌿 Name: ${crop.name}")
+      nameLabel.setStyle("-fx-font-weight: bold;")
+      val statusLabel = new Label(s"Status: ${crop.status}")
+      val dateLabel = new Label(s"Next Watering: ${crop.nextWateringDate}")
+      val fertLabel = new Label(s"Fertilizer: ${crop.fertilizerInfo}")
+      val plantingDateLabel = new Label(s"Planting Date: ${crop.plantingDate.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy"))}")
+      val harvestDateLabel = new Label(s"Harvest Date: ${crop.harvestDate.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy"))}")
+
+      val cropImageView: ImageView = new ImageView()
+      crop.imagePath.foreach { path =>
+        val imageFile = new File(path)
+        if (imageFile.exists()) {
+          try {
+            val image = new Image(imageFile.toURI.toString, 150, 0, true, true)
+            cropImageView.setImage(image)
+            cropImageView.setFitWidth(150)
+            cropImageView.setPreserveRatio(true)
+          } catch {
+            case e: Exception =>
+              println(s"Error loading image from $path: ${e.getMessage}")
+              cropImageView.setVisible(false)
+              cropImageView.setManaged(false)
+          }
+        } else {
+          println(s"Image file not found at path: $path")
+          cropImageView.setVisible(false)
+          cropImageView.setManaged(false)
         }
       }
-      cropStatusListVBox.getChildren.add(cropLabel)
+
+      card.getChildren.addAll(
+        nameLabel,
+        cropImageView,
+        statusLabel,
+        dateLabel,
+        fertLabel,
+        plantingDateLabel,
+        harvestDateLabel
+      )
+
+      card.setOnMouseClicked(_ => {
+        currentlyHighlightedCard.foreach { prevCard =>
+          prevCard.setStyle(unselectedStyle)
+        }
+        card.setStyle(selectedStyle)
+        currentlyHighlightedCard = Some(card)
+        selectedCrop = Some(crop)
+        editCropButton.setDisable(false)
+        deleteCropButton.setDisable(false)
+      })
+
+      cropOverviewVBox.getChildren.add(card)
+
+      val statusBox = new HBox()
+      statusBox.setStyle("-fx-background-color: #fff3e0; -fx-padding: 5; -fx-border-color: #ffe0b2; -fx-border-width: 1;")
+      val statusText = new Text(s"${crop.name}: ${crop.status}")
+      // Set the color based on status
+      statusText.setFill(crop.status match {
+        case "Healthy" => Color.web("#4CAF50")
+        case "Wilting" => Color.web("#FF9800")
+        case "Harvested" => Color.web("#795548")
+        case _ => Color.web("#333333") // Default color
+      })
+      statusBox.getChildren.add(statusText)
+      cropStatusListVBox.getChildren.add(statusBox)
+
+  // Handlers for Add, Edit, Delete buttons
+  private def handleAddNewCrop(): Unit =
+    val okClicked = MainApp.showCropEdit(None)
+    if (okClicked) {
+      refreshCropOverview()
     }
-  }
 
-  /**
-   * Updates the "Selected Crop Details" section below the form.
-   * @param cropOption An Option containing the Crop to display, or None to clear.
-   */
-  private def updateSelectedCropDetails(cropOption: Option[Crop]): Unit = {
-    cropOption match {
-      case Some(crop) =>
-        detailNameLabel.setText(s"Name: ${crop.name}")
-        detailStatusLabel.setText(s"Status: ${crop.status match {
-          case "Healthy" => "🟢 Healthy"
-          case "Needs Water" => "🟠 Needs Water"
-          case "Overdue" => "🔴 Overdue"
-          case _ => crop.status
-        }}")
-        val nextWatering = crop.plantingDate.plusDays(crop.wateringFrequencyDays.toLong)
-        detailNextWateringLabel.setText(s"Next Watering: ${nextWatering.toString} (in ${
-          java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), nextWatering)
-        } days)")
-        selectedCropDetailsVBox.setVisible(true)
-      case None =>
-        detailNameLabel.setText("Name: ")
-        detailStatusLabel.setText("Status: ")
-        detailNextWateringLabel.setText("Next Watering: ")
-        selectedCropDetailsVBox.setVisible(false)
+  private def handleEditCrop(): Unit =
+    selectedCrop.foreach { cropToEdit =>
+      val okClicked = MainApp.showCropEdit(Some(cropToEdit))
+      if (okClicked) {
+        refreshCropOverview()
+      }
     }
-  }
 
-  // --- Event Handlers (FXML Actions) ---
-
-  /**
-   * Handles click on "Add New Crop" button in the left panel.
-   * Clears the form and prepares for a new entry.
-   */
-  @FXML
-  private def handleAddNewCrop(): Unit = {
-    clearForm()
-    println("Ready to add new crop.")
-  }
-
-  /**
-   * Handles click on "Edit Crop" button in the left panel.
-   * Loads the currently selected crop into the form.
-   */
-  @FXML
-  private def handleEditCrop(): Unit = {
-    currentEditingCrop.value.foreach { crop =>
-      println(s"Editing crop: ${crop.name}")
-    }
-  }
-
-  /**
-   * Handles click on "Delete Crop" button in the left panel.
-   * Deletes the currently selected crop.
-   */
-  @FXML
-  private def handleDeleteCrop(): Unit = {
-    currentEditingCrop.value.foreach { cropToDelete =>
-      val confirmation = new Alert(AlertType.Confirmation) {
-        title = "Confirm Deletion"
-        // Fix 3: Explicitly cast null to String for headerText_=. Alternatively, use "" or Option(null)
-        headerText = null.asInstanceOf[String] // Or just "" if you want an empty string
-        contentText = s"Are you sure you want to delete crop '${cropToDelete.name}'? This action cannot be undone."
-      }.showAndWait()
-
-      confirmation match {
+  private def handleDeleteCrop(): Unit =
+    selectedCrop.foreach { cropToDelete =>
+      new Alert(AlertType.Confirmation) {
+        initOwner(MainApp.stage)
+        title = "Confirm Delete"
+        headerText = s"Delete Crop: ${cropToDelete.name}?"
+        contentText = "Are you sure you want to delete this crop? This action cannot be undone."
+      }.showAndWait() match {
         case Some(scalafx.scene.control.ButtonType.OK) =>
-          allCrops -= cropToDelete
-          clearForm()
-          refreshCropStatusList()
-          updateSelectedCropDetails(None)
-          println(s"Deleted crop: ${cropToDelete.name}")
+          // Call the delete method on the Crop instance, which now handles database deletion.
+          cropToDelete.delete()
+
+          // Refresh the view to reflect the changes.
+          refreshCropOverview()
+
+          new Alert(AlertType.Information) {
+            initOwner(MainApp.stage)
+            title = "Deleted"
+            headerText = None
+            contentText = s"Crop '${cropToDelete.name}' has been deleted."
+          }.showAndWait()
         case _ =>
-          println("Deletion cancelled.")
+        // Do nothing if cancel or closed
       }
     }
-  }
-
-  /**
-   * Handles the "Browse..." button click for image upload.
-   * Opens a FileChooser.
-   */
-  @FXML
-  private def handleBrowseImage(): Unit = {
-    val fileChooser = new FileChooser()
-    fileChooser.setTitle("Select Crop Image")
-    // Fix 2: Pass extensions as a Scala Seq[String]
-    fileChooser.getExtensionFilters.addAll(
-      new ExtensionFilter("Image Files", Seq("*.png", "*.jpg", "*.jpeg", "*.gif")),
-      new ExtensionFilter("All Files", Seq("*.*"))
-    )
-    val selectedFile = fileChooser.showOpenDialog(browseImageButton.getScene.getWindow)
-    if (selectedFile != null) {
-      imagePathField.setText(selectedFile.getAbsolutePath)
-      println(s"Selected image: ${selectedFile.getAbsolutePath}")
-    }
-  }
-
-  /**
-   * Handles the "Save" button click.
-   * Saves a new crop or updates an existing one.
-   */
-  @FXML
-  private def handleSaveCrop(): Unit = {
-    // Basic validation
-    if (cropNameField.getText.isEmpty || plantingDateField.getValue == null || harvestDateField.getValue == null) {
-      new Alert(AlertType.Error) {
-        title = "Validation Error"
-        // Fix 3: Explicitly cast null to String for headerText_=
-        headerText = null.asInstanceOf[String] // Or just ""
-        contentText = "Please fill in Crop Name, Planting Date, and Harvest Date."
-      }.showAndWait()
-      return
-    }
-
-    // Get data from form fields
-    val name = cropNameField.getText
-    val plantingDate = plantingDateField.getValue
-    val harvestDate = harvestDateField.getValue
-    val wateringFreq = wateringFreqSpinner.getValue.intValue()
-    val fertilizerInfo = fertilizerInfoArea.getText
-    val imageUrl = if (imagePathField.getText.nonEmpty) Some(imagePathField.getText) else None
-
-    currentEditingCrop.value match {
-      case Some(existingCrop) =>
-        // Update existing crop
-        val updatedCrop = existingCrop.copy(
-          name = name,
-          plantingDate = plantingDate,
-          harvestDate = harvestDate,
-          wateringFrequencyDays = wateringFreq,
-          fertilizerInfo = fertilizerInfo,
-          imageUrl = imageUrl
-        )
-        val index = allCrops.indexOf(existingCrop)
-        if (index != -1) {
-          allCrops.update(index, updatedCrop)
-          println(s"Updated crop: ${updatedCrop.name}")
-          new Alert(AlertType.Information) {
-            title = "Success"
-            headerText = null.asInstanceOf[String] // Fix 3
-            contentText = s"Crop '${updatedCrop.name}' updated successfully!"
-          }.showAndWait()
-        }
-      case None =>
-        // Add new crop
-        val newCrop = Crop(
-          name = name,
-          plantingDate = plantingDate,
-          harvestDate = harvestDate,
-          wateringFrequencyDays = wateringFreq,
-          fertilizerInfo = fertilizerInfo,
-          imageUrl = imageUrl
-        )
-        allCrops += newCrop
-        println(s"Added new crop: ${newCrop.name}")
-        new Alert(AlertType.Information) {
-          title = "Success"
-          headerText = null.asInstanceOf[String] // Fix 3
-          contentText = s"New crop '${newCrop.name}' added successfully!"
-        }.showAndWait()
-    }
-
-    clearForm()
-    refreshCropStatusList()
-  }
-
-  /**
-   * Handles the "Cancel" button click.
-   * Clears the form and resets to "Add New Crop" mode.
-   */
-  @FXML
-  private def handleCancelForm(): Unit = {
-    clearForm()
-    println("Form cancelled and reset.")
-  }
-
-  // --- Navigation (from NavigationLayout.fxml, if included) ---
-
-  @FXML
-  def handleDashboardClick(): Unit = {
-    println("Dashboard logo clicked from CropManagementController!")
-  }
-}

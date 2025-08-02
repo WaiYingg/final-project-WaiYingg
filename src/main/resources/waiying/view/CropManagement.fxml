@@ -2,109 +2,55 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Spinner?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.Priority?>
 
 <AnchorPane prefHeight="650.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropManagementController">
    <children>
-      <!-- Include the Navigation Header at the top -->
-      <fx:include source="NavigationLayout.fxml" AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+      <!-- Navigation Header -->
+      <fx:include source="NavigationLayout.fxml" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
-      <!-- Main BorderPane to hold the three panels -->
-      <BorderPane AnchorPane.topAnchor="79.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
-         <!-- Left Panel (Sidebar) -->
+      <!-- Main Layout -->
+      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="79.0">
+
+         <!-- Left Sidebar -->
          <left>
-            <VBox prefWidth="250.0" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 1px 0 0;" spacing="15" alignment="TOP_CENTER">
+            <VBox alignment="TOP_CENTER" prefWidth="250.0" spacing="15" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 1px 0 0;">
                <padding>
-                  <Insets top="20" right="10" bottom="20" left="10"/>
+                  <Insets bottom="20" left="10" right="10" top="20" />
                </padding>
-               <Label text="Crop Management" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-               <Button fx:id="addNewCropButton" text="[ + ] Add New Crop" maxWidth="Infinity" onAction="#handleAddNewCrop"/>
-               <Button fx:id="editCropButton" text="[ ✏️ ] Edit Crop" maxWidth="Infinity" onAction="#handleEditCrop" disable="true"/>
-               <Button fx:id="deleteCropButton" text="[ ❌ ] Delete Crop" maxWidth="Infinity" onAction="#handleDeleteCrop" disable="true"/>
-               <VBox.margin>
-                  <Insets right="5"/>
-               </VBox.margin>
+               <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Crop Management" />
+               <Button fx:id="addNewCropButton" maxWidth="Infinity" text="[ + ] Add New Crop" />
+               <Button fx:id="editCropButton" disable="true" maxWidth="Infinity" text="[ ✏️ ] Edit Crop" />
+               <Button fx:id="deleteCropButton" disable="true" maxWidth="Infinity" text="[ ❌ ] Delete Crop" />
             </VBox>
          </left>
 
-         <!-- Center Panel (Main Dashboard) -->
+         <!-- Center: Display all crop data -->
          <center>
             <VBox spacing="15" style="-fx-background-color: #ffffff; -fx-padding: 20;">
-               <Label fx:id="formTitleLabel" text="Add New Crop Entry" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #e0e0e0; -fx-padding: 5; -fx-alignment: center; -fx-max-width: Infinity;"/>
+               <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #e0e0e0;                              -fx-padding: 5; -fx-max-width: Infinity;" text="Crop Overview" />
 
-               <!-- Add/Edit Crop Form (using GridPane for alignment) -->
-               <GridPane hgap="10" vgap="10">
-                  <columnConstraints>
-                     <ColumnConstraints hgrow="NEVER" prefWidth="120"/>
-                     <ColumnConstraints hgrow="ALWAYS"/>
-                  </columnConstraints>
-
-                  <Label text="Crop Name:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                  <TextField fx:id="cropNameField" promptText="e.g., Lettuce" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                  <Label text="Planting Date:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                  <DatePicker fx:id="plantingDateField" promptText="Select Date" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-                  <Label text="Harvest Date:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                  <DatePicker fx:id="harvestDateField" promptText="Select Date" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-
-                  <Label text="Watering Freq:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                  <Spinner fx:id="wateringFreqSpinner" min="1" max="30" initialValue="7" GridPane.rowIndex="3" GridPane.columnIndex="1">
-                     <valueFactory>
-                        <!-- FIX: Specify the full package path for IntegerSpinnerValueFactory -->
-                        <javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory min="1" max="30" initialValue="7"/>
-                     </valueFactory>
-                  </Spinner>
-
-                  <Label text="Fertilizer Info:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                  <TextArea fx:id="fertilizerInfoArea" promptText="Any special fertilizer notes..." GridPane.rowIndex="4" GridPane.columnIndex="1" prefRowCount="3"/>
-
-                  <Label text="Upload Image:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                  <HBox spacing="5" GridPane.rowIndex="5" GridPane.columnIndex="1">
-                     <TextField fx:id="imagePathField" promptText="No file selected" editable="false" HBox.hgrow="ALWAYS"/>
-                     <Button fx:id="browseImageButton" text="Browse..." onAction="#handleBrowseImage"/>
-                  </HBox>
-
-                  <HBox spacing="10" alignment="CENTER_RIGHT" GridPane.rowIndex="6" GridPane.columnIndex="1">
-                     <Button fx:id="saveButton" text="Save" style="-fx-background-color: #A9D18E; -fx-text-fill: white;" onAction="#handleSaveCrop"/>
-                     <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancelForm"/>
-                  </HBox>
-               </GridPane>
-
-               <Label text="Selected Crop Details" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #e0e0e0; -fx-padding: 5; -fx-alignment: center; -fx-max-width: Infinity;"/>
-               <VBox fx:id="selectedCropDetailsVBox" spacing="5">
-                  <Label fx:id="detailNameLabel" text="Name: "/>
-                  <Label fx:id="detailStatusLabel" text="Status: "/>
-                  <Label fx:id="detailNextWateringLabel" text="Next Watering: "/>
-                  <!-- More details can go here -->
-               </VBox>
+               <!-- You can use ListView, TableView, or a VBox here -->
+               <ScrollPane fitToWidth="true">
+                  <VBox fx:id="cropOverviewVBox" spacing="10" style="-fx-padding: 10;">
+                     <!-- Controller will dynamically populate this VBox with crop cards -->
+                  </VBox>
+               </ScrollPane>
             </VBox>
          </center>
 
-         <!-- Right Panel (Crop Overview) -->
+         <!-- Right Panel: Crop Status Summary -->
          <right>
-            <VBox prefWidth="250.0" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 0 0 1px;" spacing="10" alignment="TOP_CENTER">
+            <VBox alignment="TOP_CENTER" prefWidth="250.0" spacing="10" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 0 0 1px;">
                <padding>
-                  <Insets top="20" right="10" bottom="20" left="10"/>
+                  <Insets bottom="20" left="10" right="10" top="20" />
                </padding>
-               <Label text="Crop Status Overview" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-               <!-- This VBox will be populated dynamically by the controller -->
-               <VBox fx:id="cropStatusListVBox" spacing="5"/>
-               <VBox.margin>
-                  <Insets left="5"/>
-               </VBox.margin>
+               <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Crop Status Overview" />
+               <VBox fx:id="cropStatusListVBox" spacing="5" />
             </VBox>
          </right>
       </BorderPane>

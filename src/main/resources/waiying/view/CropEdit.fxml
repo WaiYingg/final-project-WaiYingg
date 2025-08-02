@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="cropEditRoot" prefHeight="450.0" prefWidth="450.0" spacing="10.0" stylesheets="@style.css" style="-fx-padding: 20px; -fx-background-color: #f4f4f4;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropEditController">
+
+    <children>
+        <Label styleClass="title-label" text="Crop Details" />
+
+        <GridPane hgap="10.0" vgap="10.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="120.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="250.0" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+            </rowConstraints>
+
+            <Label text="Crop ID:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <TextField fx:id="idField" promptText="Unique ID" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+            <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="nameField" promptText="e.g., Lettuce" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+            <Label text="Status:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <ComboBox fx:id="statusComboBox" promptText="Select Status" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+            <Label text="Planting Date:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+            <DatePicker fx:id="plantingDatePicker" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+            <Label text="Harvest Date:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+            <DatePicker fx:id="harvestDatePicker" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+            <Label text="Next Watering (Days):" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+            <TextField fx:id="nextWateringDaysField" promptText="e.g., 2" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+            <Label text="Fertilizer Info:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+            <TextArea fx:id="fertilizerInfoArea" prefHeight="70.0" promptText="e.g., NPK 10-10-10, every 2 weeks" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+            <Label text="Image:" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="7">
+                <ImageView fx:id="cropPreviewImageView" fitHeight="100.0" fitWidth="100.0" preserveRatio="true" />
+                <Button fx:id="browseImageButton" onAction="#handleBrowseImage" text="Browse..." />
+            </VBox>
+        </GridPane>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <padding>
+                <Insets top="10.0" />
+            </padding>
+            <Button fx:id="saveButton" onAction="#handleSave" text="Save" />
+            <Button fx:id="cancelButton" onAction="#handleCancel" text="Cancel" />
+        </HBox>
+    </children>
+</VBox>

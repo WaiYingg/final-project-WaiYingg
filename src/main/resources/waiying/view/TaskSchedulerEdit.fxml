@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="450.0" prefWidth="550.0" spacing="15.0" style="-fx-padding: 20; -fx-background-color: #f5f5f5; -fx-border-color: #cccccc; -fx-border-radius: 8; -fx-background-radius: 8;" xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.TaskSchedulerEditController">
+    <children>
+        <Label fx:id="dialogTitleLabel" text="Edit Task">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+        </Label>
+        <GridPane hgap="10.0" vgap="10.0">
+            <children>
+                <Label text="Task Type:" GridPane.rowIndex="0" />
+                <TextField fx:id="taskTypeField" promptText="e.g., Watering, Fertilizing" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <Label text="Plant Name:" GridPane.rowIndex="1" />
+                <ComboBox fx:id="plantNameComboBox" editable="true" prefHeight="25.0" prefWidth="252.0" promptText="e.g., Aloe Vera" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <Label text="Instructions:" GridPane.rowIndex="2" />
+                <TextArea fx:id="instructionsArea" prefHeight="80.0" prefWidth="200.0" promptText="Detailed instructions for the task." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <Label text="Notes:" GridPane.rowIndex="3" />
+                <TextArea fx:id="notesArea" prefHeight="60.0" prefWidth="200.0" promptText="Any additional notes or tags." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                <Label text="Scheduled Date:" GridPane.rowIndex="4" />
+                <DatePicker fx:id="scheduledDateField" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <Label text="Scheduled Time:" GridPane.rowIndex="5" />
+                <TextField fx:id="scheduledTimeField" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <CheckBox fx:id="notificationCheckBox" mnemonicParsing="false" text="Enable Notifications" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+            </children>
+        </GridPane>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button fx:id="okButton" mnemonicParsing="false" onAction="#handleOk" prefWidth="80.0" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="OK" />
+                <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#handleCancel" prefWidth="80.0" style="-fx-background-color: #f44336; -fx-text-fill: white;" text="Cancel" />
+            </children>
+            <padding>
+                <Insets top="10.0" />
+            </padding>
+        </HBox>
+    </children>
+</VBox>

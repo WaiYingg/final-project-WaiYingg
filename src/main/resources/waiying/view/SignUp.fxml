@@ -50,7 +50,7 @@
                                     <Insets right="40.0" top="60.0" />
                                 </VBox.margin>
                                 <image>
-                                    <Image url="@/images/Logo.png" />
+                                    <Image url="@../../images/Logo.png" />
                                 </image>
                             </ImageView>
                         </children>
@@ -82,10 +82,10 @@
                             <PasswordField fx:id="confirmPasswordField" promptText="Confirm your password" />
                             <Label fx:id="errorMessageLabel" textFill="red" visible="false" />
 
-                            <Button fx:id="signUpButton" defaultButton="true" onAction="#handleSignUp" text="Sign Up" styleClass="login-button" /> <!-- Reusing login-button style for a similar look -->
+                            <Button fx:id="signUpButton" defaultButton="true" onAction="#handleSignUp" styleClass="login-button" text="Sign Up" /> <!-- Reusing login-button style for a similar look -->
 
                             <!-- "Already have an account? Login" text/link -->
-                            <Text fx:id="backToLoginText" strokeType="OUTSIDE" strokeWidth="0.0" text="Already have an account? Login" onMouseClicked="#handleBackToLogin" style="-fx-fill: #007bff; -fx-underline: true; -fx-cursor: hand;" />
+                            <Text fx:id="backToLoginText" onMouseClicked="#handleBackToLogin" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #007bff; -fx-underline: true; -fx-cursor: hand;" text="Already have an account? Login" />
                         </children>
                     </VBox>
                 </GridPane>

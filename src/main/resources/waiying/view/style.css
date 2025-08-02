@@ -196,7 +196,7 @@
     -fx-font-family: "Impact", "Arial Black", sans-serif; /* Fallback or alternative retro-like font */
     -fx-font-size: 16px; /* Adjust font size as needed */
     -fx-font-weight: bold;
-    -fx-text-fill: #000000; /* Black text as in screenshot, textFill moved from FXML */
+    -fx-text-fill: #FFFFFF; /* Black text as in screenshot, textFill moved from FXML */
     -fx-padding: 5px 0 0 0; /* Padding between image and text */
 
     /* --- ADDED FOR TEXT WRAPPING --- */
@@ -245,4 +245,154 @@
 
 .crop-status-label:hover {
     -fx-background-color: rgba(0, 0, 0, 0.1); /* Subtle hover effect */
+}
+
+/* style.css */
+
+/* General VBox styling */
+.root {
+    -fx-background-color: #f4f4f4;
+    -fx-padding: 20;
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+
+/* Title Label */
+.label {
+    -fx-font-size: 14px;
+}
+
+
+/* TextFields & ComboBoxes */
+.text-field,
+.combo-box,
+.date-picker,
+.text-area {
+    -fx-background-color: white;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 5 8;
+    -fx-font-size: 13px;
+}
+
+/* TextArea height fix */
+.text-area {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-wrap-text: true;
+}
+
+/* Buttons */
+.button {
+    -fx-cursor: hand;
+    -fx-padding: 6 14;
+    -fx-background-radius: 4;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* Save Button */
+#saveButton {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+}
+
+/* Cancel Button */
+#cancelButton {
+    -fx-background-color: #f44336;
+    -fx-text-fill: white;
+}
+
+/* Browse Image Button */
+#browseImageButton {
+    -fx-background-color: #607d8b;
+    -fx-text-fill: white;
+}
+
+/* ImageView Crop Preview */
+#cropPreviewImageView {
+    -fx-border-color: lightgray;
+    -fx-border-width: 1;
+    -fx-background-color: #eee;
+    -fx-padding: 3;
+}
+
+/* Focus Effects */
+.text-field:focused,
+.combo-box:focused,
+.date-picker:focused,
+.text-area:focused {
+    -fx-border-color: #4CAF50;
+    -fx-effect: dropshadow(three-pass-box, rgba(76, 175, 80, 0.3), 5, 0.0, 0, 2);
+}
+/* Root VBox styling */
+#cropEditRoot {
+    -fx-background-color: #f4f4f4;
+    -fx-padding: 20;
+    -fx-spacing: 10;
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+
+/* Main title label (first label) */
+#cropEditRoot .title-label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32;
+}
+
+/* Input controls: TextField, ComboBox, DatePicker, TextArea */
+#cropEditRoot .text-field,
+#cropEditRoot .combo-box,
+#cropEditRoot .date-picker,
+#cropEditRoot .text-area {
+    -fx-background-color: white;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 10;
+    -fx-font-size: 13px;
+}
+
+/* TextArea fix */
+#cropEditRoot .text-area {
+    -fx-wrap-text: true;
+}
+
+/* Focus border and shadow */
+#cropEditRoot .text-field:focused,
+#cropEditRoot .combo-box:focused,
+#cropEditRoot .date-picker:focused,
+#cropEditRoot .text-area:focused {
+    -fx-border-color: #4CAF50;
+    -fx-effect: dropshadow(three-pass-box, rgba(76, 175, 80, 0.3), 5, 0.0, 0, 2);
+}
+
+/* General button styling */
+#cropEditRoot .button {
+    -fx-cursor: hand;
+    -fx-padding: 6 14;
+    -fx-background-radius: 4;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* Specific buttons */
+#cropEditRoot #saveButton {
+    -fx-background-color: #4CAF50;
+}
+
+#cropEditRoot #cancelButton {
+    -fx-background-color: #f44336;
+}
+
+#cropEditRoot #browseImageButton {
+    -fx-background-color: #607d8b;
+}
+
+/* ImageView border */
+#cropEditRoot #cropPreviewImageView {
+    -fx-border-color: lightgray;
+    -fx-border-width: 1;
+    -fx-background-color: #eee;
+    -fx-padding: 3;
 }

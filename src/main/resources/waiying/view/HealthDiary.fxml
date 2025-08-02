@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane prefWidth="1200.0" prefHeight="650.0"
+            xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="waiying.view.HealthDiaryController">
+
+    <children>
+        <BorderPane AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                    AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+            <left>
+                <!-- Calendar Placeholder -->
+                <VBox fx:id="calendarVBox" prefWidth="280" spacing="10" padding="10">
+                    <Label text="Calendar View" />
+                    <!-- You can use a custom calendar control or a ListView of emoji entries -->
+                    <ListView fx:id="calendarListView" />
+                </VBox>
+            </left>
+
+            <center>
+                <VBox fx:id="diaryContainer" spacing="15" padding="15">
+                    <Label text="Plant Diaries" style="-fx-font-size: 18;" />
+                    <FlowPane fx:id="diaryFlowPane" hgap="20" vgap="20"
+                              prefWrapLength="800" />
+                </VBox>
+            </center>
+
+            <bottom>
+                <HBox alignment="CENTER_RIGHT" padding="10" spacing="10">
+                    <Button fx:id="addDiaryButton" text="+" styleClass="circle-button" />
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </children>
+</AnchorPane>

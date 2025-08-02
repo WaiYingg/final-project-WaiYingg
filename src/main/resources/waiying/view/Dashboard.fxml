@@ -16,7 +16,7 @@
 
 <AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.DashboardController">
    <children>
-      <ImageView fitHeight="650.0" fitWidth="1200.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      <ImageView fitHeight="650.0" fitWidth="1318.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="-118.0" AnchorPane.topAnchor="0.0">
          <image>
             <Image url="@../../images/DashboardBackground.png" /> </image>
       </ImageView>
@@ -103,7 +103,7 @@
                </rowConstraints>
                <children>
                   <StackPane alignment="CENTER" onMouseClicked="#handleCropManagementClick" styleClass="module-pane">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
@@ -117,7 +117,7 @@
                   </StackPane>
 
                   <StackPane alignment="CENTER" onMouseClicked="#handleGardenLayoutClick" styleClass="module-pane" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
@@ -131,7 +131,7 @@
                   </StackPane>
 
                   <StackPane alignment="CENTER" onMouseClicked="#handleTaskSchedulerClick" styleClass="module-pane" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
@@ -145,7 +145,7 @@
                   </StackPane>
 
                   <StackPane alignment="CENTER" onMouseClicked="#handleHealthDiaryClick" prefWidth="154.0" styleClass="module-pane" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
@@ -159,7 +159,7 @@
                   </StackPane>
 
                   <StackPane alignment="CENTER" onMouseClicked="#handleInventoryClick" styleClass="module-pane" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
@@ -173,7 +173,7 @@
                   </StackPane>
 
                   <StackPane alignment="CENTER" onMouseClicked="#handleUserManagementClick" styleClass="module-pane" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                     <ImageView fitHeight="180.0" fitWidth="220.0" preserveRatio="false"> <image>
+                     <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
                      </ImageView>
