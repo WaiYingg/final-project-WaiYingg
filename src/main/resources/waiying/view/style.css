@@ -396,3 +396,72 @@
     -fx-background-color: #eee;
     -fx-padding: 3;
 }
+
+/* style.css */
+
+/* Style for the main content VBox */
+.diary-main-content-pane {
+    -fx-background-color: rgba(255, 255, 255, 0.85);
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 20px;
+    -fx-spacing: 20px;
+}
+
+/* Style for the main title "Plant health diary" */
+.diary-title-label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333;
+}
+
+/* Style for the "Add" button */
+.diary-add-button {
+    -fx-background-color: #5cb85c;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 5px 15px;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+}
+
+/* Style for each individual diary entry (the HBox) */
+.diary-entry-hbox {
+    -fx-background-color: #f0f0f0;
+    -fx-background-radius: 10;
+    -fx-padding: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0.5, 0, 0);
+}
+
+/* Styles for the labels inside the diary entry */
+.diary-entry-title-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+
+.diary-entry-tag-label {
+    -fx-font-style: italic;
+    -fx-text-fill: #666;
+}
+
+.diary-entry-note-label {
+    -fx-text-fill: #444;
+}
+
+/* Style for the ButtonBar containing the delete icon */
+.diary-delete-button-bar {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+/* To remove the scroll pane's default grey background */
+.diary-scroll-pane {
+    -fx-background-color: transparent;
+}
+
+/* To ensure the content inside the scroll pane also has the correct background */
+.diary-scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
