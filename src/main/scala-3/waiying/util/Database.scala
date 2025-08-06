@@ -1,7 +1,7 @@
 package waiying.util
 
 import scalikejdbc.*
-import waiying.model.{User, Crop,Task}
+import waiying.model.{User, Crop,Task, Diary}
 
 trait Database:
   val derbyDriverClassname = "org.apache.derby.jdbc.EmbeddedDriver"
@@ -34,6 +34,9 @@ object Database extends Database:
       if (!tableExists("TASKS")) {
         Task.initializeTable()
       }
+      if (!tableExists("DIARY")) {
+        Diary.initializeTable()
+      }
 
   /**
    * Checks if the database has been fully initialized by confirming
@@ -41,7 +44,7 @@ object Database extends Database:
    * @return true if both the "USERS" and "CROPS" tables exist, false otherwise.
    */
   def hasDBInitialized: Boolean =
-    tableExists("USERS") && tableExists("CROPS")&& tableExists("TASKS")
+    tableExists("USERS") && tableExists("CROPS")&& tableExists("TASKS")&& tableExists("DIARY")
 
   /**
    * Utility function to check if a specific table exists in the database.

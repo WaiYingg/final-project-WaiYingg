@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="cropEditRoot" prefHeight="450.0" prefWidth="450.0" spacing="10.0" stylesheets="@style.css" style="-fx-padding: 20px; -fx-background-color: #f4f4f4;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropEditController">
+<VBox fx:id="cropEditRoot" prefHeight="450.0" prefWidth="450.0" spacing="10.0" style="-fx-padding: 20px; -fx-background-color: #f4f4f4;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropEditController">
 
     <children>
         <Label styleClass="title-label" text="Crop Details" />
@@ -68,7 +68,7 @@
             <padding>
                 <Insets top="10.0" />
             </padding>
-            <Button fx:id="saveButton" onAction="#handleSave" text="Save" />
+            <Button fx:id="saveButton" defaultButton="true" onAction="#handleSave" text="Save" />
             <Button fx:id="cancelButton" onAction="#handleCancel" text="Cancel" />
         </HBox>
     </children>

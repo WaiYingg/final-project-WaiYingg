@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ButtonBar?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="700.0" stylesheets="@style.css" styleClass="diaryEdit-notebook-background" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.HealthDiaryEditController">
+   <children>
+      <BorderPane prefHeight="700.0" prefWidth="1200.0"  AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <center>
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" styleClass="diaryEdit-pages-hbox" BorderPane.alignment="CENTER">
+               <children>
+                  <VBox prefHeight="700.0" prefWidth="600.0" styleClass="diaryEdit-left-page-vbox">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" prefHeight="43.0" prefWidth="350.0">
+                           <children>
+                              <Label prefHeight="29.0" prefWidth="106.0" styleClass="diaryEdit-crop-name-label" text="CropName:" />
+                              <ComboBox fx:id="cropNameComboBox" prefHeight="40.0" prefWidth="185.0" styleClass="diaryEdit-combobox">
+                                 <HBox.margin>
+                                    <Insets left="5.0" />
+                                 </HBox.margin></ComboBox>
+                              <Pane prefHeight="45.0" prefWidth="59.0" />
+                           </children>
+                        </HBox>
+                        <HBox prefHeight="29.0" prefWidth="330.0">
+                           <children>
+                              <Label prefHeight="22.0" prefWidth="122.0" styleClass="diaryEdit-datetime-label" text="Date,Time">
+                                 <HBox.margin>
+                                    <Insets left="200.0" />
+                                 </HBox.margin></Label>
+                           </children>
+                        </HBox>
+                        <StackPane prefHeight="150.0" prefWidth="200.0" styleClass="diaryEdit-image-stackpane">
+                           <children>
+                              <ImageView fx:id="diaryImageFrame" fitHeight="270.0" fitWidth="330.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../../images/DiaryImageFrame.png" />
+                                 </image>
+                              </ImageView>
+                              <ImageView fx:id="uploadedImageView" fitHeight="160.0" fitWidth="264.0" pickOnBounds="true" preserveRatio="true">
+                                 <StackPane.margin>
+                                    <Insets bottom="25.0" />
+                                 </StackPane.margin>
+                              </ImageView>
+                           </children>
+                        </StackPane>
+                        <Button fx:id="uploadButton" mnemonicParsing="false" styleClass="diaryEdit-upload-button" text="Upload">
+                           <VBox.margin>
+                              <Insets left="250.0" />
+                           </VBox.margin></Button>
+                        <HBox alignment="CENTER_LEFT" prefHeight="58.0" prefWidth="350.0">
+                           <children>
+                              <Label styleClass="diaryEdit-tag-label" text="Tag:" />
+                              <ChoiceBox fx:id="tagChoiceBox" prefHeight="30.0" prefWidth="212.0" styleClass="diaryEdit-choicebox">
+                                 <HBox.margin>
+                                    <Insets left="5.0" />
+                                 </HBox.margin></ChoiceBox>
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" prefHeight="56.0" prefWidth="312.0">
+                           <children>
+                              <Label styleClass="diaryEdit-condition-label" text="Label:" />
+                              <ChoiceBox fx:id="conditionChoiceBox" prefHeight="30.0" prefWidth="227.0" styleClass="diaryEdit-choicebox">
+                                 <HBox.margin>
+                                    <Insets left="5.0" />
+                                 </HBox.margin></ChoiceBox>
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="700.0" prefWidth="600.0" styleClass="diaryEdit-right-page-vbox">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" prefHeight="38.0" prefWidth="350.0">
+                           <children>
+                              <Label styleClass="diaryEdit-note-label" text="Note:" />
+                              <Pane prefHeight="46.0" prefWidth="205.0" />
+                              <ButtonBar prefHeight="59.0" prefWidth="35.0" styleClass="diaryEdit-close-button-bar">
+                                 <buttons>
+                                    <ImageView fx:id="closeButtonImageView" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="diaryEdit-close-icon">
+                                       <image>
+                                          <Image url="@../../images/CloseButton.png" />
+                                       </image>
+                                    </ImageView>
+                                 </buttons>
+                              </ButtonBar>
+                           </children>
+                        </HBox>
+                        <TextArea fx:id="noteTextArea" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="337.0" prefWidth="309.0" styleClass="diaryEdit-textarea" />
+                        <ButtonBar prefHeight="40.0" prefWidth="200.0" styleClass="diaryEdit-action-buttons-bar">
+                           <buttons>
+                              <Button fx:id="saveButton" mnemonicParsing="false" styleClass="diaryEdit-save-button" text="Save" />
+                              <Button fx:id="deleteButton" mnemonicParsing="false" styleClass="diaryEdit-delete-button" text="Delete" />
+                           </buttons>
+                        </ButtonBar>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </center>
+      </BorderPane>
+   </children>
+</AnchorPane>

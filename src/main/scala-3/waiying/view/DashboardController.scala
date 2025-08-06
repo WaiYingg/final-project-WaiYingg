@@ -80,7 +80,8 @@ class DashboardController extends Initializable {
   }
   @FXML def handleTaskSchedulerClick(event: MouseEvent): Unit = { println("Task Scheduler clicked!")
     MainApp.showTaskScheduler()}
-  @FXML def handleHealthDiaryClick(event: MouseEvent): Unit = { println("Health Diary clicked!") }
+  @FXML def handleHealthDiaryClick(event: MouseEvent): Unit = { println("Health Diary clicked!")
+    MainApp.showHealthDiary()}
   @FXML def handleInventoryClick(event: MouseEvent): Unit = { println("Inventory Management clicked!") }
   @FXML def handleUserManagementClick(event: MouseEvent): Unit = { println("User Management clicked!") }
 }

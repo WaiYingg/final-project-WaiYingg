@@ -4,7 +4,7 @@ import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
 import javafx.scene.layout.{VBox, AnchorPane}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Task} // Import Task model
+import waiying.model.{Crop, Task,Diary} // Import Task model
 import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController} // Import new task controllers
 import waiying.util.Database
 import scalafx.application.JFXApp3
@@ -25,9 +25,11 @@ object MainApp extends JFXApp3:
   // 🟢 Global data
   var cropData: ObservableBuffer[Crop] = ObservableBuffer.empty[Crop]
   var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
+  var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
 
   refreshCropData()
   refreshTaskData() // NEW: Load task data on startup
+  refreshDiaryData()
 
   // 🟢 Root layout reference
   var rootPane: Option[javafx.scene.layout.BorderPane] = None
@@ -62,6 +64,11 @@ object MainApp extends JFXApp3:
     taskData.clear()
     taskData ++= Task.findAll()
 
+  def refreshDiaryData(): Unit =
+    println("🔄 Refreshing diary data from database...")
+    diaryData.clear()
+    diaryData ++= Diary.findAll()
+    
   // 🟢 Screen navigation methods
   def showLogin(): Unit =
     val login = getClass.getResource("/waiying/view/Login.fxml")
@@ -117,6 +124,17 @@ object MainApp extends JFXApp3:
     println("➡️  Navigated to Task Scheduler")
   }
 
+  def showHealthDiary(): Unit = {
+    val healthDiaryResource = getClass.getResource("/waiying/view/HealthDiary.fxml")
+    if (healthDiaryResource == null) {
+      throw new RuntimeException("HealthDiary.fxml not found! Check path and build config.")
+    }
+    val loader = new FXMLLoader(healthDiaryResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+    rootPane.foreach(_.setCenter(pane))
+    stage.title = "Urban Farming System - Health Diary"
+    println("➡️  Navigated to Health Diary")
+  }
 
   // 🟢 Dialogs and popups
   def showCropEdit(crop: Option[Crop]): Boolean =
@@ -198,6 +216,38 @@ object MainApp extends JFXApp3:
     }
   }
 
+  def showDiaryEditDialog(diaryOpt: Option[Diary]): Boolean = {
+    try {
+      val loader = new FXMLLoader(getClass.getResource("/waiying/view/HealthDiaryEdit.fxml"))
+      val page = loader.load[javafx.scene.layout.AnchorPane]()
+      val controller = loader.getController[waiying.view.HealthDiaryEditController]()
+
+      val dialogStage = new Stage()
+      dialogStage.title = if (diaryOpt.isEmpty) "Add New Diary Entry" else "Edit Diary Entry"
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(stage.delegate)
+      val scene = new Scene(page)
+      dialogStage.setScene(scene.delegate)
+
+      controller.setDialogStage(dialogStage)
+      diaryOpt.foreach(controller.setDiaryEntry)
+
+      dialogStage.showAndWait()
+
+      controller.isSaved
+
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
+          initOwner(stage)
+          title = "Error"
+          headerText = "Could not load Diary dialog"
+          contentText = s"Error loading HealthDiaryEdit.fxml: ${e.getMessage}"
+        }.showAndWait()
+        false
+    }
+  }
   def showAbout(): Boolean =
     val about = getClass.getResource("/waiying/view/About.fxml")
     if about == null then
