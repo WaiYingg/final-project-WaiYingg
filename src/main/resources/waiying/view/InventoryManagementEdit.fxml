@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/23.0.1"
+            prefWidth="300.0" prefHeight="400.0" fx:id="inventoryCard"
+            style="-fx-background-color: #f0f0f0; -fx-background-radius: 10;">
+
+    <VBox spacing="15" AnchorPane.topAnchor="20" AnchorPane.leftAnchor="20" AnchorPane.rightAnchor="20" AnchorPane.bottomAnchor="20">
+
+        <!-- Image -->
+        <ImageView fx:id="itemImage" fitWidth="120" fitHeight="120" preserveRatio="true"
+                   style="-fx-background-color: #cccccc; -fx-border-radius: 5;" />
+
+        <!-- Item Name -->
+        <HBox spacing="10">
+            <Label text="Name:"/>
+            <TextField fx:id="nameField" promptText="Enter item name" />
+        </HBox>
+
+        <!-- Quantity Section -->
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Quantity:"/>
+            <Button text="-" fx:id="decreaseBtn" prefWidth="30"/>
+            <TextField fx:id="quantityField" prefWidth="50" text="0"/>
+            <Button text="+" fx:id="increaseBtn" prefWidth="30"/>
+        </HBox>
+
+        <!-- Save Button -->
+        <Button fx:id="saveButton" text="Save" prefWidth="100" alignment="CENTER"
+                style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 5;"/>
+
+    </VBox>
+</AnchorPane>

@@ -28,6 +28,7 @@ class CropEditController:
 
   @FXML private var saveButton: Button = null
   @FXML private var cancelButton: Button = null
+  @FXML private var closeButtonImageView: ImageView = null // 🟢 Added new FXML field
 
   private var dialogStage: Option[Stage] = None
   private var _crop: Option[Crop] = None
@@ -82,6 +83,11 @@ class CropEditController:
 
     if (_crop.isEmpty) {
       idField.setEditable(true)
+    }
+
+    // 🟢 Added event handler for the close button
+    if (closeButtonImageView != null) {
+      closeButtonImageView.onMouseClicked = _ => handleClose()
     }
 
   @FXML
@@ -147,6 +153,12 @@ class CropEditController:
     okClicked = false
     dialogStage.foreach(_.close())
 
+  // 🟢 New method to handle the close button
+  private def handleClose(): Unit = {
+    okClicked = false
+    dialogStage.foreach(_.close())
+  }
+
   /**
    * Validates the user input fields.
    * This method has been updated to check for duplicate IDs by querying
@@ -158,16 +170,11 @@ class CropEditController:
 
     if (idField.getText == null || idField.getText.trim.isEmpty)
       errorMessage += "No valid ID!\n"
-    // --- UPDATED LOGIC FOR DUPLICATE ID CHECK ---
-    // Check for duplicate ID only when adding a new crop (_crop is empty)
-    // AND the ID field has a value.
     if (_crop.isEmpty && idField.getText != null && !idField.getText.trim.isEmpty) {
       if (Crop.findById(idField.getText.trim).isDefined) {
         errorMessage += s"Crop ID '${idField.getText.trim}' already exists. Please use a different ID for new crops!\n"
       }
     }
-    // --- END OF UPDATED LOGIC ---
-
     if (nameField.getText == null || nameField.getText.trim.isEmpty)
       errorMessage += "No valid name!\n"
     if (plantingDatePicker.getValue == null)

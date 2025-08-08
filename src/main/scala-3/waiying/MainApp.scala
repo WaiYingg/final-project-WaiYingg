@@ -2,16 +2,18 @@ package waiying
 
 import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
-import javafx.scene.layout.{VBox, AnchorPane}
+import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Task,Diary} // Import Task model
-import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController} // Import new task controllers
+import waiying.model.{Crop, Diary, Task}
+import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
 import scalafx.Includes.*
 import scalafx.stage.Modality.ApplicationModal
 import scalafx.collections.ObservableBuffer
+import scalafx.stage.StageStyle
+
 import java.net.URL
 import java.time.LocalDate
 import scala.util.control.NonFatal
@@ -41,9 +43,9 @@ object MainApp extends JFXApp3:
     rootPane = Option(loader.getRoot[javafx.scene.layout.BorderPane]())
     stage = new PrimaryStage():
       title = "Ying's Urban Farming Management System"
-      minWidth = 1200
+      minWidth = 1210
       minHeight = 700
-      maxWidth = 1200
+      maxWidth = 1210
       maxHeight = 700
       scene = new Scene(rootLayout) // Corrected Scene instantiation
     showLogin()
@@ -68,7 +70,7 @@ object MainApp extends JFXApp3:
     println("🔄 Refreshing diary data from database...")
     diaryData.clear()
     diaryData ++= Diary.findAll()
-    
+
   // 🟢 Screen navigation methods
   def showLogin(): Unit =
     val login = getClass.getResource("/waiying/view/Login.fxml")
@@ -140,13 +142,19 @@ object MainApp extends JFXApp3:
   def showCropEdit(crop: Option[Crop]): Boolean =
     try {
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/CropEdit.fxml"))
-      val page = loader.load[javafx.scene.layout.VBox]()
+      val page = loader.load[javafx.scene.layout.AnchorPane]()
 
       val dialogStage = new Stage()
-      dialogStage.title = if (crop.isDefined) "Edit Crop" else "Add New Crop"
+      // No window title since there's no border
       dialogStage.initModality(Modality.WINDOW_MODAL)
       dialogStage.initOwner(stage.delegate)
+
+      // 🔹 Set the scene background to transparent
       val scene = new Scene(page)
+      scene.setFill(javafx.scene.paint.Color.TRANSPARENT)
+
+      // 🔹 Set the stage style to transparent to remove the window border
+      dialogStage.initStyle(StageStyle.TRANSPARENT)
       dialogStage.setScene(scene.delegate)
 
       val controller = loader.getController[CropEditController]()
@@ -169,8 +177,8 @@ object MainApp extends JFXApp3:
         new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
           initOwner(stage)
           title = "Error"
-          headerText = "Could not load dialog"
-          contentText = s"Error loading CropEditDialog.fxml: ${e.getMessage}"
+          headerText = "Could not load crop edit dialog"
+          contentText = s"Error loading CropEdit.fxml: ${e.getMessage}"
         }.showAndWait()
         false
     }
@@ -185,7 +193,7 @@ object MainApp extends JFXApp3:
     try {
       // Load the FXML and controller for the dialog
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/TaskSchedulerEdit.fxml"))
-      val page = loader.load[javafx.scene.layout.VBox]()
+      val page = loader.load().asInstanceOf[AnchorPane]
       val controller = loader.getController[waiying.view.TaskSchedulerEditController]()
 
       val dialogStage = new Stage()
@@ -226,8 +234,12 @@ object MainApp extends JFXApp3:
       dialogStage.title = if (diaryOpt.isEmpty) "Add New Diary Entry" else "Edit Diary Entry"
       dialogStage.initModality(Modality.WINDOW_MODAL)
       dialogStage.initOwner(stage.delegate)
+
       val scene = new Scene(page)
-      dialogStage.setScene(scene.delegate)
+      scene.setFill(javafx.scene.paint.Color.TRANSPARENT) // 🔹 Transparent background
+
+      dialogStage.initStyle(StageStyle.TRANSPARENT) // 🔹 No window border or title bar
+      dialogStage.setScene(scene)
 
       controller.setDialogStage(dialogStage)
       diaryOpt.foreach(controller.setDiaryEntry)
@@ -248,6 +260,8 @@ object MainApp extends JFXApp3:
         false
     }
   }
+
+
   def showAbout(): Boolean =
     val about = getClass.getResource("/waiying/view/About.fxml")
     if about == null then

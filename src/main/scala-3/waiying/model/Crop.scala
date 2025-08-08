@@ -158,3 +158,8 @@ object Crop:
         status = rs.string("status")
       )).list.apply()
 
+  def findAllNames(): List[String] =
+    sql"SELECT DISTINCT name FROM CROPS"
+      .map(_.string("name"))
+      .list
+      .apply()

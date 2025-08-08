@@ -1,23 +1,20 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, CheckBox, ComboBox, DatePicker, Label, TextArea, TextField, Alert}
+import javafx.scene.control._
 import javafx.scene.image.ImageView
 import javafx.scene.layout.{VBox, HBox}
-import javafx.scene.Node
-import javafx.scene.paint.Color
-import waiying.model.Task
+import waiying.model.{Task, Crop}
 import waiying.MainApp
+
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import scala.jdk.CollectionConverters._
 import scalafx.Includes._
-import scalafx.scene.layout.VBox as SFXVBox
 import scalafx.scene.control.Alert.AlertType
 
 class TaskSchedulerController {
 
-  // FXML-injected fields must be JavaFX types to work with the FXML loader
   @FXML private var searchBar: TextField = _
   @FXML private var addNewTaskButton: Button = _
   @FXML private var viewCompletedTasksButton: Button = _
@@ -28,6 +25,7 @@ class TaskSchedulerController {
   @FXML private var plantTypeComboBox: ComboBox[String] = _
   @FXML private var miniCalendar: DatePicker = _
   @FXML private var taskListVBox: VBox = _
+  @FXML private var taskScrollPane: ScrollPane = _
   @FXML private var completedTasksVBox: VBox = _
   @FXML private var plantImageView: ImageView = _
   @FXML private var detailPlantNameLabel: Label = _
@@ -42,21 +40,19 @@ class TaskSchedulerController {
   private var selectedTask: Option[Task] = None
   private var allTasks: List[Task] = List.empty
 
-  /**
-   * Initializes the controller. Called automatically after FXML loading.
-   */
   @FXML
   def initialize(): Unit = {
     println("TaskSchedulerController initialized successfully!")
-    // Make sure we have a database connection and the table exists
     Task.initializeTable()
 
-    // Add event handlers to buttons (since they are not in the FXML)
-    addNewTaskButton.onAction = _ => handleNewTask()
-    viewCompletedTasksButton.onAction = _ => handleViewCompletedTasks()
-    editButton.onAction = _ => handleEditClicked()
-    rescheduleButton.onAction = _ => handleRescheduleClicked()
-    deleteButton.onAction = _ => handleDeleteClicked()
+    taskListVBox.getChildren.removeIf(_.isInstanceOf[HBox])
+    completedTasksVBox.getChildren.removeIf(_.isInstanceOf[HBox])
+
+    addNewTaskButton.setOnAction(_ => handleNewTask())
+    viewCompletedTasksButton.setOnAction(_ => handleViewCompletedTasks())
+    editButton.setOnAction(_ => handleEditClicked())
+    rescheduleButton.setOnAction(_ => handleRescheduleClicked())
+    deleteButton.setOnAction(_ => handleDeleteClicked())
 
     loadTasks()
     populatePlantTypeComboBox()
@@ -64,100 +60,137 @@ class TaskSchedulerController {
     clearTaskDetails()
   }
 
-  /**
-   * Loads all tasks from the database and updates the UI.
-   */
   private def loadTasks(): Unit = {
-    // Refresh the local task list from the database
     allTasks = Task.findAll()
 
-    // Apply filters to tasks
     val filteredTasks = applyFilters(allTasks.filter(!_.isCompleted))
-    val completedToday = allTasks.filter(t => t.isCompleted && t.scheduledDateTime.toLocalDate == java.time.LocalDate.now())
 
-    // Clear and repopulate the VBoxes
-    taskListVBox.children.clear()
-    completedTasksVBox.children.clear()
+    // 🟢 Updated logic to check completedTime for "Completed Today"
+    val completedToday = allTasks.filter { t =>
+      t.isCompleted && t.completedTime.exists(_.toLocalDate == java.time.LocalDate.now())
+    }
+
+    taskListVBox.getChildren.removeIf(_.isInstanceOf[HBox])
+    completedTasksVBox.getChildren.removeIf(_.isInstanceOf[HBox])
 
     filteredTasks.foreach(task => addTaskToVBox(task, taskListVBox))
     completedToday.foreach(task => addTaskToVBox(task, completedTasksVBox))
+
+    taskScrollPane.setVvalue(1.0)
   }
 
-  /**
-   * Creates a UI element for a task and adds it to the specified VBox.
-   */
   private def addTaskToVBox(task: Task, container: VBox): Unit = {
-    val checkbox = new CheckBox()
-    checkbox.selected = task.isCompleted
-    checkbox.onAction = _ => {
-      task.isCompleted = checkbox.selected.value
-      task.save()
-      loadTasks()
-    }
+    val card = new VBox()
+    card.setSpacing(6)
+    card.setStyle(
+      """
+        |-fx-padding: 10;
+        |-fx-background-color: #fffaf5;
+        |-fx-background-radius: 8;
+        |-fx-border-color: #e0d7ce;
+        |-fx-border-width: 1;
+        |-fx-border-radius: 8;
+        |-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 4, 0, 0, 2);
+        |""".stripMargin
+    )
+    VBox.setMargin(card, new javafx.geometry.Insets(6, 16, 6, 30)) // ⏩ slightly to the right
 
-    val taskTypeLabel = new Label(task.taskType)
-    val plantNameLabel = new Label(task.plantName)
+    val taskTypeLabel = new Label(s"🛠 ${task.taskType}")
+    taskTypeLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14; -fx-text-fill: #333;")
+
+    val plantLabel = new Label(s"🌱 ${task.plantName}")
+    plantLabel.setStyle("-fx-text-fill: #444;")
 
     val dueLabel = new Label()
     val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
-    val isOverdue = task.scheduledDateTime.isBefore(LocalDateTime.now()) && !task.isCompleted
-    dueLabel.setText(if (isOverdue) "Overdue!" else s"Due: ${task.scheduledDateTime.format(formatter)}")
 
-    val taskInfoBox = new VBox(taskTypeLabel, plantNameLabel) { HBox.setHgrow(this, javafx.scene.layout.Priority.ALWAYS) }
+    if (task.isCompleted) {
+      task.completedTime.foreach { time =>
+        dueLabel.setText(s"✔ Completed: ${time.format(formatter)}")
+        dueLabel.setStyle("-fx-text-fill: #4CAF50;")
+      }
+    } else {
+      val isOverdue = task.scheduledDateTime.isBefore(LocalDateTime.now())
+      dueLabel.setText(
+        if (isOverdue) "⚠ Overdue!" else s"📅 Due: ${task.scheduledDateTime.format(formatter)}"
+      )
+      dueLabel.setStyle(
+        if (isOverdue) "-fx-text-fill: #e74c3c;" else "-fx-text-fill: #888;"
+      )
+    }
 
-    val row = new HBox(checkbox, taskInfoBox, dueLabel)
-    row.spacing = 10
-    row.alignment = javafx.geometry.Pos.CENTER_LEFT
-    row.onMouseClicked = _ => showTaskDetails(task)
+    val checkbox = new CheckBox("Mark as Done")
+    checkbox.setSelected(task.isCompleted)
 
-    container.children.add(row)
+    checkbox.setOnAction(_ => {
+      if (!task.isCompleted) {
+        val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
+        alert.initOwner(MainApp.stage)
+        alert.title = "Mark as Completed"
+        alert.headerText = "Complete this task?"
+        alert.contentText = s"${task.taskType} for ${task.plantName}"
+
+        val result = alert.showAndWait()
+        result match {
+          case Some(scalafx.scene.control.ButtonType.OK) =>
+            task.isCompleted = true
+            task.completedTime = Some(LocalDateTime.now())
+            task.save()
+            loadTasks()
+            clearTaskDetails()
+          case _ => checkbox.setSelected(false)
+        }
+      }
+    })
+
+    card.getChildren.addAll(taskTypeLabel, plantLabel, dueLabel, checkbox)
+    card.setOnMouseClicked(_ => showTaskDetails(task))
+    container.getChildren.add(card)
   }
 
-  /**
-   * Updates the details pane with information about the selected task.
-   */
   private def showTaskDetails(task: Task): Unit = {
     selectedTask = Some(task)
-    detailPlantNameLabel.text = s"${task.taskType} for ${task.plantName}"
-    instructionTextArea.text = task.instructions
-    frequencyLabel.text = "Scheduled: " + task.scheduledDateTime.toLocalDate.toString
-    notesTextArea.text = task.notes
-    notificationToggle.selected = task.isNotificationEnabled
+    detailPlantNameLabel.setText(s"${task.taskType} for ${task.plantName}")
+    instructionTextArea.setText(task.instructions)
 
-    editButton.disable = false
-    rescheduleButton.disable = false
-    deleteButton.disable = false
+    // 🟢 Display completed time if the task is complete
+    task.completedTime match {
+      case Some(time) =>
+        val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
+        frequencyLabel.setText(s"Completed: ${time.format(formatter)}")
+      case None =>
+        frequencyLabel.setText("Scheduled: " + task.scheduledDateTime.toLocalDate.toString)
+    }
+
+    notesTextArea.setText(task.notes)
+
+    editButton.setDisable(false)
+    rescheduleButton.setDisable(false)
+    deleteButton.setDisable(false)
   }
 
-  /**
-   * Clears the details pane.
-   */
   private def clearTaskDetails(): Unit = {
     selectedTask = None
-    detailPlantNameLabel.text = "Select a task to see details..."
-    instructionTextArea.text = ""
-    frequencyLabel.text = ""
-    notesTextArea.text = ""
-    notificationToggle.selected = false
+    detailPlantNameLabel.setText("Select a task to see details...")
+    instructionTextArea.setText("")
+    frequencyLabel.setText("")
+    notesTextArea.setText("")
+    notificationToggle.setSelected(false)
 
-    editButton.disable = true
-    rescheduleButton.disable = true
-    deleteButton.disable = true
+    editButton.setDisable(true)
+    rescheduleButton.setDisable(true)
+    deleteButton.setDisable(true)
   }
 
-  /**
-   * Applies all filters to the list of tasks.
-   */
   private def applyFilters(tasks: List[Task]): List[Task] = {
     tasks.filter { task =>
-      // Refactored search filter for clarity.
-      val searchTerm = searchBar.text.value.trim.toLowerCase
+      val searchTerm = searchBar.getText.trim.toLowerCase
       val searchMatch = searchTerm.isEmpty || task.plantName.toLowerCase.contains(searchTerm)
 
-      val wateringSelected = checkboxWatering.selected.value
-      val fertilizingSelected = checkboxFertilizing.selected.value
-      val pruningSelected = checkboxPruning.selected.value
-      val harvestingSelected = checkboxHarvesting.selected.value
+      val wateringSelected = checkboxWatering.isSelected
+      val fertilizingSelected = checkboxFertilizing.isSelected
+      val pruningSelected = checkboxPruning.isSelected
+      val harvestingSelected = checkboxHarvesting.isSelected
 
       val noTypeFilter = !wateringSelected && !fertilizingSelected && !pruningSelected && !harvestingSelected
       val typeMatch = noTypeFilter ||
@@ -166,32 +199,28 @@ class TaskSchedulerController {
         (pruningSelected && task.taskType == "Pruning") ||
         (harvestingSelected && task.taskType == "Harvesting")
 
-      val plantTypeMatch = plantTypeComboBox.value.value == null || task.plantName == plantTypeComboBox.value.value
+      val selectedPlantType = plantTypeComboBox.getValue
+      val plantTypeMatch = selectedPlantType == null || task.plantName == selectedPlantType
 
-      val calendarMatch = miniCalendar.value.value == null || task.scheduledDateTime.toLocalDate.isEqual(miniCalendar.value.value)
+      val calendarDate = miniCalendar.getValue
+      val calendarMatch = calendarDate == null || task.scheduledDateTime.toLocalDate.isEqual(calendarDate)
 
       searchMatch && typeMatch && plantTypeMatch && calendarMatch
     }
   }
 
-  /**
-   * Populates the plant type combo box with distinct plant names.
-   */
   private def populatePlantTypeComboBox(): Unit = {
-    // Simulating a crop database with a hardcoded list of plant names
-    val cropNames = List(
-      "Aloe Vera", "Tomato Plant", "Mint", "Succulent", "Rose", "Orchid",
-      "Fiddle Leaf Fig", "Snake Plant", "Basil", "Lavender"
-    ).sorted
-
-    plantTypeComboBox.items = scalafx.collections.ObservableBuffer(cropNames: _*)
+    try {
+      val cropNames = Crop.findAllNames().distinct.sorted
+      plantTypeComboBox.setItems(scalafx.collections.ObservableBuffer(cropNames: _*))
+    } catch {
+      case ex: Exception =>
+        println(s"Error loading crop names: ${ex.getMessage}")
+        showAlert("Database Error", "Unable to load crop names from the database.")
+    }
   }
 
-  /**
-   * Hooks up the listeners for all filter components to refresh the task list.
-   */
   private def hookFilterListeners(): Unit = {
-    val filterAction = (_: Any) => loadTasks()
     searchBar.textProperty().addListener((_, _, _) => loadTasks())
     plantTypeComboBox.valueProperty().addListener((_, _, _) => loadTasks())
     checkboxWatering.selectedProperty().addListener((_, _, _) => loadTasks())
@@ -201,12 +230,8 @@ class TaskSchedulerController {
     miniCalendar.valueProperty().addListener((_, _, _) => loadTasks())
   }
 
-  // Handlers for buttons
-
   @FXML def handleNewTask(): Unit = {
-    // Corrected constructor call with all required parameters
-    val newTask = new Task(
-      id = "",
+    val newTask = Task(
       taskType = "New Task",
       plantName = "New Plant",
       instructions = "",
@@ -215,6 +240,7 @@ class TaskSchedulerController {
       scheduledDateTime = LocalDateTime.now(),
       isNotificationEnabled = false
     )
+
     if (MainApp.showTaskEditDialog(Some(newTask))) {
       MainApp.refreshTaskData()
       loadTasks()
@@ -223,9 +249,6 @@ class TaskSchedulerController {
   }
 
   @FXML def handleViewCompletedTasks(): Unit = {
-    // This button could be used to toggle visibility or navigate to a dedicated view.
-    // For now, let's just log it.
-    println("Viewing completed tasks...")
     showAlert("Feature Not Implemented", "This button is a placeholder. You can implement logic here to show a different view or filter tasks.")
   }
 
@@ -236,7 +259,6 @@ class TaskSchedulerController {
           MainApp.refreshTaskData()
           loadTasks()
           clearTaskDetails()
-          println(s"Task ${task.id} updated.")
         }
       case None =>
         showAlert("No task selected", "Please select a task to edit.")
@@ -246,7 +268,6 @@ class TaskSchedulerController {
   @FXML def handleRescheduleClicked(): Unit = {
     selectedTask match {
       case Some(task) =>
-        // Example: Reschedule to tomorrow
         task.scheduledDateTime = LocalDateTime.now().plusDays(1)
         task.save()
         loadTasks()
@@ -270,14 +291,10 @@ class TaskSchedulerController {
     }
   }
 
-  /**
-   * Helper function to show a standard alert dialog.
-   */
   private def showAlert(title: String, content: String): Unit = {
     val alert = new scalafx.scene.control.Alert(AlertType.Information)
     alert.initOwner(MainApp.stage)
     alert.title = title
-    // Fixed ambiguous overload by using a Scala Option for an empty value
     alert.headerText = None
     alert.contentText = content
     alert.showAndWait()

@@ -5,11 +5,12 @@ import javafx.scene.control.{Button, ChoiceBox, ComboBox, Label, TextArea}
 import javafx.scene.image.{Image, ImageView}
 import javafx.stage.{FileChooser, Stage}
 import waiying.model.{Crop, Diary}
+
 import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
 import java.time.LocalDateTime
 import scalafx.Includes.*
-import scalafx.scene.control.Alert
+import scalafx.scene.control.{Alert, ButtonBar}
 import scalafx.scene.control.Alert.AlertType
 
 class HealthDiaryEditController:
@@ -22,6 +23,7 @@ class HealthDiaryEditController:
   @FXML private var uploadButton: Button = _
   @FXML private var saveButton: Button = _
   @FXML private var deleteButton: Button = _
+  @FXML private var closeButton: javafx.scene.control.ButtonBar = _ // ✅ Close icon
 
   private var dialogStage: Option[Stage] = None
   private var _diary: Option[Diary] = None
@@ -45,12 +47,10 @@ class HealthDiaryEditController:
     }
 
   def isSaved: Boolean = saved
-
   def getDiary: Option[Diary] = _diary
 
   @FXML
   private def initialize(): Unit =
-    // Sample initialization
     cropNameComboBox.getItems.addAll(waiying.MainApp.cropData.map(_.name).toSeq: _*)
     tagChoiceBox.getItems.addAll("Watering", "Fertilizer", "Harvest", "Pest", "Note")
     conditionChoiceBox.getItems.addAll("Excellent", "Good", "Fair", "Poor", "Critical")
@@ -58,6 +58,7 @@ class HealthDiaryEditController:
     uploadButton.setOnAction(_ => handleUploadImage())
     saveButton.setOnAction(_ => handleSave())
     deleteButton.setOnAction(_ => handleCancel())
+    closeButton.setOnMouseClicked(_ => handleClose()) // ✅ Close action
 
   private def handleUploadImage(): Unit =
     val chooser = new FileChooser()
@@ -78,7 +79,7 @@ class HealthDiaryEditController:
         Files.copy(file.toPath, destFile.toPath, StandardCopyOption.REPLACE_EXISTING)
         destFile.getAbsolutePath
       }
-      val generatedId = java.util.UUID.randomUUID().toString.take(8) // or your own logic
+      val generatedId = java.util.UUID.randomUUID().toString.take(8)
 
       val diaryEntry = Diary(
         id = generatedId,
@@ -99,6 +100,10 @@ class HealthDiaryEditController:
     saved = false
     dialogStage.foreach(_.close())
 
+  @FXML
+  private def handleClose(): Unit =
+    dialogStage.foreach(_.close())
+
   private def isInputValid(): Boolean =
     var errorMessage = ""
     if cropNameComboBox.getValue == null || cropNameComboBox.getValue.trim.isEmpty then
@@ -110,8 +115,7 @@ class HealthDiaryEditController:
     if noteTextArea.getText == null || noteTextArea.getText.trim.isEmpty then
       errorMessage += "Please enter a note.\n"
 
-    if errorMessage.isEmpty then
-      true
+    if errorMessage.isEmpty then true
     else
       new Alert(AlertType.Error) {
         initOwner(dialogStage.map(_.delegate).orNull)

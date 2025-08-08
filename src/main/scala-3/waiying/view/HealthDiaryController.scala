@@ -1,14 +1,15 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, Label, ScrollPane, ButtonType}
+import javafx.scene.control.{Button, Label, ScrollPane}
 import javafx.scene.image.{Image, ImageView}
-import javafx.scene.layout.{HBox, VBox}
+import javafx.scene.layout.{HBox, VBox, Region, Priority}
 import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp
-import waiying.model.Diary
+import waiying.model.{Diary, Crop}
+
 import java.time.format.DateTimeFormatter
 import java.io.File
 
@@ -44,11 +45,15 @@ class HealthDiaryController:
     cropImageView.setFitHeight(50)
     cropImageView.getStyleClass.add("diaryCropImage")
 
-    val imagePath = entry.imagePath.getOrElse("/images/DefaultCrop.png")
-    val imageStream = Option(getClass.getResourceAsStream(imagePath))
-    imageStream match
-      case Some(stream) => cropImageView.setImage(new Image(stream))
-      case None => println(s"❌ Image not found: $imagePath")
+    // ✅ Load crop image from Crop table (case-insensitive)
+    val cropImagePath: Option[String] =
+      Crop.findAll().find(_.name.equalsIgnoreCase(entry.cropName)).flatMap(_.imagePath)
+
+    val imageFile = cropImagePath.map(new File(_)).filter(_.exists)
+    cropImageView.setImage(imageFile.map(f => new Image(f.toURI.toString)).getOrElse {
+      println(s"❌ Image not found for crop: ${entry.cropName}")
+      new Image(getClass.getResourceAsStream("/images/DefaultCrop.png"))
+    })
 
     val conditionEmojiPath = entry.condition match
       case "Excellent" => "/images/ExcellentCondition.png"
@@ -56,7 +61,7 @@ class HealthDiaryController:
       case "Fair"      => "/images/FairCondition.png"
       case "Poor"      => "/images/PoorCondition.png"
       case "Critical"  => "/images/CriticalCondition.png"
-      case _ => ""
+      case _           => ""
 
     val conditionImageView = new ImageView()
     conditionImageView.setFitWidth(40)
@@ -78,6 +83,7 @@ class HealthDiaryController:
 
     val conditionBox = new VBox()
     conditionBox.setSpacing(5)
+    conditionBox.setAlignment(javafx.geometry.Pos.CENTER_RIGHT)
     conditionBox.getChildren.addAll(
       new Label(s"Condition: ${entry.condition}"),
       conditionImageView
@@ -93,11 +99,24 @@ class HealthDiaryController:
     deleteButtonBar.getStyleClass.add("diaryDeleteButtonBar")
     deleteButtonBar.getButtons.add(deleteIcon)
 
+    val rightSideBox = new VBox()
+    rightSideBox.setSpacing(10)
+    rightSideBox.setAlignment(javafx.geometry.Pos.CENTER_RIGHT)
+    rightSideBox.getChildren.addAll(conditionBox, deleteButtonBar)
+
+    val spacer = new Region()
+    HBox.setHgrow(spacer, Priority.ALWAYS)
+
     val hbox = new HBox()
     hbox.setSpacing(10)
     hbox.setAlignment(javafx.geometry.Pos.CENTER_LEFT)
     hbox.getStyleClass.add("diaryEntryHbox")
-    hbox.getChildren.addAll(cropImageView, cropInfoBox, conditionBox, deleteButtonBar)
+    hbox.getChildren.addAll(
+      cropImageView,
+      cropInfoBox,
+      spacer,
+      rightSideBox
+    )
     hbox
 
   /**

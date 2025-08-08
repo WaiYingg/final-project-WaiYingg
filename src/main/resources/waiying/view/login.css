@@ -63,11 +63,11 @@
 }
 /* Login Title */
 .login-title-label {
-    -fx-font-family: "Jazz LET", fantasy;
+    -fx-font-family: "Impact", "Arial Black", "Verdana", sans-serif;
     -fx-font-size: 40px;
     -fx-font-weight: 700;
-    -fx-text-fill:black;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 2);
+    -fx-text-fill:#444444;
+
 }
 /* Input Fields */
 .text-field, .password-field {
@@ -108,7 +108,7 @@
     -fx-font-size: 19px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
-    -fx-background-color: #2ecc71;
+    -fx-background-color: #58d68d;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-cursor: hand;

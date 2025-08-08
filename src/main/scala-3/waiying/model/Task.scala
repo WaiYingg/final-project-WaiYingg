@@ -1,159 +1,137 @@
 package waiying.model
 
 import java.time.LocalDateTime
-import java.util.UUID
 import scalikejdbc._
 
-/**
- * The case class representing a single task.
- * The instance methods (save, delete) use the companion object's methods.
- * The companion object handles all the direct database interactions.
- */
 case class Task(
-                 id: String = UUID.randomUUID().toString,
+                 var id: Option[Long] = None,
                  var taskType: String,
                  var plantName: String,
                  var instructions: String,
                  var notes: String,
                  var isCompleted: Boolean = false,
                  var scheduledDateTime: LocalDateTime = LocalDateTime.now(),
+                 var completedTime: Option[LocalDateTime] = None,
                  var isNotificationEnabled: Boolean = false
                ) {
 
-  /**
-   * Saves the current Task instance to the database.
+  /** Saves the current Task instance to the database.
    * If a task with the same ID already exists, it updates it.
    * Otherwise, it inserts a new task.
    */
-  def save(): Unit =
-    if (Task.findById(this.id).isDefined) {
-      Task.update(this)
-      println(s"Updated task: $taskType for $plantName")
-    } else {
-      Task.insert(this)
-      println(s"Inserted new task: $taskType for $plantName")
+  def save(): Unit = {
+    id match {
+      case Some(_) =>
+        println(s"[UPDATE] Updating task with ID: ${id.get}")
+        Task.update(this)
+      case None =>
+        println("[INSERT] Inserting new task")
+        Task.insert(this)
     }
+  }
 
-  /**
-   * Deletes this Task instance from the database.
-   */
-  def delete(): Unit =
-    Task.delete(this.id)
-    println(s"Deleted task: $taskType for $plantName")
+  /** Deletes this Task instance from the database. */
+  def delete(): Unit = {
+    id.foreach { taskId =>
+      println(s"[DELETE] Deleting task with ID: $taskId")
+      Task.delete(taskId)
+    }
+  }
 }
 
-/**
- * Companion object for the Task case class.
- * Contains methods for database interaction (CRUD operations) that
- * do not depend on a specific instance of a Task.
- */
 object Task {
-  // Use the implicit session from the Database utility object
   given AutoSession.type = AutoSession
 
-  /**
-   * Initializes the TASKS table in the database if it doesn't already exist.
-   * This is the first thing that should be called on application startup.
-   */
-  def initializeTable(): Unit =
+  /** Initializes the TASKS table. Should be called once at app start. */
+  def initializeTable(): Unit = {
     if (!tableExists) {
       sql"""
         CREATE TABLE TASKS (
-          id VARCHAR(255) NOT NULL PRIMARY KEY,
+          id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1) PRIMARY KEY,
           task_type VARCHAR(255) NOT NULL,
           plant_name VARCHAR(255) NOT NULL,
-          instructions VARCHAR(32672), -- FIX: Replaced TEXT with VARCHAR(32672) for Derby compatibility
-          notes VARCHAR(32672),       -- FIX: Replaced TEXT with VARCHAR(32672) for Derby compatibility
+          instructions VARCHAR(32672),
+          notes VARCHAR(32672),
           is_completed BOOLEAN NOT NULL,
           scheduled_date_time TIMESTAMP NOT NULL,
+          completed_time TIMESTAMP,
           is_notification_enabled BOOLEAN NOT NULL
         )
       """.execute.apply()
+      println("[INIT] Created TASKS table.")
     }
+  }
 
-  /**
-   * Helper method to check if the TASKS table exists.
-   * @return true if the table exists, false otherwise.
-   */
+  /** Checks if the TASKS table exists. */
   def tableExists: Boolean =
-    DB.getTable("TASKS") match {
-      case Some(_) => true
-      case None    => false
-    }
+    DB.getTable("TASKS").isDefined
 
-  /**
-   * Inserts a new Task record into the TASKS table.
-   * @param task The Task object to insert.
-   */
-  def insert(task: Task): Unit =
-    sql"""
+  /** Inserts a new task. Sets the generated ID back into the object. */
+  def insert(task: Task): Unit = {
+    val generatedId = sql"""
       INSERT INTO TASKS (
-        id, task_type, plant_name, instructions,
-        notes, is_completed, scheduled_date_time, is_notification_enabled
+        task_type, plant_name, instructions,
+        notes, is_completed, scheduled_date_time, completed_time, is_notification_enabled
       ) VALUES (
-        ${task.id}, ${task.taskType}, ${task.plantName}, ${task.instructions},
-        ${task.notes}, ${task.isCompleted}, ${task.scheduledDateTime}, ${task.isNotificationEnabled}
+        ${task.taskType}, ${task.plantName}, ${task.instructions},
+        ${task.notes}, ${task.isCompleted}, ${task.scheduledDateTime}, ${task.completedTime}, ${task.isNotificationEnabled}
       )
-    """.update.apply()
+    """.updateAndReturnGeneratedKey.apply()
 
-  /**
-   * Updates an existing Task record in the TASKS table.
-   * @param task The Task object with updated values.
-   */
-  def update(task: Task): Unit =
-    sql"""
-      UPDATE TASKS
-      SET
-        task_type = ${task.taskType},
-        plant_name = ${task.plantName},
-        instructions = ${task.instructions},
-        notes = ${task.notes},
-        is_completed = ${task.isCompleted},
-        scheduled_date_time = ${task.scheduledDateTime},
-        is_notification_enabled = ${task.isNotificationEnabled}
-      WHERE
-        id = ${task.id}
-    """.update.apply()
+    task.id = Some(generatedId)
+    println(s"[INSERT] New task assigned ID: $generatedId")
+  }
 
-  /**
-   * Deletes a Task record from the TASKS table by its ID.
-   * @param taskId The ID of the task to delete.
-   */
-  def delete(taskId: String): Unit =
-    sql"DELETE FROM TASKS WHERE id = ${taskId}".update.apply()
+  /** Updates an existing task. */
+  def update(task: Task): Unit = {
+    task.id.foreach { taskId =>
+      sql"""
+        UPDATE TASKS
+        SET
+          task_type = ${task.taskType},
+          plant_name = ${task.plantName},
+          instructions = ${task.instructions},
+          notes = ${task.notes},
+          is_completed = ${task.isCompleted},
+          scheduled_date_time = ${task.scheduledDateTime},
+          completed_time = ${task.completedTime},
+          is_notification_enabled = ${task.isNotificationEnabled}
+        WHERE id = $taskId
+      """.update.apply()
+    }
+  }
 
-  /**
-   * Retrieves a single Task from the TASKS table by its ID.
-   * @param taskId The ID of the task to retrieve.
-   * @return An Option containing the Task object if found, or None otherwise.
-   */
-  def findById(taskId: String): Option[Task] =
-    sql"SELECT * FROM TASKS WHERE id = ${taskId}"
+  /** Deletes a task by its ID. */
+  def delete(taskId: Long): Unit =
+    sql"DELETE FROM TASKS WHERE id = $taskId".update.apply()
+
+  /** Finds a task by ID. */
+  def findById(taskId: Long): Option[Task] =
+    sql"SELECT * FROM TASKS WHERE id = $taskId"
       .map(rs => Task(
-        id = rs.string("id"),
+        id = Some(rs.long("id")),
         taskType = rs.string("task_type"),
         plantName = rs.string("plant_name"),
         instructions = rs.string("instructions"),
         notes = rs.string("notes"),
         isCompleted = rs.boolean("is_completed"),
         scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+        completedTime = rs.localDateTimeOpt("completed_time"),
         isNotificationEnabled = rs.boolean("is_notification_enabled")
       )).single.apply()
 
-  /**
-   * Retrieves all Task records from the TASKS table.
-   * @return A List of all Task objects.
-   */
+  /** Returns all tasks. */
   def findAll(): List[Task] =
-    sql"SELECT * FROM TASKS"
+    sql"SELECT * FROM TASKS ORDER BY id ASC"
       .map(rs => Task(
-        id = rs.string("id"),
+        id = Some(rs.long("id")),
         taskType = rs.string("task_type"),
         plantName = rs.string("plant_name"),
         instructions = rs.string("instructions"),
         notes = rs.string("notes"),
         isCompleted = rs.boolean("is_completed"),
         scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+        completedTime = rs.localDateTimeOpt("completed_time"),
         isNotificationEnabled = rs.boolean("is_notification_enabled")
       )).list.apply()
 }

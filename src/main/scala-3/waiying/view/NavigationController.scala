@@ -2,9 +2,11 @@ package waiying.view
 
 import javafx.fxml.FXML
 import javafx.fxml.Initializable
-import javafx.scene.layout.HBox // Make sure HBox is imported
-import javafx.scene.control.ButtonBar // Required for FXML injection of ButtonBar
-import javafx.scene.image.ImageView // Required for FXML injection of ImageView
+import javafx.scene.layout.HBox
+import javafx.scene.control.ButtonBar
+import javafx.scene.image.ImageView
+import waiying.MainApp
+
 import java.net.URL
 import java.util.ResourceBundle
 
@@ -95,6 +97,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleCropManagementClick(): Unit = {
+    MainApp.showCropManagement()
     println("Crop Management button clicked!")
     // Add logic to navigate to the Crop Management section
   }
@@ -113,6 +116,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleTaskSchedulerClick(): Unit = {
+    MainApp.showTaskScheduler()
     println("Task Scheduler button clicked!")
     // Add logic to navigate to the Task Scheduler section
   }
@@ -122,6 +126,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleHealthDiaryClick(): Unit = {
+    MainApp.showHealthDiary()
     println("Health Diary button clicked!")
     // Add logic to navigate to the Health Diary section
   }

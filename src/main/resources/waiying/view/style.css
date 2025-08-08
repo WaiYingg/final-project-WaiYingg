@@ -249,148 +249,199 @@
 
 /* style.css crop management */
 
-/* General VBox styling */
-.root {
-    -fx-background-color: #f4f4f4;
-    -fx-padding: 20;
-    -fx-font-family: "Segoe UI", sans-serif;
+/* 🌱 Left Sidebar */
+.cropManagementLeft {
+    -fx-background-color: #f0f0f0;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 0 1px 0 0;
 }
-
-/* Title Label */
-.label {
-    -fx-font-size: 14px;
-}
-
-
-/* TextFields & ComboBoxes */
-.text-field,
-.combo-box,
-.date-picker,
-.text-area {
-    -fx-background-color: white;
+.cropManagementScrollPane {
+    -fx-background-color: rgba(255, 255, 255, 0.5); /* white with 50% opacity */
+    -fx-background-insets: 0;
+    -fx-padding: 10;
     -fx-border-color: #ccc;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
-    -fx-padding: 5 8;
-    -fx-font-size: 13px;
-}
-
-/* TextArea height fix */
-.text-area {
-    -fx-font-family: "Segoe UI", sans-serif;
-    -fx-wrap-text: true;
-}
-
-/* Buttons */
-.button {
-    -fx-cursor: hand;
-    -fx-padding: 6 14;
-    -fx-background-radius: 4;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-}
-
-/* Save Button */
-#saveButton {
-    -fx-background-color: #4CAF50;
-    -fx-text-fill: white;
-}
-
-/* Cancel Button */
-#cancelButton {
-    -fx-background-color: #f44336;
-    -fx-text-fill: white;
-}
-
-/* Browse Image Button */
-#browseImageButton {
-    -fx-background-color: #607d8b;
-    -fx-text-fill: white;
-}
-
-/* ImageView Crop Preview */
-#cropPreviewImageView {
-    -fx-border-color: lightgray;
     -fx-border-width: 1;
-    -fx-background-color: #eee;
-    -fx-padding: 3;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
 }
 
-/* Focus Effects */
-.text-field:focused,
-.combo-box:focused,
-.date-picker:focused,
-.text-area:focused {
-    -fx-border-color: #4CAF50;
-    -fx-effect: dropshadow(three-pass-box, rgba(76, 175, 80, 0.3), 5, 0.0, 0, 2);
+/* Also apply transparency to the ScrollPane's viewport */
+.cropManagementScrollPane .viewport {
+    -fx-background-color: transparent;
 }
-/* Root VBox styling */
-#cropEditRoot {
-    -fx-background-color: #f4f4f4;
+
+.cropManagementTitle {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 📘 Center Area */
+.cropManagementCenter {
+    -fx-background-image: url("/images/CropManagementBackground.png"); /* Adjust path as needed */
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
     -fx-padding: 20;
-    -fx-spacing: 10;
-    -fx-font-family: "Segoe UI", sans-serif;
 }
 
-/* Main title label (first label) */
-#cropEditRoot .title-label {
+.cropOverviewLabel {
+
     -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-background-color: rgba(224, 224, 224, 0.6);
+    -fx-padding: 5;
+    -fx-max-width: Infinity;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.cropOverviewContent {
+    -fx-padding: 10;
+}
+
+/* 📊 Right Sidebar */
+.cropManagementRight {
+    -fx-background-color: #f0f0f0;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 0 0 0 1px;
+}
+
+.cropStatusTitle {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+
+/* 🌱 Crop Card (Unselected) */
+.crop-card {
+    -fx-background-color: rgba(232, 245, 233, 0.85);
+    -fx-padding: 10;
+    -fx-border-color: #c8e6c9;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 3, 0.0, 0, 0);
+}
+.crop-name-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32; /* dark green */
+    -fx-font-family: "Comic Sans MS", cursive;
+}
+
+.cropStatusText,
+.crop-date-label,
+.crop-fert-label,
+.crop-planting-label,
+.crop-harvest-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #444;
+    -fx-font-family: "Comic Sans MS", cursive;
+}
+
+/* ✨ Selected Crop Card */
+.crop-card-selected {
+    -fx-background-color: rgba(178, 223, 219, 0.95);
+    -fx-border-color: #00796b;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 6, 0.0, 0, 0);
+}
+
+/* 📋 Card Label Style */
+.crop-card-label {
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: #2e7d32;
 }
 
-/* Input controls: TextField, ComboBox, DatePicker, TextArea */
-#cropEditRoot .text-field,
-#cropEditRoot .combo-box,
-#cropEditRoot .date-picker,
-#cropEditRoot .text-area {
-    -fx-background-color: white;
-    -fx-border-color: #ccc;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
-    -fx-padding: 6 10;
-    -fx-font-size: 13px;
+/* 🍊 Status Box */
+.crop-status-box {
+    -fx-background-color: rgba(255, 243, 224, 0.5);
+    -fx-padding: 5;
+    -fx-border-color: #ffe0b2;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 5;
+    -fx-pref-width: 30;
+    -fx-translate-x: 5;
 }
 
-/* TextArea fix */
-#cropEditRoot .text-area {
-    -fx-wrap-text: true;
-}
-
-/* Focus border and shadow */
-#cropEditRoot .text-field:focused,
-#cropEditRoot .combo-box:focused,
-#cropEditRoot .date-picker:focused,
-#cropEditRoot .text-area:focused {
-    -fx-border-color: #4CAF50;
-    -fx-effect: dropshadow(three-pass-box, rgba(76, 175, 80, 0.3), 5, 0.0, 0, 2);
-}
-
-/* General button styling */
-#cropEditRoot .button {
-    -fx-cursor: hand;
-    -fx-padding: 6 14;
-    -fx-background-radius: 4;
-    -fx-font-size: 13px;
+/* 🧡 Status Text (optional) */
+.crop-status-text {
     -fx-font-weight: bold;
+}
+
+/* Root pane with background image */
+.cropEditRoot {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/images/CropEditBackground.png");
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.cropEditVBox {
+    -fx-padding: 20;
+    -fx-spacing: 12;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.cropEditTitle {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6F432A;
+    /* A cleaner, handwritten-style fallback font list */
+    -fx-font-family: "Lucida Handwriting", "Segoe Script", "Comic Sans MS", "Chalkboard SE";
+    -fx-effect: dropshadow(two-pass-box, #6F432A, 2, 0.3, 0, 0);
+
+}
+
+/* 🔹 Updated label style to use a handwritten font */
+.cropedit-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #4A4A4A;
+    -fx-font-family: "Comic Sans MS"; /* Example of a handwritten style font */
+}
+
+.cropedit-text-field,
+.cropedit-text-area,
+.cropedit-combo-box,
+.cropedit-date-picker {
+    -fx-font-size: 14px;
+    -fx-background-color: #F8F8F8;
+    -fx-border-color: #CCCCCC;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.cropedit-browse-button {
+    -fx-background-color: #6C7A89;
     -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
 }
 
-/* Specific buttons */
-#cropEditRoot #saveButton {
+.cropedit-save-button {
     -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 5 15;
 }
 
-#cropEditRoot #cancelButton {
-    -fx-background-color: #f44336;
+.cropedit-cancel-button {
+    -fx-background-color: #F44336;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 5 15;
 }
 
-#cropEditRoot #browseImageButton {
-    -fx-background-color: #607d8b;
-}
-
-/* ImageView border */
-#cropEditRoot #cropPreviewImageView {
+#cropPreviewImageView {
     -fx-border-color: lightgray;
     -fx-border-width: 1;
     -fx-background-color: #eee;
@@ -485,7 +536,9 @@
     -fx-background-color: transparent;
     -fx-background-image: url("/images/HealthDiaryBook.png");
     -fx-background-size: cover;
-    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
+
 }
 
 .diaryEdit-pages-hbox {
@@ -560,12 +613,152 @@
     -fx-background-color: #2ecc71; /* Green */
     -fx-text-fill: white;
     -fx-background-radius: 20;
-    -fx-padding: 5 15;
+    -fx-padding: 5 10;
 }
 
 .diaryEdit-delete-button {
     -fx-background-color: #e74c3c; /* Red */
     -fx-text-fill: white;
     -fx-background-radius: 20;
-    -fx-padding: 5 15;
+    -fx-padding: 5 10;
+}
+.taskSchedulerAnchorPane {
+    -fx-background-image: url("/images/TaskSchedulerBackground.png");
+    -fx-background-repeat: stretch;
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+.taskSchedulerMainBorderPane {
+    -fx-background-color: transparent;
+}
+
+.taskSchedulerCenterContent {
+    -fx-padding: 15;
+    -fx-background-color: transparent;
+}
+
+.taskSchedulerLeftPanel,
+.taskSchedulerRightPanel {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0, 0, 5);
+}
+
+.taskSchedulerScrollPane {
+    -fx-background-color: transparent;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0, 0, 5);
+}
+
+.taskSchedulerScrollContent {
+    -fx-padding: 15;
+}
+
+.taskSchedulerSectionTitle {
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+
+.taskSchedulerSubTitle {
+    -fx-font-weight: bold;
+}
+
+.taskSchedulerTaskCard {
+    -fx-background-color: #f0f4f8;
+    -fx-padding: 10;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.taskSchedulerTaskTitle {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.taskSchedulerTaskSub {
+    -fx-text-fill: #555555;
+}
+
+.taskSchedulerTaskDue {
+    -fx-font-style: italic;
+    -fx-text-fill: #777777;
+}
+
+.taskSchedulerTaskOverdue {
+    -fx-font-style: italic;
+    -fx-text-fill: red;
+}
+.taskSchedulerTaskComplete {
+    -fx-text-fill: #2e7d32; /* rich green */
+    -fx-font-weight: bold;
+    -fx-font-style: italic;
+}
+
+.taskSchedulerImageView {
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.taskSchedulerBtnEdit {
+    -fx-background-color: #00bcd4;
+    -fx-text-fill: white;
+}
+
+.taskSchedulerBtnReschedule {
+    -fx-background-color: #3f51b5;
+    -fx-text-fill: white;
+}
+
+.taskSchedulerBtnDelete {
+    -fx-background-color: #e57373;
+    -fx-text-fill: white;
+}
+.taskSchedulerEditAnchorPane {
+    -fx-background-image: url("/images/TaskSchedulerEditBackground.jpg");
+    -fx-background-repeat: stretch;
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+
+.taskSchedulerEditVBox {
+    -fx-padding: 20;
+    -fx-background-color: rgba(255, 255, 255, 0.60); /* translucent card look */
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-family: "Georgia";
+}
+
+.taskSchedulerEditTitleLabel {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+
+}
+
+.taskSchedulerEditGrid {
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+}
+
+.taskSchedulerEditButtonBar {
+    -fx-padding: 10 0 0 0;
+}
+
+.taskSchedulerEditBtnOk {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.taskSchedulerEditBtnCancel {
+    -fx-background-color: #f44336;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
 }

@@ -13,7 +13,7 @@ import javafx.event.ActionEvent
 import javafx.scene.image.{Image, ImageView}
 import java.time.LocalDate
 import java.io.File
-import scalafx.scene.paint.Color // Import for setting text fill color
+import scalafx.scene.paint.Color
 
 class CropManagementController:
 
@@ -30,16 +30,12 @@ class CropManagementController:
     refreshCropOverview()
     editCropButton.setDisable(true)
     deleteCropButton.setDisable(true)
-    cropOverviewVBox.setStyle("-fx-border-color: transparent;")
+    cropOverviewVBox.getStyleClass.add("crop-overview-box")
 
     addNewCropButton.setOnAction((_) => handleAddNewCrop())
     editCropButton.setOnAction((_) => handleEditCrop())
     deleteCropButton.setOnAction((_) => handleDeleteCrop())
 
-  /**
-   * Refreshes the UI by clearing existing nodes and repopulating them
-   * from the data source (now the database via MainApp.cropData).
-   */
   private def refreshCropOverview(): Unit =
     cropOverviewVBox.getChildren.clear()
     cropStatusListVBox.getChildren.clear()
@@ -50,29 +46,37 @@ class CropManagementController:
 
     for crop <- MainApp.cropData do
       val card = new VBox()
-      val unselectedStyle = "-fx-background-color: #e8f5e9; -fx-padding: 10; -fx-border-color: #c8e6c9; -fx-border-width: 1; -fx-cursor: hand; -fx-background-radius: 5; -fx-border-radius: 5;"
-      val selectedStyle = "-fx-background-color: #b2dfdb; -fx-padding: 10; -fx-border-color: #00796b; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.0, 0, 0); -fx-cursor: hand; -fx-background-radius: 5; -fx-border-radius: 5;"
-
-      card.setStyle(unselectedStyle)
+      card.getStyleClass.add("crop-card")
       card.setSpacing(5)
       VBox.setMargin(card, new javafx.geometry.Insets(5, 0, 5, 0))
 
       val nameLabel = new Label(s"🌿 Name: ${crop.name}")
-      nameLabel.setStyle("-fx-font-weight: bold;")
+      nameLabel.getStyleClass.add("crop-name-label")
+
       val statusLabel = new Label(s"Status: ${crop.status}")
+      statusLabel.getStyleClass.add("cropStatusText")
+
       val dateLabel = new Label(s"Next Watering: ${crop.nextWateringDate}")
+      dateLabel.getStyleClass.add("crop-date-label")
+
       val fertLabel = new Label(s"Fertilizer: ${crop.fertilizerInfo}")
+      fertLabel.getStyleClass.add("crop-fert-label")
+
       val plantingDateLabel = new Label(s"Planting Date: ${crop.plantingDate.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy"))}")
+      plantingDateLabel.getStyleClass.add("crop-planting-label")
+
       val harvestDateLabel = new Label(s"Harvest Date: ${crop.harvestDate.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy"))}")
+      harvestDateLabel.getStyleClass.add("crop-harvest-label")
+
 
       val cropImageView: ImageView = new ImageView()
       crop.imagePath.foreach { path =>
         val imageFile = new File(path)
         if (imageFile.exists()) {
           try {
-            val image = new Image(imageFile.toURI.toString, 150, 0, true, true)
+            val image = new Image(imageFile.toURI.toString, 100, 0, true, true)
             cropImageView.setImage(image)
-            cropImageView.setFitWidth(150)
+            cropImageView.setFitWidth(60)
             cropImageView.setPreserveRatio(true)
           } catch {
             case e: Exception =>
@@ -98,10 +102,8 @@ class CropManagementController:
       )
 
       card.setOnMouseClicked(_ => {
-        currentlyHighlightedCard.foreach { prevCard =>
-          prevCard.setStyle(unselectedStyle)
-        }
-        card.setStyle(selectedStyle)
+        currentlyHighlightedCard.foreach(_.getStyleClass.setAll("crop-card"))
+        card.getStyleClass.setAll("crop-card", "crop-card-selected")
         currentlyHighlightedCard = Some(card)
         selectedCrop = Some(crop)
         editCropButton.setDisable(false)
@@ -111,19 +113,22 @@ class CropManagementController:
       cropOverviewVBox.getChildren.add(card)
 
       val statusBox = new HBox()
-      statusBox.setStyle("-fx-background-color: #fff3e0; -fx-padding: 5; -fx-border-color: #ffe0b2; -fx-border-width: 1;")
+      statusBox.getStyleClass.add("crop-status-box")
       val statusText = new Text(s"${crop.name}: ${crop.status}")
-      // Set the color based on status
+      statusText.getStyleClass.add("crop-status-text")
       statusText.setFill(crop.status match {
-        case "Healthy" => Color.web("#4CAF50")
-        case "Wilting" => Color.web("#FF9800")
-        case "Harvested" => Color.web("#795548")
-        case _ => Color.web("#333333") // Default color
+        case "Healthy"    => Color.web("#4CAF50") // green
+        case "Growing"    => Color.web("#2196F3") // blue
+        case "Flowering"  => Color.web("#E91E63") // pink
+        case "Fruiting"   => Color.web("#FFEB3B") // yellow
+        case "Harvested"  => Color.web("#795548") // brown
+        case "Wilting"    => Color.web("#FF9800") // orange
+        case "Diseased"   => Color.web("#F44336") // red
+        case _            => Color.web("#333333") // default dark gray
       })
       statusBox.getChildren.add(statusText)
       cropStatusListVBox.getChildren.add(statusBox)
 
-  // Handlers for Add, Edit, Delete buttons
   private def handleAddNewCrop(): Unit =
     val okClicked = MainApp.showCropEdit(None)
     if (okClicked) {
@@ -147,12 +152,8 @@ class CropManagementController:
         contentText = "Are you sure you want to delete this crop? This action cannot be undone."
       }.showAndWait() match {
         case Some(scalafx.scene.control.ButtonType.OK) =>
-          // Call the delete method on the Crop instance, which now handles database deletion.
           cropToDelete.delete()
-
-          // Refresh the view to reflect the changes.
           refreshCropOverview()
-
           new Alert(AlertType.Information) {
             initOwner(MainApp.stage)
             title = "Deleted"
@@ -160,6 +161,5 @@ class CropManagementController:
             contentText = s"Crop '${cropToDelete.name}' has been deleted."
           }.showAndWait()
         case _ =>
-        // Do nothing if cancel or closed
       }
     }

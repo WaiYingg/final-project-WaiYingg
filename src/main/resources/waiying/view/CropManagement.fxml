@@ -14,45 +14,45 @@
       <fx:include source="NavigationLayout.fxml" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
       <!-- Main Layout -->
-      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="79.0">
+      <BorderPane fx:id="mainBorderPane" layoutY="67.33333333333333" prefHeight="583.0" prefWidth="1191.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="9.0" AnchorPane.topAnchor="67.0">
 
          <!-- Left Sidebar -->
          <left>
-            <VBox alignment="TOP_CENTER" prefWidth="250.0" spacing="15" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 1px 0 0;">
+            <VBox fx:id="cropManagementLeft" alignment="TOP_CENTER" prefWidth="250.0" spacing="15" styleClass="cropManagementLeft">
                <padding>
                   <Insets bottom="20" left="10" right="10" top="20" />
                </padding>
-               <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Crop Management" />
+               <Label styleClass="cropManagementTitle" text="Crop Management" />
                <Button fx:id="addNewCropButton" maxWidth="Infinity" text="[ + ] Add New Crop" />
                <Button fx:id="editCropButton" disable="true" maxWidth="Infinity" text="[ ✏️ ] Edit Crop" />
                <Button fx:id="deleteCropButton" disable="true" maxWidth="Infinity" text="[ ❌ ] Delete Crop" />
             </VBox>
          </left>
 
-         <!-- Center: Display all crop data -->
+         <!-- Center Content -->
          <center>
-            <VBox spacing="15" style="-fx-background-color: #ffffff; -fx-padding: 20;">
-               <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #e0e0e0;                              -fx-padding: 5; -fx-max-width: Infinity;" text="Crop Overview" />
-
-               <!-- You can use ListView, TableView, or a VBox here -->
-               <ScrollPane fitToWidth="true">
-                  <VBox fx:id="cropOverviewVBox" spacing="10" style="-fx-padding: 10;">
-                     <!-- Controller will dynamically populate this VBox with crop cards -->
-                  </VBox>
+            <VBox fx:id="cropManagementCenter" prefHeight="582.0" prefWidth="700.0" spacing="15" styleClass="cropManagementCenter">
+               <Label styleClass="cropOverviewLabel" text="Crop Overview" />
+               <ScrollPane fx:id="cropOverviewScrollPane" fitToWidth="true" styleClass="cropManagementScrollPane">
+                  <VBox fx:id="cropOverviewVBox" spacing="10" styleClass="cropOverviewContent" />
                </ScrollPane>
             </VBox>
          </center>
 
-         <!-- Right Panel: Crop Status Summary -->
+         <!-- Right Sidebar -->
          <right>
-            <VBox alignment="TOP_CENTER" prefWidth="250.0" spacing="10" style="-fx-background-color: #f0f0f0; -fx-border-color: #cccccc; -fx-border-width: 0 0 0 1px;">
+            <VBox fx:id="cropManagementRight" alignment="TOP_CENTER" prefWidth="250.0" spacing="10" styleClass="cropManagementRight">
                <padding>
-                  <Insets bottom="20" left="10" right="10" top="20" />
+                  <Insets bottom="20.0" right="10.0" top="20.0" />
                </padding>
-               <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Crop Status Overview" />
+               <Label styleClass="cropStatusTitle" text="Crop Status Overview" />
                <VBox fx:id="cropStatusListVBox" spacing="5" />
             </VBox>
          </right>
+         <opaqueInsets>
+            <Insets />
+         </opaqueInsets>
+
       </BorderPane>
    </children>
 </AnchorPane>
