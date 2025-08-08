@@ -7,11 +7,10 @@ import java.time.LocalDateTime
  * Represents a single inventory item.
  */
 case class Inventory(
-                      var id: Option[Long] = None, // ✅ Auto-generated
+                      var id: Option[Long] = None,
                       name: String,
                       category: String,
                       quantity: Int,
-                      note: Option[String],
                       entryDateTime: LocalDateTime,
                       imagePath: Option[String]
                     ):
@@ -45,7 +44,6 @@ object Inventory:
           name VARCHAR(255) NOT NULL,
           category VARCHAR(100) NOT NULL,
           quantity INT NOT NULL,
-          note VARCHAR(255),
           entry_datetime TIMESTAMP NOT NULL,
           image_path VARCHAR(255)
         )
@@ -60,9 +58,9 @@ object Inventory:
   def insert(item: Inventory): Unit =
     val generatedId = sql"""
       INSERT INTO INVENTORY (
-        name, category, quantity, note, entry_datetime, image_path
+        name, category, quantity, entry_datetime, image_path
       ) VALUES (
-        ${item.name}, ${item.category}, ${item.quantity}, ${item.note},
+        ${item.name}, ${item.category}, ${item.quantity},
         ${item.entryDateTime}, ${item.imagePath}
       )
     """.updateAndReturnGeneratedKey.apply()
@@ -78,7 +76,6 @@ object Inventory:
           name = ${item.name},
           category = ${item.category},
           quantity = ${item.quantity},
-          note = ${item.note},
           entry_datetime = ${item.entryDateTime},
           image_path = ${item.imagePath}
         WHERE id = $invId
@@ -95,7 +92,6 @@ object Inventory:
         name = rs.string("name"),
         category = rs.string("category"),
         quantity = rs.int("quantity"),
-        note = rs.stringOpt("note"),
         entryDateTime = rs.localDateTime("entry_datetime"),
         imagePath = rs.stringOpt("image_path")
       )).single.apply()
@@ -107,7 +103,6 @@ object Inventory:
         name = rs.string("name"),
         category = rs.string("category"),
         quantity = rs.int("quantity"),
-        note = rs.stringOpt("note"),
         entryDateTime = rs.localDateTime("entry_datetime"),
         imagePath = rs.stringOpt("image_path")
       )).list.apply()

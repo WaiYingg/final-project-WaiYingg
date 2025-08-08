@@ -4,8 +4,8 @@ import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
 import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Diary, Task}
-import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController}
+import waiying.model.{Crop, Diary, Task,Inventory}
+import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
@@ -15,8 +15,6 @@ import scalafx.collections.ObservableBuffer
 import scalafx.stage.StageStyle
 
 import java.net.URL
-import java.time.LocalDate
-import scala.util.control.NonFatal
 
 
 object MainApp extends JFXApp3:
@@ -28,10 +26,12 @@ object MainApp extends JFXApp3:
   var cropData: ObservableBuffer[Crop] = ObservableBuffer.empty[Crop]
   var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
   var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
+  var inventoryData: ObservableBuffer[Inventory] = ObservableBuffer.empty[Inventory]
 
   refreshCropData()
   refreshTaskData() // NEW: Load task data on startup
   refreshDiaryData()
+  refreshInventoryData()
 
   // 🟢 Root layout reference
   var rootPane: Option[javafx.scene.layout.BorderPane] = None
@@ -44,9 +44,9 @@ object MainApp extends JFXApp3:
     stage = new PrimaryStage():
       title = "Ying's Urban Farming Management System"
       minWidth = 1210
-      minHeight = 700
+      minHeight = 680
       maxWidth = 1210
-      maxHeight = 700
+      maxHeight = 680
       scene = new Scene(rootLayout) // Corrected Scene instantiation
     showLogin()
 
@@ -70,6 +70,11 @@ object MainApp extends JFXApp3:
     println("🔄 Refreshing diary data from database...")
     diaryData.clear()
     diaryData ++= Diary.findAll()
+
+  def refreshInventoryData(): Unit =
+    println("🔄 Refreshing inventory data from database...")
+    inventoryData.clear()
+    inventoryData++= Inventory.findAll()
 
   // 🟢 Screen navigation methods
   def showLogin(): Unit =
@@ -138,6 +143,16 @@ object MainApp extends JFXApp3:
     println("➡️  Navigated to Health Diary")
   }
 
+  def showInventoryManagement(): Unit =
+    val inventoryResource = getClass.getResource("/waiying/view/InventoryManagement.fxml")
+    if inventoryResource == null then
+      throw new RuntimeException("InventoryManagement.fxml not found! Check path and build config.")
+
+    val loader = new FXMLLoader(inventoryResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+    rootPane.foreach(_.setCenter(pane))
+    stage.title = "Urban Farming System - Inventory Management"
+    println("➡️  Navigated to Inventory Management")
   // 🟢 Dialogs and popups
   def showCropEdit(crop: Option[Crop]): Boolean =
     try {
@@ -261,6 +276,41 @@ object MainApp extends JFXApp3:
     }
   }
 
+  def showInventoryEditDialog(inventoryOpt: Option[Inventory]): Boolean = {
+    try {
+      val loader = new FXMLLoader(getClass.getResource("/waiying/view/InventoryManagementEdit.fxml"))
+      val page = loader.load[javafx.scene.layout.AnchorPane]()
+      val controller = loader.getController[waiying.view.InventoryManagementEditController]()
+
+      val dialogStage = new Stage()
+      dialogStage.title = if (inventoryOpt.isEmpty) "Add New Inventory Item" else "Edit Inventory Item"
+      dialogStage.initModality(Modality.WINDOW_MODAL)
+      dialogStage.initOwner(stage.delegate)
+
+      val scene = new Scene(page)
+      scene.setFill(javafx.scene.paint.Color.TRANSPARENT)
+      dialogStage.initStyle(StageStyle.TRANSPARENT)
+      dialogStage.setScene(scene)
+
+      controller.setDialogStage(dialogStage)
+      inventoryOpt.foreach(controller.setInventory)
+
+      dialogStage.showAndWait()
+
+      controller.isSaved
+
+    } catch {
+      case e: Exception =>
+        e.printStackTrace()
+        new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
+          initOwner(stage)
+          title = "Error"
+          headerText = "Could not load Inventory dialog"
+          contentText = s"Error loading InventoryEdit.fxml: ${e.getMessage}"
+        }.showAndWait()
+        false
+    }
+  }
 
   def showAbout(): Boolean =
     val about = getClass.getResource("/waiying/view/About.fxml")

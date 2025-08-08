@@ -762,3 +762,105 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+/* InventoryManagement.css */
+
+/* --- General Page and Layout Styles --- */
+.inventory-management-root {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/images/InventoryManagementBackground.png");
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.inventory-management-center-content {
+    -fx-padding: 20px;
+}
+
+/* --- Sidebar Styles --- */
+.inventory-management-sidebar-vbox {
+    -fx-background-color: rgba(255, 255, 255, 0.7); /* White background for the sidebar */
+    -fx-padding: 15px;
+    -fx-spacing: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 0); /* Subtle shadow */
+}
+
+.inventory-management-search-field {
+    -fx-prompt-text-fill: #999999;
+    -fx-font-size: 14px;
+    -fx-background-radius: 5px;
+}
+
+.inventory-management-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333;
+}
+
+.inventory-management-combo-box {
+    -fx-background-radius: 5px;
+}
+
+.inventory-management-add-item-button {
+    -fx-background-color: #43a047; /* Green for add action */
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(67, 160, 71, 0.3), 5, 0, 0, 2);
+}
+
+.inventory-management-add-item-button:hover {
+    -fx-background-color: #5cb85c;
+}
+
+/* --- Inventory Grid and Card Styles --- */
+.inventory-management-gridpane {
+    -fx-padding: 20px;
+    -fx-hgap: 20px;
+    -fx-vgap: 20px;
+}
+
+.inventory-management-item-card {
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.5, 0, 0);
+    -fx-padding: 10px;
+}
+
+.inventory-management-item-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 15, 0.6, 0, 0);
+    -fx-cursor: hand;
+}
+
+.inventory-management-item-name-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-text-fill: #333333;
+    -fx-alignment: center;
+    -fx-font-family: "Comic Sans MS", cursive;
+}
+
+.inventory-management-item-detail-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #666666;
+    -fx-alignment: center;
+    -fx-font-family: "Comic Sans MS", cursive;
+}
+
+/* --- ScrollPane Styles --- */
+.inventory-management-scrollpane {
+    -fx-background-color: transparent; /* white with 50% opacity */
+    -fx-background-insets: 0;
+    -fx-padding: 10;
+    -fx-border-color: #ccc;
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+.inventory-management-scrollpane  .viewport {
+    -fx-background-color: transparent;
+}

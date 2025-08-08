@@ -136,6 +136,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleInventoryManagementClick(): Unit = {
+    MainApp.showInventoryManagement()
     println("Inventory Management button clicked!")
     // Add logic to navigate to the Inventory Management section
   }

@@ -1,0 +1,150 @@
+package waiying.view
+
+import javafx.fxml.FXML
+import javafx.scene.control.{Button, ComboBox, TextField}
+import javafx.scene.image.{Image, ImageView}
+import javafx.stage.{FileChooser, Stage}
+import waiying.model.Inventory
+
+import java.io.File
+import java.nio.file.{Files, StandardCopyOption}
+import java.time.LocalDateTime
+import scalafx.Includes.*
+import scalafx.scene.control.{Alert, ButtonBar}
+import scalafx.scene.control.Alert.AlertType
+import scala.util.Try
+
+class InventoryManagementEditController:
+
+  @FXML
+  private var closeButton: javafx.scene.control.ButtonBar = _
+  @FXML
+  private var browseButton: Button = _
+  @FXML
+  private var nameField: TextField = _
+  @FXML
+  private var quantityField: TextField = _
+  @FXML
+  private var decreaseBtn: Button = _
+  @FXML
+  private var increaseBtn: Button = _
+  @FXML
+  private var categoryComboBox: ComboBox[String] = _
+  @FXML
+  private var saveButton: Button = _
+  @FXML
+  private var itemImage: ImageView = _
+
+  private var dialogStage: Option[Stage] = None
+  private var _inventory: Option[Inventory] = None
+  private var saved: Boolean = false
+  private var selectedImageFile: Option[File] = None
+
+  def setDialogStage(stage: Stage): Unit =
+    this.dialogStage = Some(stage)
+
+  def setInventory(inv: Inventory): Unit =
+    _inventory = Some(inv)
+    nameField.setText(inv.name)
+    quantityField.setText(inv.quantity.toString)
+    categoryComboBox.setValue(inv.category)
+    inv.imagePath.foreach { path =>
+      val file = new File(path)
+      if file.exists() then
+        itemImage.setImage(new Image(file.toURI.toString))
+    }
+
+  def isSaved: Boolean = saved
+  def getInventory: Option[Inventory] = _inventory
+
+  @FXML
+  private def initialize(): Unit =
+    categoryComboBox.getItems.addAll(
+      "Seeds", "Fertilizer", "Pesticide", "Harvested Produce", "Tools & Equipment"
+    )
+
+    categoryComboBox.getItems.addAll(Inventory.findAllCategories(): _*)
+
+    browseButton.setOnAction(_ => handleBrowseImage())
+    increaseBtn.setOnAction(_ => adjustQuantity(1))
+    decreaseBtn.setOnAction(_ => adjustQuantity(-1))
+    saveButton.setOnAction(_ => handleSave())
+    closeButton.setOnMouseClicked(_ => handleClose())
+
+  private def adjustQuantity(delta: Int): Unit =
+    val currentQty = Try(quantityField.getText.toInt).getOrElse(0)
+    val newQty = Math.max(0, currentQty + delta)
+    quantityField.setText(newQty.toString)
+
+  private def handleBrowseImage(): Unit =
+    val chooser = new FileChooser()
+    chooser.setTitle("Select Item Image")
+    chooser.getExtensionFilters.add(
+      new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg")
+    )
+    val stage = dialogStage.getOrElse(return)
+    val selected = chooser.showOpenDialog(stage)
+    if selected != null then
+      selectedImageFile = Some(selected)
+      itemImage.setImage(new Image(selected.toURI.toString))
+
+  private def handleSave(): Unit =
+    if isInputValid() then
+      val finalImagePath = selectedImageFile.map { file =>
+        val imagesDir = new File("src/main/resources/images")
+        if !imagesDir.exists() then imagesDir.mkdirs()
+        val destFile = new File(imagesDir, file.getName)
+        Files.copy(file.toPath, destFile.toPath, StandardCopyOption.REPLACE_EXISTING)
+        destFile.getAbsolutePath
+      }
+
+      val now = LocalDateTime.now()
+
+      _inventory match
+        case Some(inv) =>
+          val updated = inv.copy(
+            name = nameField.getText,
+            category = categoryComboBox.getValue,
+            quantity = Try(quantityField.getText.toInt).getOrElse(0),
+            entryDateTime = now,
+            imagePath = finalImagePath.orElse(inv.imagePath)
+          )
+          updated.id = inv.id
+          updated.save()
+          _inventory = Some(updated)
+        case None =>
+          val newItem = Inventory(
+            None,
+            nameField.getText,
+            categoryComboBox.getValue,
+            Try(quantityField.getText.toInt).getOrElse(0),
+            now,
+            finalImagePath
+          )
+          newItem.save()
+          _inventory = Some(newItem)
+
+      saved = true
+      dialogStage.foreach(_.close())
+
+  @FXML
+  private def handleClose(): Unit =
+    saved = false
+    dialogStage.foreach(_.close())
+
+  private def isInputValid(): Boolean =
+    var errorMessage = ""
+    if nameField.getText == null || nameField.getText.trim.isEmpty then
+      errorMessage += "Please enter an item name.\n"
+    if categoryComboBox.getValue == null || categoryComboBox.getValue.trim.isEmpty then
+      errorMessage += "Please select a category.\n"
+
+    if errorMessage.isEmpty then true
+    else
+      new Alert(AlertType.Error) {
+        initOwner(dialogStage.map(_.delegate).orNull)
+        title = "Invalid Fields"
+        headerText = "Please correct the errors"
+        contentText = errorMessage
+      }.showAndWait()
+      false

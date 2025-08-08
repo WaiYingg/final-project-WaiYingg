@@ -12,18 +12,18 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.HealthDiaryController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.HealthDiaryController">
    <children>
       <fx:include source="NavigationLayout.fxml" />
-      <ImageView fitHeight="641.0" fitWidth="1201.0" layoutY="59.0" pickOnBounds="true">
+      <ImageView fitHeight="625.0" fitWidth="1201.0" layoutY="59.0" pickOnBounds="true">
          <image>
             <Image url="@../../images/HealthDiaryBackground.png" />
          </image>
       </ImageView>
       <BorderPane layoutX="446.0" layoutY="250.0" prefHeight="620.0" prefWidth="1200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="80.0">
          <center>
-            <HBox alignment="CENTER" spacing="20.0" BorderPane.alignment="CENTER">
-               <VBox fx:id="mainVBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="580.0" prefWidth="1150.0" spacing="10" styleClass="diaryMainContentPane" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER" prefWidth="1200.0" spacing="20.0" BorderPane.alignment="CENTER">
+               <VBox fx:id="mainVBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="531.0" prefWidth="1150.0" spacing="10" styleClass="diaryMainContentPane" HBox.hgrow="ALWAYS">
                   <HBox alignment="CENTER_LEFT" spacing="10">
                      <Label fx:id="diaryTitleLabel" prefHeight="29.0" prefWidth="255.0" styleClass="diaryTitleLabel" text="Plant Health Diary" HBox.hgrow="ALWAYS" />
                      <Pane prefHeight="29.0" prefWidth="739.0" />
@@ -35,7 +35,7 @@
                      </VBox>
                   </ScrollPane>
                   <HBox.margin>
-                     <Insets bottom="20.0" />
+                     <Insets bottom="50.0" />
                   </HBox.margin>
                </VBox>
             </HBox>

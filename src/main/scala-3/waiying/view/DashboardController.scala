@@ -76,12 +76,18 @@ class DashboardController extends Initializable {
     MainApp.showCropManagement()
   }
 
-  @FXML def handleGardenLayoutClick(event: MouseEvent): Unit = { println("Garden Layout clicked!")
+  @FXML 
+  def handleGardenLayoutClick(event: MouseEvent): Unit = { println("Garden Layout clicked!")
   }
-  @FXML def handleTaskSchedulerClick(event: MouseEvent): Unit = { println("Task Scheduler clicked!")
+  @FXML 
+  def handleTaskSchedulerClick(event: MouseEvent): Unit = { println("Task Scheduler clicked!")
     MainApp.showTaskScheduler()}
-  @FXML def handleHealthDiaryClick(event: MouseEvent): Unit = { println("Health Diary clicked!")
+  @FXML 
+  def handleHealthDiaryClick(event: MouseEvent): Unit = { println("Health Diary clicked!")
     MainApp.showHealthDiary()}
-  @FXML def handleInventoryClick(event: MouseEvent): Unit = { println("Inventory Management clicked!") }
-  @FXML def handleUserManagementClick(event: MouseEvent): Unit = { println("User Management clicked!") }
+  @FXML 
+  def handleInventoryClick(event: MouseEvent): Unit = { println("Inventory Management clicked!")
+    MainApp.showInventoryManagement() }
+  @FXML 
+  def handleUserManagementClick(event: MouseEvent): Unit = { println("User Management clicked!") }
 }
