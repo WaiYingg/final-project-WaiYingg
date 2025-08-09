@@ -115,8 +115,13 @@ class HealthDiaryController:
       cropImageView,
       cropInfoBox,
       spacer,
-      rightSideBox
-    )
+      rightSideBox)
+      // ✅ New: click to edit
+    hbox.setOnMouseClicked { event =>
+      if event.getTarget != deleteIcon then
+        val okClicked = MainApp.showDiaryEditDialog(Some(entry))
+        if okClicked then loadDiaryEntriesFromDB()
+    }
     hbox
 
   /**
