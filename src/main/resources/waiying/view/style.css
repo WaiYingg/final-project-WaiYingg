@@ -864,3 +864,224 @@
 .inventory-management-scrollpane  .viewport {
     -fx-background-color: transparent;
 }
+
+/* ==================================== */
+/* Inventory Management Edit Card Styles */
+/* ==================================== */
+
+/* Root container for the edit card */
+.inventorymanagementedit-card {
+    -fx-background-color: transparent;
+    -fx-background-image: url("/images/InventoryCardEdit.png");
+    -fx-background-size: contain;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+/* VBox for the main content layout */
+.inventorymanagementedit-vbox {
+    -fx-spacing: 15;
+    -fx-padding: 20;
+    -fx-background-color: rgba(255, 255, 255, 0.7);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+/* HBox for each row of content */
+.inventorymanagementedit-row-hbox {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 10;
+}
+
+/* Label for text fields */
+.inventorymanagementedit-label {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-text-fill: #333333;
+    -fx-font-size: 12px;
+}
+
+/* TextField for user input */
+.inventorymanagementedit-text-field {
+    -fx-prompt-text-fill: #999999;
+    -fx-font-size: 12px;
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-background-radius: 5;
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 5;
+    -fx-padding: 5;
+}
+
+/* ComboBox for category selection */
+.inventorymanagementedit-combo-box {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-background-radius: 5;
+    -fx-font-size: 12px;
+}
+
+/* Buttons for increasing/decreasing quantity */
+.inventorymanagementedit-quantity-button {
+    -fx-background-color: #BDBDBD;
+    -fx-background-radius: 5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-font-size: 12px;
+}
+
+.inventorymanagementedit-quantity-button:hover {
+    -fx-background-color: #828282;
+}
+
+/* Browse image button */
+.inventorymanagementedit-browse-button {
+    -fx-background-color: #607D8B;
+    -fx-text-fill: white;
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-font-size: 12px;
+}
+
+.inventorymanagementedit-browse-button:hover {
+    -fx-background-color: #455A64;
+}
+
+/* Item image preview area */
+.inventorymanagementedit-item-image {
+    -fx-background-color: #cccccc;
+    -fx-border-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0.5, 0, 0);
+}
+
+/* Save button */
+.inventorymanagementedit-save-button {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0, 0, 2);
+    -fx-font-size: 12px;
+
+}
+
+.inventorymanagementedit-save-button:hover {
+    -fx-background-color: #66BB6A;
+}
+
+/* Close button image container */
+.inventorymanagementedit-close-button-bar {
+    /* Adjust as needed */
+}
+
+/* Specific styling for the VBox in the main content area */
+.inventorymanagementedit-main-vbox {
+    -fx-spacing: 15;
+}
+/* General Application Styles (can be shared across pages) */
+.profileAnchorPane {
+    -fx-background-image: url("/images/ProfileBackground.png");
+    -fx-background-repeat: stretch;
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+
+/* --- Profile Page Specific Styles --- */
+
+/* Overall container for the main profile content */
+.profile-content-area {
+    -fx-background-color: rgba(255, 255, 255, 0.7); /* White background for the form area */
+    -fx-background-radius: 8px; /* Slightly rounded corners */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 10, 0, 0, 5); /* Subtle shadow */
+    -fx-padding: 30px;
+    -fx-spacing: 20px; /* Increased spacing between form rows */
+    -fx-alignment: top-center; /* Align content to the top center */
+}
+
+/* Styles for each horizontal row containing a label and input field */
+.profile-field-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 15px; /* Spacing between label and text field */
+}
+
+/* Labels for form fields (Full Name, Phone Number, etc.) */
+.profile-label {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333; /* Dark gray text */
+    -fx-pref-width: 140px; /* Give labels a consistent width for alignment */
+}
+
+/* Text fields and password fields */
+.profile-text-field, .profile-password-field {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-background-color: #eef1f4; /* Light grey background */
+    -fx-background-radius: 5px;
+    -fx-border-color: #d1d5db; /* Light border */
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-padding: 8px 12px;
+    -fx-prompt-text-fill: #888888; /* Grey prompt text */
+    -fx-font-size: 14px;
+}
+
+.profile-text-field:focused, .profile-password-field:focused {
+    -fx-border-color: #4CAF50; /* Green border on focus */
+    -fx-border-width: 2px;
+}
+
+/* Update Profile Button */
+.profile-update-button {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-background-color: #4CAF50; /* Green background */
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 25px;
+    -fx-background-radius: 7px;
+    -fx-cursor: hand; /* Pointer cursor on hover */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 2); /* Subtle shadow */
+}
+
+.profile-update-button:hover {
+    -fx-background-color: #45a049; /* Slightly darker green on hover */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 8, 0, 0, 3);
+}
+
+.profile-update-button:pressed {
+    -fx-background-color: #3e8e41; /* Even darker green when pressed */
+    -fx-translate-y: 1px; /* Slight press effect */
+}
+
+/* Left Sidebar (User Profile Info) */
+.profile-sidebar {
+    -fx-background-color: rgba(255, 255, 255, 0.7);/* A soft light green background */
+    -fx-padding: 30px;
+    -fx-spacing: 25px; /* Spacing between elements in sidebar */
+    -fx-alignment: top-center; /* Center content horizontally */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 10, 0, 0, 5);
+}
+
+/* "User Profile" Title in sidebar */
+.profile-sidebar-title {
+    -fx-font-family: "Comic Sans MS", cursive;
+    -fx-font-size: 28px; /* Larger font size */
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32; /* Darker green text */
+    -fx-padding-bottom: 10px;
+}
+
+/* User image */
+.profile-user-image {
+    -fx-border-color: #a5d6a7; /* Light green border */
+    -fx-border-width: 3px;
+    -fx-border-radius: 50%; /* Make it circular if the image itself is square */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0, 0, 5); /* Shadow for depth */
+}
+
+/* --- Responsive Adjustments (Optional, if you want different styles on resize) ---
+   You would need to apply media queries or bind properties in code for this.
+   For FXML/CSS, it's more about flexible layouts (HBox.hgrow, VBox.vgrow, anchors)
+   than direct CSS media queries.
+*/

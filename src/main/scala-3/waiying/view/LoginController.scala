@@ -20,6 +20,7 @@ import scalafx.util.Duration
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
+import waiying.util.Session
 import waiying.MainApp // <--- IMPORT MainApp HERE
 
 class LoginController {
@@ -105,12 +106,20 @@ class LoginController {
       User.findByEmailAndPassword(email, password) match {
         case Some(user) =>
           println(s"✅ Login successful for: ${user.fullName}")
+
+          // Store session info
+          Session.start(
+            email = user.email,
+            userRole = "USER",  // replace with actual role if you have it in DB
+            userBranch = "MAIN" // replace with actual branch if you have it
+          )
+
           errorMessageLabel.setVisible(false)
           passwordField.clear()
-          // --- CHANGED: Use MainApp to show Dashboard ---
+
+          // Navigate to dashboard
           MainApp.showDashboard()
-          println("DEBUG: LoginController called MainApp.showDashboard()") // Debug print to confirm call
-        // No need to manually load FXML or change scene/title here, MainApp does it
+          println("DEBUG: LoginController called MainApp.showDashboard()")
 
         case None =>
           showError("Login Failed", "Authentication Error", "Invalid email or password.")

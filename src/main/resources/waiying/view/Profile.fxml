@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="700.0" prefWidth="1200.0" styleClass="profileAnchorPane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.ProfileController">
+    <!-- Link your stylesheet -->
+    <children>
+        <!-- Navigation -->
+        <fx:include source="NavigationLayout.fxml" />
+        <BorderPane layoutX="50.0" layoutY="63.333333333333336" prefHeight="642.0" prefWidth="1200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="63.0">
+            <center>
+                <!-- Content - Apply profile-content-area style class -->
+                <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="455.0" prefWidth="584.0" styleClass="profile-content-area" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="20" left="20" right="20" top="20" />
+                    </padding>
+
+                    <!-- HBox for each field - Apply profile-field-row style class -->
+                    <HBox styleClass="profile-field-row">
+                        <Label styleClass="profile-label" text="Full Name:" />
+                        <TextField fx:id="fullNameField" promptText="Full Name" styleClass="profile-text-field" />
+                    </HBox>
+
+                    <HBox styleClass="profile-field-row">
+                        <Label styleClass="profile-label" text="Phone Number:" />
+                        <TextField fx:id="phoneNumberField" prefWidth="300" styleClass="profile-text-field" />
+                    </HBox>
+
+                    <HBox styleClass="profile-field-row">
+                        <Label styleClass="profile-label" text="Email:" />
+                        <TextField fx:id="emailField" editable="false" prefWidth="300" styleClass="profile-text-field" />
+                    </HBox>
+
+                    <HBox styleClass="profile-field-row">
+                        <Label styleClass="profile-label" text="Password:" />
+                        <PasswordField fx:id="passwordField" prefWidth="300" promptText="Leave blank to keep current" styleClass="profile-password-field" />
+                    </HBox>
+               <Pane prefHeight="57.0" prefWidth="524.0" />
+
+                    <!-- Update Button - Apply profile-update-button style class -->
+                    <Button onAction="#handleUpdate" styleClass="profile-update-button" text="Update Profile" />
+                </VBox>
+            </center>
+            <left>
+                <!-- Left Sidebar - Apply profile-sidebar style class -->
+                <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="455.0" prefWidth="415.0" styleClass="profile-sidebar" BorderPane.alignment="CENTER">
+                    <children>
+                  <Pane prefHeight="41.0" prefWidth="355.0" />
+                        <!-- User Profile Label - Apply profile-sidebar-title style class -->
+                        <Label styleClass="profile-sidebar-title" text="User Profile" />
+                        <!-- ImageView - Apply profile-user-image style class -->
+                        <ImageView fitHeight="197.0" fitWidth="165.0" pickOnBounds="true" preserveRatio="true" styleClass="profile-user-image">
+                            <image>
+                                <Image url="@../../images/User.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+               <BorderPane.margin>
+                  <Insets left="40.0" />
+               </BorderPane.margin>
+                </VBox>
+            </left>
+        </BorderPane>
+    </children>
+</AnchorPane>

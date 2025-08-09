@@ -53,7 +53,7 @@ class NavigationController extends Initializable {
   @FXML
   private var inventoryManagementButton: ButtonBar = _
   @FXML
-  private var userManagementButton: ButtonBar = _
+  private var profileButton: ButtonBar = _
   @FXML
   private var logoutButton: ButtonBar = _
 
@@ -145,7 +145,8 @@ class NavigationController extends Initializable {
    * Handles the click event on the "User Management" button.
    */
   @FXML
-  def handleUserManagementClick(): Unit = {
+  def handleProfileClick(): Unit = {
+    MainApp.showProfile()
     println("User Management button clicked!")
     // Add logic to navigate to the User Management section
   }

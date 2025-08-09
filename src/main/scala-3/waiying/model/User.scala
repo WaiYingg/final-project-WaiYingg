@@ -1,6 +1,6 @@
 package waiying.model
 
-import scalikejdbc.*
+import scalikejdbc._
 
 case class User(
                  id: Long,
@@ -10,7 +10,7 @@ case class User(
                  password: String
                )
 
-object User extends SQLSyntaxSupport[User]:
+object User extends SQLSyntaxSupport[User] {
   override val tableName = "USERS"
 
   def apply(rs: WrappedResultSet): User = new User(
@@ -41,12 +41,22 @@ object User extends SQLSyntaxSupport[User]:
 
   def findByEmail(email: String)(using session: DBSession): Option[User] =
     sql"SELECT * FROM USERS WHERE email = $email"
-      .map(rs => apply(rs))
+      .map(apply)
       .single
       .apply()
 
   def findByEmailAndPassword(email: String, password: String)(using session: DBSession): Option[User] =
     sql"SELECT * FROM USERS WHERE email = $email AND password = $password"
-      .map(rs => apply(rs))
+      .map(apply)
       .single
       .apply()
+
+  def updateUser(user: User)(using session: DBSession): Int =
+    sql"""
+      UPDATE USERS
+      SET full_name = ${user.fullName},
+          phone_number = ${user.phoneNumber.orNull},
+          password = ${user.password}
+      WHERE email = ${user.email}
+    """.update.apply()
+}

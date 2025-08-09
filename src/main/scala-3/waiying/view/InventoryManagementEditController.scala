@@ -33,6 +33,8 @@ class InventoryManagementEditController:
   @FXML
   private var saveButton: Button = _
   @FXML
+  private var deleteButton: Button = _ // Added
+  @FXML
   private var itemImage: ImageView = _
 
   private var dialogStage: Option[Stage] = None
@@ -62,7 +64,6 @@ class InventoryManagementEditController:
     categoryComboBox.getItems.addAll(
       "Seeds", "Fertilizer", "Pesticide", "Harvested Produce", "Tools & Equipment"
     )
-
     categoryComboBox.getItems.addAll(Inventory.findAllCategories(): _*)
 
     browseButton.setOnAction(_ => handleBrowseImage())
@@ -70,6 +71,7 @@ class InventoryManagementEditController:
     decreaseBtn.setOnAction(_ => adjustQuantity(-1))
     saveButton.setOnAction(_ => handleSave())
     closeButton.setOnMouseClicked(_ => handleClose())
+    deleteButton.setOnAction(_ => handleDelete()) // Added
 
   private def adjustQuantity(delta: Int): Unit =
     val currentQty = Try(quantityField.getText.toInt).getOrElse(0)
@@ -126,6 +128,34 @@ class InventoryManagementEditController:
 
       saved = true
       dialogStage.foreach(_.close())
+
+  private def handleDelete(): Unit =
+    _inventory match
+      case Some(inv) =>
+        val confirm = new Alert(AlertType.Confirmation) {
+          initOwner(dialogStage.map(_.delegate).orNull)
+          title = "Confirm Delete"
+          headerText = "Are you sure you want to delete this inventory?"
+          contentText = s"Item: ${inv.name}"
+          buttonTypes = Seq(
+            new scalafx.scene.control.ButtonType("Yes", ButtonBar.ButtonData.Yes),
+            new scalafx.scene.control.ButtonType("No", ButtonBar.ButtonData.No)
+          )
+        }
+        confirm.showAndWait() match
+          case Some(bt) if bt.buttonData == ButtonBar.ButtonData.Yes =>
+            inv.delete() // You need to implement this in Inventory
+            new Alert(AlertType.Information) {
+              initOwner(dialogStage.map(_.delegate).orNull)
+              title = "Deleted"
+              headerText = None
+              contentText = "The inventory is deleted."
+            }.showAndWait()
+            saved = true
+            dialogStage.foreach(_.close())
+          case _ => // No pressed or dialog closed — do nothing
+      case None =>
+        dialogStage.foreach(_.close()) // No existing item → just close
 
   @FXML
   private def handleClose(): Unit =

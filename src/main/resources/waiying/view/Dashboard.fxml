@@ -172,7 +172,7 @@
                      </VBox>
                   </StackPane>
 
-                  <StackPane alignment="CENTER" onMouseClicked="#handleUserManagementClick" styleClass="module-pane" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                  <StackPane alignment="CENTER" onMouseClicked="#handleProfileClick" styleClass="module-pane" GridPane.columnIndex="2" GridPane.rowIndex="1">
                      <ImageView fitHeight="200.0" fitWidth="220.0" preserveRatio="false"> <image>
                         <Image url="@../../images/GardenPlot.png" />
                      </image>
@@ -182,7 +182,7 @@
                            <Image url="@../../images/UserManagement.png" />
                         </image>
                         </ImageView>
-                        <Label styleClass="module-label" text="User Management" />
+                        <Label styleClass="module-label" text="Profile" />
                      </VBox>
                   </StackPane>
                </children>

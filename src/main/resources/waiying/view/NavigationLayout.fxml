@@ -81,13 +81,13 @@
                 </children>
                 </HBox>
                 <HBox alignment="CENTER" HBox.hgrow="ALWAYS"> <children>
-                    <ButtonBar fx:id="userManagementButton" onMouseClicked="#handleUserManagementClick" prefHeight="40.0"> <buttons>
+                    <ButtonBar fx:id="profileButton" onMouseClicked="#handleProfileClick" prefHeight="40.0"> <buttons>
                         <ImageView fitHeight="42.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
                             <image>
                                 <Image url="@../../images/UserManagement.png" />
                             </image>
                         </ImageView>
-                        <Label styleClass="wrapped-header-label" text="User Management" />
+                        <Label styleClass="wrapped-header-label" text="Profile" />
                     </buttons>
                     </ButtonBar>
                 </children>

@@ -153,6 +153,19 @@ object MainApp extends JFXApp3:
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Inventory Management"
     println("➡️  Navigated to Inventory Management")
+
+  def showProfile(): Unit =
+    val profileResource = getClass.getResource("/waiying/view/Profile.fxml")
+    if profileResource == null then
+      throw new RuntimeException("Profile.fxml not found! Check path and build config.")
+
+    val loader = new FXMLLoader(profileResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+    rootPane.foreach(_.setCenter(pane))
+    stage.title = "Urban Farming System - Profile"
+    println("➡️  Navigated to Profile")
+
+
   // 🟢 Dialogs and popups
   def showCropEdit(crop: Option[Crop]): Boolean =
     try {
