@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Pagination?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.GardenLayoutController">
@@ -15,8 +15,7 @@
    <children>
       <fx:include source="NavigationLayout.fxml" />
 
-      <BorderPane AnchorPane.topAnchor="67.0" AnchorPane.bottomAnchor="0.0"
-                  AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="67.0">
 
          <!-- Top Banner -->
          <top>
@@ -27,16 +26,15 @@
             </ImageView>
          </top>
 
-         <!-- Center Pagination -->
+         <!-- Center Garden Grid -->
          <center>
-            <Pagination fx:id="pagination" prefHeight="495.0" prefWidth="704.0" BorderPane.alignment="CENTER" />
+            <GridPane fx:id="gardenGrid" hgap="5" vgap="5" BorderPane.alignment="CENTER"/>
          </center>
 
          <!-- Right Crop List -->
          <right>
-            <VBox prefHeight="522.0" prefWidth="355.0" spacing="10" style="-fx-background-color: #f9f9f9;"
-                  BorderPane.alignment="CENTER">
-               <Label text="Available Crops" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+            <VBox prefHeight="522.0" prefWidth="355.0" spacing="10" style="-fx-background-color: #f9f9f9;" BorderPane.alignment="CENTER">
+               <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Available Crops" />
                <ScrollPane fx:id="cropScrollPane" fitToWidth="true" prefHeight="500">
                   <FlowPane fx:id="cropList" hgap="10" vgap="10" />
                </ScrollPane>

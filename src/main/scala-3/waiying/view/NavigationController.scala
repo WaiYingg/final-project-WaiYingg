@@ -107,6 +107,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleGardenLayoutClick(): Unit = {
+    MainApp.showGardenLayout()
     println("Garden Layout button clicked!")
     // Add logic to navigate to the Garden Layout section
   }

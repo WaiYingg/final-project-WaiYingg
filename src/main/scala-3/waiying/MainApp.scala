@@ -4,7 +4,7 @@ import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
 import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Diary, Task,Inventory}
+import waiying.model.{Crop, Diary, Task,Inventory,GardenPlot}
 import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
@@ -27,13 +27,13 @@ object MainApp extends JFXApp3:
   var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
   var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
   var inventoryData: ObservableBuffer[Inventory] = ObservableBuffer.empty[Inventory]
-  
-  
+  var gardenplotData: ObservableBuffer[GardenPlot] = ObservableBuffer.empty[GardenPlot]
 
   refreshCropData()
   refreshTaskData() // NEW: Load task data on startup
   refreshDiaryData()
   refreshInventoryData()
+  refreshGardenPlotData()
   
 
   // 🟢 Root layout reference
@@ -79,7 +79,7 @@ object MainApp extends JFXApp3:
     inventoryData.clear()
     inventoryData++= Inventory.findAll()
 
-  def refreshGardenData(): Unit =
+  def refreshGardenPlotData(): Unit =
     println("🔄 Refreshing garden data from database...")
     gardenplotData.clear()
     gardenplotData ++= GardenPlot.findAll()

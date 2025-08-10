@@ -78,6 +78,7 @@ class DashboardController extends Initializable {
 
   @FXML
   def handleGardenLayoutClick(event: MouseEvent): Unit = { println("Garden Layout clicked!")
+    MainApp.showGardenLayout()
   }
   @FXML
   def handleTaskSchedulerClick(event: MouseEvent): Unit = { println("Task Scheduler clicked!")
