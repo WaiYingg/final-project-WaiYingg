@@ -30,7 +30,6 @@
                             <TextField fx:id="searchBar" promptText="Search for a plant..." />
                             <Separator />
                             <Button fx:id="addNewTaskButton" maxHeight="-Infinity" maxWidth="Infinity" minHeight="-Infinity" prefHeight="38.0" prefWidth="218.0" text="[ + ] Add New Task" />
-                            <Button fx:id="viewCompletedTasksButton" maxHeight="-Infinity" maxWidth="Infinity" minHeight="-Infinity" prefHeight="39.0" prefWidth="205.0" text="View Completed Tasks" />
                             <Separator />
                             <Label styleClass="taskSchedulerSubTitle" text="Task Type" />
                             <VBox spacing="5.0">
@@ -49,7 +48,7 @@
                     </left>
 
                     <center>
-                        <VBox spacing="10.0">
+                        <VBox prefHeight="561.0" prefWidth="585.0" spacing="10.0">
                             <!-- Fixed title above scrollable area -->
                             <Label styleClass="taskSchedulerSectionTitle" text="Scheduled Tasks" />
                             <ScrollPane fx:id="taskScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" prefHeight="211.0" prefWidth="600.0" styleClass="taskSchedulerScrollPane" vbarPolicy="ALWAYS">
@@ -59,8 +58,8 @@
                             </ScrollPane>
 
                             <!-- Fixed title above scrollable area -->
-                            <Label styleClass="taskSchedulerSectionTitle" text="Completed Today" />
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="226.0" prefWidth="600.0" styleClass="taskSchedulerScrollPane" vbarPolicy="ALWAYS">
+                            <Label styleClass="taskSchedulerSectionTitle" text="Completed Task" />
+                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="226.0" prefWidth="611.0" styleClass="taskSchedulerScrollPane" vbarPolicy="ALWAYS">
                                 <content>
                                     <VBox fx:id="completedTasksVBox" maxHeight="-Infinity" minHeight="-Infinity" spacing="10.0" styleClass="taskSchedulerScrollContent" />
                                 </content>
@@ -69,7 +68,7 @@
                     </center>
 
                     <right>
-                        <VBox maxHeight="-Infinity" prefHeight="527.0" prefWidth="281.0" spacing="15.0" styleClass="taskSchedulerRightPanel">
+                        <VBox maxHeight="-Infinity" prefHeight="527.0" prefWidth="321.0" spacing="15.0" styleClass="taskSchedulerRightPanel">
                             <Label styleClass="taskSchedulerSectionTitle" text="Task Details" />
                             <ImageView fx:id="plantImageView" fitHeight="120.0" fitWidth="150" pickOnBounds="true" preserveRatio="true" styleClass="taskSchedulerImageView" />
                             <Label fx:id="detailPlantNameLabel" styleClass="taskSchedulerTaskTitle" text="Select a task to see details..." />

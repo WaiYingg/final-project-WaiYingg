@@ -8,7 +8,7 @@ import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp
-import waiying.model.{Crop, Diary,Task}
+import waiying.model.{Crop, Diary,Task,GardenPlot}
 import javafx.scene.image.{Image, ImageView}
 import scalafx.scene.paint.Color
 import scalafx.collections.ObservableBuffer
@@ -159,8 +159,13 @@ class CropManagementController:
             val relatedDiaries = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
             relatedDiaries.foreach(_.delete())
 
+            // Delete related tasks
             val relatedTasks = Task.findAll().filter(_.plantName.equalsIgnoreCase(cropToDelete.name))
             relatedTasks.foreach(_.delete())
+
+            // Delete related garden plots by crop name using their IDs
+            val relatedPlots = GardenPlot.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
+            relatedPlots.foreach(plot => GardenPlot.delete(plot.id))
 
             refreshCropOverview()
 
@@ -168,16 +173,17 @@ class CropManagementController:
               initOwner(MainApp.stage)
               title = "Deleted"
               headerText = None
-              contentText = s"Crop '${cropToDelete.name}', related diary entries, and related tasks have been deleted."
+              contentText = s"Crop '${cropToDelete.name}', related diary entries, related tasks, and garden plots have been deleted."
             }.showAndWait()
           catch
             case ex: Exception =>
               new Alert(AlertType.Error) {
                 initOwner(MainApp.stage)
                 title = "Delete Failed"
-                headerText = "An error occurred while deleting the crop, diaries or tasks"
+                headerText = "An error occurred while deleting the crop and related data"
                 contentText = ex.getMessage
               }.showAndWait()
         case _ =>
       }
     }
+

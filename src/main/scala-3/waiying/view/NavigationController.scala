@@ -5,25 +5,19 @@ import javafx.fxml.Initializable
 import javafx.scene.layout.HBox
 import javafx.scene.control.ButtonBar
 import javafx.scene.image.ImageView
+import javafx.scene.input.MouseEvent
+import scalafx.Includes.*
+import scalafx.scene.control.Alert
+import scalafx.scene.control.Alert.AlertType
+import scalafx.scene.layout.HBox.sfxHBox2jfx
+import scalafx.scene.control.ButtonBar.sfxButtonBar2jfx
+import scalafx.scene.image.ImageView.sfxImageView2jfx
+import scalafx.stage.Stage
 import waiying.MainApp
 
 import java.net.URL
 import java.util.ResourceBundle
 
-// Import ScalaFX wrappers for convenience.
-// These allow you to use ScalaFX properties and methods on JavaFX objects.
-import scalafx.Includes._
-import scalafx.scene.layout.HBox.sfxHBox2jfx
-import scalafx.scene.control.ButtonBar.sfxButtonBar2jfx
-import scalafx.scene.image.ImageView.sfxImageView2jfx
-
-
-/**
- * Controller for the application's header navigation.
- * Handles initialization of UI elements and defines event handlers for navigation clicks.
- *
- * This controller is intended to be located at src/main/scala-3/waiying/view/NavigationController.scala
- */
 class NavigationController extends Initializable {
 
   // FXML injected elements
@@ -85,6 +79,7 @@ class NavigationController extends Initializable {
    */
   @FXML
   def handleDashboardClick(): Unit = {
+    MainApp.showDashboard()
     println("Dashboard logo clicked!")
     // Implement your navigation logic here, e.g.:
     // val loader = new FXMLLoader(getClass.getResource("/path/to/Dashboard.fxml"))
@@ -157,8 +152,20 @@ class NavigationController extends Initializable {
    * Typically logs the user out and returns to a login screen.
    */
   @FXML
-  def handleLogoutClick(): Unit = {
-    println("Logout button clicked!")
-    // Add logout specific logic here
+  def handleLogoutClick(event: MouseEvent): Unit = {
+    println("Logout clicked!")
+
+    val alert = new Alert(AlertType.Information) {
+      initOwner(MainApp.stage)
+      title = "Logout"
+      headerText = None
+      contentText = "Logout successfully. Thank you for using this system."
+    }
+
+    alert.showAndWait().foreach { _ =>
+      // Close current window
+      val currentStage = event.getSource.asInstanceOf[javafx.scene.Node].getScene.getWindow.asInstanceOf[javafx.stage.Stage]
+      currentStage.close()
+      MainApp.showLogin()
+    }
   }
-}

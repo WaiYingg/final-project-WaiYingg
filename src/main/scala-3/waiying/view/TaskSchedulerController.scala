@@ -13,12 +13,12 @@ import javafx.scene.image.Image
 
 import waiying.model.{Task, Crop}
 import waiying.MainApp
+import java.io.File
 
 class TaskSchedulerController {
 
   @FXML private var searchBar: TextField = _
   @FXML private var addNewTaskButton: Button = _
-  @FXML private var viewCompletedTasksButton: Button = _
   @FXML private var checkboxWatering: CheckBox = _
   @FXML private var checkboxFertilizing: CheckBox = _
   @FXML private var checkboxPruning: CheckBox = _
@@ -49,7 +49,6 @@ class TaskSchedulerController {
     completedTasksVBox.getChildren.removeIf(_.isInstanceOf[HBox])
 
     addNewTaskButton.setOnAction(_ => handleNewTask())
-    viewCompletedTasksButton.setOnAction(_ => handleViewCompletedTasks())
     editButton.setOnAction(_ => handleEditClicked())
     rescheduleButton.setOnAction(_ => handleRescheduleClicked())
     deleteButton.setOnAction(_ => handleDeleteClicked())
@@ -65,16 +64,14 @@ class TaskSchedulerController {
 
     val filteredTasks = applyFilters(allTasks.filter(!_.isCompleted))
 
-    val completedToday = allTasks.filter { t =>
-      t.isCompleted && t.completedTime.exists(_.toLocalDate == java.time.LocalDate.now())
-    }
+    val completedTasks = allTasks.filter(_.isCompleted) // Show all completed tasks, no date filter
 
     // Clear ALL existing children before adding new ones
     taskListVBox.getChildren.clear()
     completedTasksVBox.getChildren.clear()
 
     filteredTasks.foreach(task => addTaskToVBox(task, taskListVBox))
-    completedToday.foreach(task => addTaskToVBox(task, completedTasksVBox))
+    completedTasks.foreach(task => addTaskToVBox(task, completedTasksVBox))
 
     taskScrollPane.setVvalue(1.0)
   }
@@ -82,24 +79,14 @@ class TaskSchedulerController {
   private def addTaskToVBox(task: Task, container: VBox): Unit = {
     val card = new VBox()
     card.setSpacing(6)
-    card.setStyle(
-      """
-        |-fx-padding: 10;
-        |-fx-background-color: #fffaf5;
-        |-fx-background-radius: 8;
-        |-fx-border-color: #e0d7ce;
-        |-fx-border-width: 1;
-        |-fx-border-radius: 8;
-        |-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 4, 0, 0, 2);
-        |""".stripMargin
-    )
-    VBox.setMargin(card, new javafx.geometry.Insets(6, 16, 6, 30)) // ⏩ slightly to the right
+    card.getStyleClass.add("taskSchedulerTaskCard")
+    VBox.setMargin(card, new javafx.geometry.Insets(6, 16, 6, 30))
 
     val taskTypeLabel = new Label(s"🛠 ${task.taskType}")
-    taskTypeLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14; -fx-text-fill: #333;")
+    taskTypeLabel.getStyleClass.add("taskSchedulerTaskTitle")
 
     val plantLabel = new Label(s"🌱 ${task.plantName}")
-    plantLabel.setStyle("-fx-text-fill: #444;")
+    plantLabel.getStyleClass.add("taskSchedulerTaskSub")
 
     val dueLabel = new Label()
     val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
@@ -107,38 +94,61 @@ class TaskSchedulerController {
     if (task.isCompleted) {
       task.completedTime.foreach { time =>
         dueLabel.setText(s"✔ Completed: ${time.format(formatter)}")
-        dueLabel.setStyle("-fx-text-fill: #4CAF50;")
+        dueLabel.getStyleClass.add("taskSchedulerTaskComplete")
       }
     } else {
       val isOverdue = task.scheduledDateTime.isBefore(LocalDateTime.now())
       dueLabel.setText(
         if (isOverdue) "⚠ Overdue!" else s"📅 Due: ${task.scheduledDateTime.format(formatter)}"
       )
-      dueLabel.setStyle(
-        if (isOverdue) "-fx-text-fill: #e74c3c;" else "-fx-text-fill: #888;"
+      dueLabel.getStyleClass.add(
+        if (isOverdue) "taskSchedulerTaskOverdue" else "taskSchedulerTaskDue"
       )
     }
 
     val checkbox = new CheckBox("Mark as Done")
     checkbox.setSelected(task.isCompleted)
-
     checkbox.setOnAction(_ => {
-      if (!task.isCompleted) {
-        val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
-        alert.initOwner(MainApp.stage)
-        alert.title = "Mark as Completed"
-        alert.headerText = "Complete this task?"
-        alert.contentText = s"${task.taskType} for ${task.plantName}"
+      if (checkbox.isSelected) {
+        if (!task.isCompleted) {
+          val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
+          alert.initOwner(MainApp.stage)
+          alert.title = "Mark as Completed"
+          alert.headerText = "Complete this task?"
+          alert.contentText = s"${task.taskType} for ${task.plantName}"
 
-        val result = alert.showAndWait()
-        result match {
-          case Some(scalafx.scene.control.ButtonType.OK) =>
-            task.isCompleted = true
-            task.completedTime = Some(LocalDateTime.now())
-            task.save()
-            loadTasks()
-            clearTaskDetails()
-          case _ => checkbox.setSelected(false)
+          val result = alert.showAndWait()
+          result match {
+            case Some(scalafx.scene.control.ButtonType.OK) =>
+              task.isCompleted = true
+              task.completedTime = Some(LocalDateTime.now())
+              task.save()
+              loadTasks()
+              clearTaskDetails()
+            case _ =>
+              checkbox.setSelected(false)
+          }
+        }
+      } else {
+        // Undo completed
+        if (task.isCompleted) {
+          val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
+          alert.initOwner(MainApp.stage)
+          alert.title = "Mark as Incomplete"
+          alert.headerText = "Undo completion?"
+          alert.contentText = s"Mark ${task.taskType} for ${task.plantName} as not completed?"
+
+          val result = alert.showAndWait()
+          result match {
+            case Some(scalafx.scene.control.ButtonType.OK) =>
+              task.isCompleted = false
+              task.completedTime = None
+              task.save()
+              loadTasks()
+              clearTaskDetails()
+            case _ =>
+              checkbox.setSelected(true)
+          }
         }
       }
     })
@@ -153,17 +163,26 @@ class TaskSchedulerController {
     detailPlantNameLabel.setText(s"${task.taskType} for ${task.plantName}")
     instructionTextArea.setText(task.instructions)
 
-    // ✅ Same style as your diary controller
-    val cropImagePath: Option[String] =
-      Crop.findAll().find(_.name.equalsIgnoreCase(task.plantName)).flatMap(_.imagePath)
-
-    val imageFile = cropImagePath.map(new java.io.File(_)).filter(_.exists)
-    plantImageView.setImage(
-      imageFile.map(f => new Image(f.toURI.toString)).getOrElse {
-        println(s"❌ Image not found for crop: ${task.plantName}")
-        new Image(getClass.getResourceAsStream("/images/DefaultCrop.png"))
-      }
-    )
+    // Load crop image by plantName
+    val cropOpt = Crop.findAll().find(_.name.equalsIgnoreCase(task.plantName))
+    cropOpt match {
+      case Some(crop) =>
+        crop.imagePath match {
+          case Some(path) if path.nonEmpty =>
+            try {
+              val file = new File(path)
+              val image = new Image(file.toURI.toString, 150, 120, true, true)
+              plantImageView.setImage(image)
+            } catch {
+              case e: Exception =>
+                println(s"Error loading image from '$path': ${e.getMessage}")
+                plantImageView.setImage(null)
+            }
+          case _ => plantImageView.setImage(null)
+        }
+      case None =>
+        plantImageView.setImage(null)
+    }
 
     task.completedTime match {
       case Some(time) =>
