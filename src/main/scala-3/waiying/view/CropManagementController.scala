@@ -8,12 +8,10 @@ import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp
-import waiying.model.Crop
-import javafx.event.ActionEvent
+import waiying.model.{Crop, Diary,Task}
 import javafx.scene.image.{Image, ImageView}
-import java.time.LocalDate
-import java.io.File
 import scalafx.scene.paint.Color
+import java.io.File
 
 class CropManagementController:
 
@@ -32,9 +30,9 @@ class CropManagementController:
     deleteCropButton.setDisable(true)
     cropOverviewVBox.getStyleClass.add("crop-overview-box")
 
-    addNewCropButton.setOnAction((_) => handleAddNewCrop())
-    editCropButton.setOnAction((_) => handleEditCrop())
-    deleteCropButton.setOnAction((_) => handleDeleteCrop())
+    addNewCropButton.setOnAction(_ => handleAddNewCrop())
+    editCropButton.setOnAction(_ => handleEditCrop())
+    deleteCropButton.setOnAction(_ => handleDeleteCrop())
 
   private def refreshCropOverview(): Unit =
     cropOverviewVBox.getChildren.clear()
@@ -67,7 +65,6 @@ class CropManagementController:
 
       val harvestDateLabel = new Label(s"Harvest Date: ${crop.harvestDate.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy"))}")
       harvestDateLabel.getStyleClass.add("crop-harvest-label")
-
 
       val cropImageView: ImageView = new ImageView()
       crop.imagePath.foreach { path =>
@@ -152,14 +149,33 @@ class CropManagementController:
         contentText = "Are you sure you want to delete this crop? This action cannot be undone."
       }.showAndWait() match {
         case Some(scalafx.scene.control.ButtonType.OK) =>
-          cropToDelete.delete()
-          refreshCropOverview()
-          new Alert(AlertType.Information) {
-            initOwner(MainApp.stage)
-            title = "Deleted"
-            headerText = None
-            contentText = s"Crop '${cropToDelete.name}' has been deleted."
-          }.showAndWait()
+          try
+            // Delete crop from DB
+            cropToDelete.delete()
+
+            // Delete related diary entries
+            val relatedDiaries = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
+            relatedDiaries.foreach(_.delete())
+
+            val relatedTasks = Task.findAll().filter(_.plantName.equalsIgnoreCase(cropToDelete.name))
+            relatedTasks.foreach(_.delete())
+
+            refreshCropOverview()
+
+            new Alert(AlertType.Information) {
+              initOwner(MainApp.stage)
+              title = "Deleted"
+              headerText = None
+              contentText = s"Crop '${cropToDelete.name}', related diary entries, and related tasks have been deleted."
+            }.showAndWait()
+          catch
+            case ex: Exception =>
+              new Alert(AlertType.Error) {
+                initOwner(MainApp.stage)
+                title = "Delete Failed"
+                headerText = "An error occurred while deleting the crop, diaries or tasks"
+                contentText = ex.getMessage
+              }.showAndWait()
         case _ =>
       }
     }

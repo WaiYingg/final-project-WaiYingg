@@ -4,14 +4,15 @@ import javafx.fxml.FXML
 import javafx.scene.control._
 import javafx.scene.image.ImageView
 import javafx.scene.layout.{VBox, HBox}
-import waiying.model.{Task, Crop}
-import waiying.MainApp
-
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import scala.jdk.CollectionConverters._
 import scalafx.Includes._
 import scalafx.scene.control.Alert.AlertType
+import javafx.scene.image.Image
+
+import waiying.model.{Task, Crop}
+import waiying.MainApp
 
 class TaskSchedulerController {
 
@@ -23,7 +24,6 @@ class TaskSchedulerController {
   @FXML private var checkboxPruning: CheckBox = _
   @FXML private var checkboxHarvesting: CheckBox = _
   @FXML private var plantTypeComboBox: ComboBox[String] = _
-  @FXML private var miniCalendar: DatePicker = _
   @FXML private var taskListVBox: VBox = _
   @FXML private var taskScrollPane: ScrollPane = _
   @FXML private var completedTasksVBox: VBox = _
@@ -65,13 +65,13 @@ class TaskSchedulerController {
 
     val filteredTasks = applyFilters(allTasks.filter(!_.isCompleted))
 
-    // 🟢 Updated logic to check completedTime for "Completed Today"
     val completedToday = allTasks.filter { t =>
       t.isCompleted && t.completedTime.exists(_.toLocalDate == java.time.LocalDate.now())
     }
 
-    taskListVBox.getChildren.removeIf(_.isInstanceOf[HBox])
-    completedTasksVBox.getChildren.removeIf(_.isInstanceOf[HBox])
+    // Clear ALL existing children before adding new ones
+    taskListVBox.getChildren.clear()
+    completedTasksVBox.getChildren.clear()
 
     filteredTasks.foreach(task => addTaskToVBox(task, taskListVBox))
     completedToday.foreach(task => addTaskToVBox(task, completedTasksVBox))
@@ -153,7 +153,18 @@ class TaskSchedulerController {
     detailPlantNameLabel.setText(s"${task.taskType} for ${task.plantName}")
     instructionTextArea.setText(task.instructions)
 
-    // 🟢 Display completed time if the task is complete
+    // ✅ Same style as your diary controller
+    val cropImagePath: Option[String] =
+      Crop.findAll().find(_.name.equalsIgnoreCase(task.plantName)).flatMap(_.imagePath)
+
+    val imageFile = cropImagePath.map(new java.io.File(_)).filter(_.exists)
+    plantImageView.setImage(
+      imageFile.map(f => new Image(f.toURI.toString)).getOrElse {
+        println(s"❌ Image not found for crop: ${task.plantName}")
+        new Image(getClass.getResourceAsStream("/images/DefaultCrop.png"))
+      }
+    )
+
     task.completedTime match {
       case Some(time) =>
         val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
@@ -202,10 +213,7 @@ class TaskSchedulerController {
       val selectedPlantType = plantTypeComboBox.getValue
       val plantTypeMatch = selectedPlantType == null || task.plantName == selectedPlantType
 
-      val calendarDate = miniCalendar.getValue
-      val calendarMatch = calendarDate == null || task.scheduledDateTime.toLocalDate.isEqual(calendarDate)
-
-      searchMatch && typeMatch && plantTypeMatch && calendarMatch
+      searchMatch && typeMatch && plantTypeMatch
     }
   }
 
@@ -227,7 +235,6 @@ class TaskSchedulerController {
     checkboxFertilizing.selectedProperty().addListener((_, _, _) => loadTasks())
     checkboxPruning.selectedProperty().addListener((_, _, _) => loadTasks())
     checkboxHarvesting.selectedProperty().addListener((_, _, _) => loadTasks())
-    miniCalendar.valueProperty().addListener((_, _, _) => loadTasks())
   }
 
   @FXML def handleNewTask(): Unit = {
@@ -298,5 +305,22 @@ class TaskSchedulerController {
     alert.headerText = None
     alert.contentText = content
     alert.showAndWait()
+  }
+
+  // === New method to delete all tasks with given crop name ===
+  def deleteTasksByCropName(cropName: String): Unit = {
+    val tasksToDelete = Task.findAll().filter(_.plantName.equalsIgnoreCase(cropName))
+    tasksToDelete.foreach { task =>
+      try {
+        task.delete()
+      } catch {
+        case ex: Exception =>
+          println(s"Failed to delete task '${task.taskType}' for crop '$cropName': ${ex.getMessage}")
+      }
+    }
+    MainApp.refreshTaskData()
+    loadTasks()
+    clearTaskDetails()
+    println(s"Deleted ${tasksToDelete.size} tasks for crop '$cropName'.")
   }
 }

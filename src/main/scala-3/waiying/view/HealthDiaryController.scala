@@ -116,7 +116,7 @@ class HealthDiaryController:
       cropInfoBox,
       spacer,
       rightSideBox)
-      // ✅ New: click to edit
+    // ✅ New: click to edit
     hbox.setOnMouseClicked { event =>
       if event.getTarget != deleteIcon then
         val okClicked = MainApp.showDiaryEditDialog(Some(entry))
@@ -136,18 +136,51 @@ class HealthDiaryController:
    * Deletes the selected diary entry and refreshes the list
    */
   private def handleDelete(entry: Diary): Unit =
-    new Alert(AlertType.Confirmation) {
+    val confirm = new Alert(AlertType.Confirmation) {
       initOwner(MainApp.stage)
       title = "Confirm Delete"
       headerText = s"Delete diary for ${entry.cropName}?"
       contentText = "This action cannot be undone."
-    }.showAndWait() match
+    }.showAndWait()
+
+    confirm match
       case Some(scalafx.scene.control.ButtonType.OK) =>
-        entry.delete()
-        loadDiaryEntriesFromDB()
-        new Alert(AlertType.Information) {
+        try
+          // ✅ Delete from database
+          entry.delete()
+
+          // ✅ Refresh UI
+          loadDiaryEntriesFromDB()
+
+          // ✅ Success alert
+          new Alert(AlertType.Information) {
+            initOwner(MainApp.stage)
+            title = "Deleted"
+            headerText = "Diary entry deleted"
+            contentText = s"Diary for '${entry.cropName}' has been deleted successfully."
+          }.showAndWait()
+        catch
+          case ex: Exception =>
+            new Alert(AlertType.Error) {
+              initOwner(MainApp.stage)
+              title = "Delete Failed"
+              headerText = "An error occurred while deleting the diary entry"
+              contentText = ex.getMessage
+            }.showAndWait()
+      case _ => // Cancelled, do nothing
+
+  /**
+   * Deletes all diary entries associated with the given crop name
+   */
+  def deleteDiaryEntriesByCropName(cropName: String): Unit =
+    try
+      val entriesToDelete = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropName))
+      entriesToDelete.foreach(_.delete())
+    catch
+      case ex: Exception =>
+        new Alert(AlertType.Error) {
           initOwner(MainApp.stage)
-          title = "Deleted"
-          contentText = s"Diary entry deleted."
+          title = "Delete Failed"
+          headerText = "An error occurred while deleting diary entries"
+          contentText = ex.getMessage
         }.showAndWait()
-      case _ =>
