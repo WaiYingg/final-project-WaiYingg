@@ -27,11 +27,14 @@ object MainApp extends JFXApp3:
   var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
   var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
   var inventoryData: ObservableBuffer[Inventory] = ObservableBuffer.empty[Inventory]
+  
+  
 
   refreshCropData()
   refreshTaskData() // NEW: Load task data on startup
   refreshDiaryData()
   refreshInventoryData()
+  
 
   // 🟢 Root layout reference
   var rootPane: Option[javafx.scene.layout.BorderPane] = None
@@ -75,6 +78,11 @@ object MainApp extends JFXApp3:
     println("🔄 Refreshing inventory data from database...")
     inventoryData.clear()
     inventoryData++= Inventory.findAll()
+
+  def refreshGardenData(): Unit =
+    println("🔄 Refreshing garden data from database...")
+    gardenplotData.clear()
+    gardenplotData ++= GardenPlot.findAll()
 
   // 🟢 Screen navigation methods
   def showLogin(): Unit =
@@ -164,6 +172,19 @@ object MainApp extends JFXApp3:
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Profile"
     println("➡️  Navigated to Profile")
+
+  def showGardenLayout(): Unit = {
+    val gardenLayoutResource = getClass.getResource("/waiying/view/GardenLayout.fxml")
+    if (gardenLayoutResource == null) {
+      throw new RuntimeException("GardenLayout.fxml not found! Check path and build config.")
+    }
+
+    val loader = new FXMLLoader(gardenLayoutResource)
+    val pane = loader.load[javafx.scene.layout.AnchorPane]()
+    rootPane.foreach(_.setCenter(pane))
+    stage.title = "Urban Farming System - Garden Layout"
+    println("➡️  Navigated to Garden Layout")
+  }
 
 
   // 🟢 Dialogs and popups

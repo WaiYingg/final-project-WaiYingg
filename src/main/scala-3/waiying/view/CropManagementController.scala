@@ -11,6 +11,7 @@ import waiying.MainApp
 import waiying.model.{Crop, Diary,Task}
 import javafx.scene.image.{Image, ImageView}
 import scalafx.scene.paint.Color
+import scalafx.collections.ObservableBuffer
 import java.io.File
 
 class CropManagementController:
@@ -35,6 +36,7 @@ class CropManagementController:
     deleteCropButton.setOnAction(_ => handleDeleteCrop())
 
   private def refreshCropOverview(): Unit =
+    MainApp.cropData = ObservableBuffer.from(Crop.findAll())
     cropOverviewVBox.getChildren.clear()
     cropStatusListVBox.getChildren.clear()
     selectedCrop = None
