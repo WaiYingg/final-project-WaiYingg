@@ -10,33 +10,30 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.GardenLayoutController">
+<AnchorPane prefHeight="700.0" prefWidth="1200.0" stylesheets="@style.css" styleClass="gardenLayoutAnchorPane" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.GardenLayoutController">
 
    <children>
       <fx:include source="NavigationLayout.fxml" />
 
-      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="67.0">
+      <BorderPane styleClass="gardenBorderPane" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="67.0">
 
-         <!-- Top Banner -->
          <top>
-            <ImageView fitHeight="60.0" fitWidth="1200.0" preserveRatio="true" BorderPane.alignment="CENTER">
+            <ImageView styleClass="gardenLayoutBanner" fitHeight="60.0" fitWidth="1200.0" preserveRatio="true" BorderPane.alignment="CENTER">
                <image>
                   <Image url="@../../images/GardenLayoutBanner.png" />
                </image>
             </ImageView>
          </top>
 
-         <!-- Center Garden Grid -->
          <center>
-            <GridPane fx:id="gardenGrid" hgap="5" vgap="5" BorderPane.alignment="CENTER"/>
+            <GridPane styleClass="gardenGrid" fx:id="gardenGrid" hgap="5" prefHeight="573.0" prefWidth="863.0" vgap="5" BorderPane.alignment="CENTER" />
          </center>
 
-         <!-- Right Crop List -->
          <right>
-            <VBox prefHeight="522.0" prefWidth="355.0" spacing="10" style="-fx-background-color: #f9f9f9;" BorderPane.alignment="CENTER">
-               <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Available Crops" />
-               <ScrollPane fx:id="cropScrollPane" fitToWidth="true" prefHeight="500">
-                  <FlowPane fx:id="cropList" hgap="10" vgap="10" />
+            <VBox styleClass="availableCropSidebar" prefHeight="573.0" prefWidth="294.0" BorderPane.alignment="CENTER">
+               <Label styleClass="availableCropsLabel" text="Available Crops" />
+               <ScrollPane styleClass="availableCropScrollPane" fx:id="cropScrollPane" fitToWidth="true" prefHeight="500" prefWidth="315.0">
+                  <FlowPane styleClass="availableCropFlowPane" fx:id="cropList" hgap="10" vgap="10" />
                </ScrollPane>
             </VBox>
          </right>

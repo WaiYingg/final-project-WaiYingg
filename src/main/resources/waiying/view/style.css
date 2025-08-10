@@ -1072,3 +1072,91 @@
    For FXML/CSS, it's more about flexible layouts (HBox.hgrow, VBox.vgrow, anchors)
    than direct CSS media queries.
 */
+/* --- Garden Layout Specific Styles --- */
+.gardenLayoutAnchorPane{
+    -fx-background-image: url("/images/GardenLayoutBackground.png");
+    -fx-background-repeat: stretch;
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+/* The main BorderPane container for the garden layout page */
+.gardenBorderPane {
+    -fx-background-color: transparent;
+}
+
+/* Style for the banner at the top */
+.gardenLayoutBanner{
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);
+}
+
+/* Style for the central grid where crops are placed */
+.gardenGrid {
+    -fx-padding: 20px;
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+}
+
+/* Style for an individual cell in the garden grid (the "soil") */
+.garden-cell {
+    -fx-background-image: url('/images/soil.png');
+    -fx-background-size: cover;
+    -fx-border-color: #ccc;
+}
+
+/* Hover effect for a garden cell */
+.garden-cell:hover {
+    -fx-border-color: #4CAF50;
+    -fx-border-width: 2px;
+}
+
+/* Styles for the right sidebar VBox */
+.availableCropSidebar {
+    -fx-background-color: rgba(255, 255, 255, 0.7); /* White background for the sidebar */
+    -fx-padding: 15px;
+    -fx-spacing: 15px;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 0 0 0 1px; /* Left border only */
+}
+
+/* "Available Crops" title in the sidebar */
+.availableCropsLabel {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+}
+
+/* Styles for the ScrollPane containing the crop list */
+.availableCropScrollPane {
+    -fx-background-color: transparent; /* Makes the background transparent */
+    -fx-hbar-policy: never; /* Hide horizontal scrollbar */
+    -fx-vbar-policy: as-needed;
+}
+
+/* Styles for the FlowPane that holds the crop images */
+.availableCropFlowPane {
+    -fx-padding: 10px;
+    -fx-hgap: 15px;
+    -fx-vgap: 15px;
+    -fx-alignment: center;
+}
+
+/* Container for a single crop image and label in the list */
+.cropBox {
+    -fx-alignment: center;
+    -fx-spacing: 5px;
+    -fx-padding: 5px;
+    -fx-background-color: #f4f4f4;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.cropBox:hover {
+    -fx-background-color: #e0e0e0;
+}
+
+/* Label for the crop name */
+.availableCropNameLabel {
+    -fx-font-size: 12px;
+    -fx-text-fill: #555555;
+    -fx-font-weight: bold;
+}

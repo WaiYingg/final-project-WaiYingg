@@ -1,10 +1,10 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{ScrollPane}
+import javafx.scene.control.{ScrollPane, Label}
 import javafx.scene.image.{Image, ImageView}
 import javafx.scene.input.{ClipboardContent, TransferMode}
-import javafx.scene.layout.{FlowPane, GridPane, StackPane}
+import javafx.scene.layout.{FlowPane, GridPane, StackPane, VBox}
 
 import scalafx.Includes._
 import scalafx.scene.control.{Alert, ButtonType}
@@ -22,7 +22,7 @@ class GardenLayoutController():
   @FXML private var gardenGrid: GridPane = null
 
   private val rows = 4
-  private val cols = 4
+  private val cols = 6
 
   @FXML
   def initialize(): Unit =
@@ -34,6 +34,7 @@ class GardenLayoutController():
   private def loadCropImagesFromDB(): Unit =
     cropList.getChildren.clear()
     val crops = Crop.findAll()
+
     for crop <- crops do
       val imageView = new ImageView()
       imageView.setFitWidth(64)
@@ -51,11 +52,24 @@ class GardenLayoutController():
         val content = new ClipboardContent()
         content.putString(crop.name)
         db.setContent(content)
-        db.setDragView(imageView.getImage)
+
+        val snapshotParams = new javafx.scene.SnapshotParameters()
+        snapshotParams.setFill(javafx.scene.paint.Color.TRANSPARENT)
+        val dragImage = imageView.snapshot(snapshotParams, null)
+        db.setDragView(dragImage, dragImage.getWidth / 2, dragImage.getHeight / 2)
+
         event.consume()
       }
 
-      cropList.getChildren.add(imageView)
+      val nameLabel = new Label(crop.name)
+      nameLabel.getStyleClass.add("availableCropNameLabel")
+
+      val cropBox = new VBox(5) // spacing
+      cropBox.setAlignment(javafx.geometry.Pos.CENTER)
+      cropBox.getChildren.addAll(imageView, nameLabel)
+      cropBox.getStyleClass.add("cropBox")
+
+      cropList.getChildren.add(cropBox)
 
   private def setupGardenGrid(): Unit =
     gardenGrid.getChildren.clear()
@@ -76,9 +90,7 @@ class GardenLayoutController():
   private def createSoilCell(row: Int, col: Int): StackPane =
     val cell = new StackPane()
     cell.setPrefSize(100, 100)
-    cell.setStyle(
-      "-fx-background-image: url('/images/soil.png'); -fx-background-size: cover; -fx-border-color: #ccc;"
-    )
+    cell.getStyleClass.add("garden-cell")
 
     cell.setOnDragOver { event =>
       if event.getGestureSource != cell && event.getDragboard.hasString then
@@ -133,26 +145,30 @@ class GardenLayoutController():
         imageView.setFitHeight(64)
         imageView.setPreserveRatio(true)
 
-        // Deletion with confirmation and success message
+        // Delete confirmation with extended logic to delete garden plots associated with crop
         imageView.setOnMouseClicked { _ =>
           val alert = new Alert(AlertType.Confirmation) {
             title = "Confirm Deletion"
             headerText = None
-            contentText = "Do you want to delete it from the grid?"
+            contentText = "Do you want to delete it from the grid? This will also remove all associated garden plots."
             buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
           }
           val result = alert.showAndWait()
           if result.contains(ButtonType.Yes) then
+            // Delete the GardenPlot at this position
             GardenPlot.findAll()
               .find(p => p.xPosition == x && p.yPosition == y)
               .foreach(_.delete())
+
+            // Additionally delete all garden plots associated with this crop across the garden
+            deleteGardenPlotsByCropName(cropName)
+
             cell.getChildren.clear()
 
-            // Show "Deleted successfully!" message
             new Alert(AlertType.Information) {
               title = "Deleted"
               headerText = None
-              contentText = "Deleted successfully!"
+              contentText = "Deleted successfully, including all associated garden plots!"
             }.showAndWait()
         }
 
@@ -169,3 +185,16 @@ class GardenLayoutController():
 
       case None =>
         println(s"No crop found in DB with name: $cropName")
+
+  // New method: Delete all garden plots by crop name
+  private def deleteGardenPlotsByCropName(cropName: String): Unit =
+    try
+      val plotsToDelete = GardenPlot.findAll().filter(_.cropName.equalsIgnoreCase(cropName))
+      plotsToDelete.foreach(_.delete())
+    catch
+      case ex: Exception =>
+        new Alert(AlertType.Error) {
+          title = "Delete Failed"
+          headerText = "Failed to delete garden plots associated with crop"
+          contentText = ex.getMessage
+        }.showAndWait()
