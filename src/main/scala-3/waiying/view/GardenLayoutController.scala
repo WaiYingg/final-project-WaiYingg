@@ -1,13 +1,13 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{MenuItem, ContextMenu, ScrollPane}
+import javafx.scene.control.{ScrollPane}
 import javafx.scene.image.{Image, ImageView}
 import javafx.scene.input.{ClipboardContent, TransferMode}
 import javafx.scene.layout.{FlowPane, GridPane, StackPane}
 
 import scalafx.Includes._
-import scalafx.scene.control.Alert
+import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.scene.control.Alert.AlertType
 import waiying.model.{Crop, GardenPlot}
 
@@ -69,28 +69,16 @@ class GardenLayoutController():
         val cell = createSoilCell(row, col)
         plots.find(p => p.xPosition == col && p.yPosition == row) match
           case Some(plot) =>
-            placeCropImage(cell, plot.cropName, saveToDB = false)
+            placeCropImage(cell, plot.cropName, saveToDB = false, x = col, y = row)
           case None => ()
         gardenGrid.add(cell, col, row)
 
   private def createSoilCell(row: Int, col: Int): StackPane =
     val cell = new StackPane()
     cell.setPrefSize(100, 100)
-    cell.setStyle("-fx-background-image: url('/images/soil.png'); -fx-background-size: cover; -fx-border-color: #ccc;")
-
-    val contextMenu = new ContextMenu()
-    val deleteItem = new MenuItem("Remove Plant")
-    deleteItem.setOnAction { _ =>
-      GardenPlot.findAll()
-        .find(p => p.xPosition == col && p.yPosition == row)
-        .foreach(plot => plot.delete())
-      cell.getChildren.clear()
-    }
-    contextMenu.getItems.add(deleteItem)
-    cell.setOnContextMenuRequested { e =>
-      if cell.getChildren.nonEmpty then
-        contextMenu.show(cell, e.getScreenX, e.getScreenY)
-    }
+    cell.setStyle(
+      "-fx-background-image: url('/images/soil.png'); -fx-background-size: cover; -fx-border-color: #ccc;"
+    )
 
     cell.setOnDragOver { event =>
       if event.getGestureSource != cell && event.getDragboard.hasString then
@@ -144,6 +132,30 @@ class GardenLayoutController():
         imageView.setFitWidth(64)
         imageView.setFitHeight(64)
         imageView.setPreserveRatio(true)
+
+        // Deletion with confirmation and success message
+        imageView.setOnMouseClicked { _ =>
+          val alert = new Alert(AlertType.Confirmation) {
+            title = "Confirm Deletion"
+            headerText = None
+            contentText = "Do you want to delete it from the grid?"
+            buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+          }
+          val result = alert.showAndWait()
+          if result.contains(ButtonType.Yes) then
+            GardenPlot.findAll()
+              .find(p => p.xPosition == x && p.yPosition == y)
+              .foreach(_.delete())
+            cell.getChildren.clear()
+
+            // Show "Deleted successfully!" message
+            new Alert(AlertType.Information) {
+              title = "Deleted"
+              headerText = None
+              contentText = "Deleted successfully!"
+            }.showAndWait()
+        }
+
         cell.getChildren.add(imageView)
 
         if saveToDB && x >= 0 && y >= 0 then
