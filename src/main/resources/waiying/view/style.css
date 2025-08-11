@@ -1,13 +1,4 @@
-/*
- * COMBINED APPLICATION STYLESHEET
- *
- * This file contains styles for various parts of the Urban Farming Management System.
- * Organize your styles into logical sections for better maintainability.
- */
 
-/* ========================================================================== */
-/* 1. GENERAL APPLICATION STYLES                                              */
-/* ========================================================================== */
 .root {
     -fx-background-color: #F5F5F5; /* Light grey background for the whole application */
     -fx-font-family: "Times New Roman", "Georgia", serif; /* Default application font */
@@ -27,7 +18,7 @@
     -fx-text-fill: #555555;
 }
 
-/* General button styles (example, adapt as needed) */
+
 .button {
     -fx-background-color: #A9D18E; /* Example green button */
     -fx-text-fill: white;
@@ -41,21 +32,16 @@
 }
 
 
-/* ========================================================================== */
-/* 2. HEADER STYLES (TOP BAR)                                                 */
-/* ========================================================================== */
 #headerHBox { /* Targeting the HBox with fx:id="headerHBox" if it exists elsewhere */
     -fx-background-color: #F8ECC2; /* Original simple background */
 }
 
-/* Specific styles for the top navigation HBox */
 #NavigationHeader { /* Targeting the HBox with fx:id="NavigationHeader" from your FXML */
     -fx-background-color: #F8ECC2; /* Still the same header background */
     -fx-spacing: 5px; /* Reduced spacing here, as HBox.hgrow will add flexible space */
     -fx-padding: 5px 0; /* Add vertical padding to the header bar */
 }
 
-/* Styles for the main application title in the header */
 .header-title {
     -fx-font-family: "Impact", "Arial Black", sans-serif; /* Strong sans-serif font for title */
     -fx-font-size: 20px;
@@ -117,28 +103,18 @@
     -fx-preserve-ratio: true;
 }
 
-
-/* ========================================================================== */
-/* 3. LEFT PANE STYLES (DAILY REMINDERS)                                      */
-/* ========================================================================== */
-#reminderPane { /* Targeting the StackPane with fx:id="reminderPane" */
-    /* prefHeight and prefWidth are now correctly set directly in FXML */
-}
-
-/* Container for the reminder box (the VBox directly containing reminders) */
-#reminderVBox { /* Targeting the VBox with fx:id="reminderVBox" */
-    /* These values are adjusted for the 480x350 envelope. */
-    /* Fine-tune 'top' and 'left' to position precisely on the white paper. */
+#reminderVBox {
     -fx-padding: 110px 0 0 95px; /* Top, Right, Bottom, Left */
 }
 
 /* Title for the reminders section */
-.reminder-title {
-    -fx-font-family: "Arial", sans-serif;
+.reminderTitle {
+    -fx-font-family: "Segoe Script", cursive;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
     -fx-text-fill: #333333;
-    -fx-padding: 0 0 10px 0; /* No left padding needed here, managed by VBox padding */
+    -fx-padding: 0 0 10px 0;
+    -fx-translate-y: -5px;
 }
 
 /* Checkboxes within the reminders section */
@@ -149,17 +125,12 @@
     -fx-padding: 5px 0 0 0; /* No left padding needed here, managed by VBox padding */
 }
 
-/* ========================================================================== */
-/* 4. DASHBOARD MODULES STYLES (GRID ITEMS)                                   */
-/* ========================================================================== */
 #mainGrid { /* Targeting the GridPane with fx:id="mainGrid" */
     -fx-hgap: 0.0; /* Horizontal gap between cells */
     -fx-vgap: 0.0; /* Vertical gap between cells */
-    /* BorderPane.margin is now handled in FXML directly on the GridPane */
+
 }
 
-/* Column and Row Constraints for the GridPane controlled by CSS */
-/* These target the implicit column/row constraints created by the GridPane */
 #mainGrid .column-constraint {
     -fx-pref-width: 220.0; /* Matches GardenPlot.png width from FXML */
 }
@@ -183,23 +154,13 @@
 
 /* Styles for the labels within each module (e.g., "Crop Management") */
 .module-label {
-    /* --- CUSTOM FONT INSTRUCTIONS --- */
-    /* 1. Download your desired retro font (e.g., 'Press Start 2P' .ttf file). */
-    /* 2. Place it in 'src/main/resources/fonts/' (create the 'fonts' folder if it doesn't exist). */
-    /* 3. Uncomment and adjust the @font-face rule below to match your font file. */
-    /*
-    @font-face {
-        font-family: 'Press Start 2P';
-        src: url('../fonts/PressStart2P-Regular.ttf');
-    }
-    */
-    -fx-font-family: "Impact", "Arial Black", sans-serif; /* Fallback or alternative retro-like font */
+
+    -fx-font-family: "Impact", "Arial Black", sans-serif;
     -fx-font-size: 16px; /* Adjust font size as needed */
     -fx-font-weight: bold;
     -fx-text-fill: #FFFFFF; /* Black text as in screenshot, textFill moved from FXML */
     -fx-padding: 5px 0 0 0; /* Padding between image and text */
 
-    /* --- ADDED FOR TEXT WRAPPING --- */
     -fx-wrap-text: true; /* Enable text wrapping */
     -fx-pref-width: 100px; /* **ADJUST THIS VALUE** based on your font and desired break point */
     /* For "Crop Management" to break like "Crop\nManagement" */

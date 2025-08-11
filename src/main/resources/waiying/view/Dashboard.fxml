@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -16,7 +15,7 @@
 
 <AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.DashboardController">
    <children>
-      <ImageView fitHeight="650.0" fitWidth="1318.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="-118.0" AnchorPane.topAnchor="0.0">
+      <ImageView fitHeight="650.0" fitWidth="1209.0" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="-9.0" AnchorPane.topAnchor="0.0">
          <image>
             <Image url="@../../images/DashboardBackground.png" /> </image>
       </ImageView>
@@ -32,7 +31,7 @@
                         <Insets left="15.0" right="10.0" />
                      </HBox.margin>
                   </ImageView>
-                  <Label text="Ying's Urban Farming Managment System" />
+                  <Label styleClass="dashboardTitle" text="Ying's Urban Farming Management System" />
                   <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
                      <children>
                         <Label fx:id="dateTimeLabel" styleClass="header-datetime" text="Monday, Date, Time">
@@ -76,17 +75,7 @@
                   </StackPane.margin>
                </ImageView>
                <VBox fx:id="reminderVBox" alignment="TOP_LEFT" styleClass="reminder-box">
-                  <Label styleClass="reminder-title" text="Daily Reminders" />
-                  <CheckBox fx:id="waterTomatoCheckBox" mnemonicParsing="false" onAction="#handleReminderChecked" styleClass="reminder-checkbox" text="Water Tomato">
-                     <VBox.margin>
-                        <Insets left="40.0" top="10.0" />
-                     </VBox.margin>
-                  </CheckBox>
-                  <CheckBox fx:id="waterSpinachCheckBox" mnemonicParsing="false" onAction="#handleReminderChecked" styleClass="reminder-checkbox" text="Water Spinach">
-                     <VBox.margin>
-                        <Insets left="40.0" top="5.0" />
-                     </VBox.margin>
-                  </CheckBox>
+
                </VBox>
             </StackPane>
          </left>

@@ -8,40 +8,33 @@ import scalafx.Includes.*
 import javafx.scene.image.{Image, ImageView}
 import javafx.scene.media.{Media, MediaPlayer, MediaView}
 import javafx.scene.text.TextFlow
-import javafx.beans.binding.Bindings
 import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
-import javafx.scene.text.Text // Import for Text element
-
-// Imports for loading new scenes
-import scalafx.scene.Scene
-import scalafx.scene.layout.{Pane, AnchorPane => SfxAnchorPane} // Import ScalaFX AnchorPane and alias it
-
-// Imports for the TextFlow animation (if reused)
-import scalafx.animation.{FadeTransition, PauseTransition}
-import scalafx.scene.paint.Color
-import scalafx.scene.text.{Font, Text => SfxText} // Alias ScalaFX Text to avoid conflict
+import scalafx.animation.{PauseTransition, TranslateTransition}
 import scalafx.util.Duration
+import scalafx.scene.paint.Color
+import scalafx.scene.text.{Font, FontWeight, Text as SfxText}
+import scalafx.util.Duration
+
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
-import waiying.MainApp // <--- IMPORT MainApp HERE
+import waiying.MainApp
 
 class SignUpController {
 
-  // FXML injected UI elements
   @FXML
-  private var backgroundMediaView: MediaView = null // Optional, if you reuse the video background
+  private var backgroundMediaView: MediaView = null
   @FXML
-  private var welcomeTextFlow: TextFlow = null // Optional, if you reuse the welcome text animation
+  private var welcomeTextFlow: TextFlow = null
   @FXML
   private var logoImageView: ImageView = null
 
   @FXML
   private var fullNameField: TextField = null
   @FXML
-  private var phoneNumberField: TextField = null // Optional field
+  private var phoneNumberField: TextField = null
   @FXML
   private var emailField: TextField = null
   @FXML
@@ -56,13 +49,11 @@ class SignUpController {
   @FXML
   private var backToLoginText: javafx.scene.text.Text = null
 
-  private var backgroundMediaPlayer: MediaPlayer = _ // For video background, if used
-  private val random = new Random() // For welcome text animation, if used
-
+  private var backgroundMediaPlayer: MediaPlayer = _
+  private val random = new Random()
 
   @FXML
   def initialize(): Unit = {
-    // Initialize logo
     try {
       val logo = new Image(getClass.getResourceAsStream("/images/Logo.png"))
       logoImageView.setImage(logo)
@@ -72,7 +63,6 @@ class SignUpController {
         e.printStackTrace()
     }
 
-    // Initialize background video (if backgroundMediaView is present in FXML)
     if (backgroundMediaView != null) {
       try {
         val media = new Media(getClass.getResource("/images/backgroundVideo.mp4").toExternalForm)
@@ -100,7 +90,6 @@ class SignUpController {
       }
     }
 
-    // Initialize welcome text animation (if welcomeTextFlow is present in FXML)
     if (welcomeTextFlow != null) {
       setupWelcomeTextAnimation()
     }
@@ -108,12 +97,11 @@ class SignUpController {
     errorMessageLabel.setVisible(false)
   }
 
-  // Input validation for sign-up form
   def isInputValid(): Boolean = {
     var errorMessage = ""
 
     val fullName = fullNameField.getText
-    val phoneNumber = phoneNumberField.getText // Optional, so no strict validation here unless needed
+    val phoneNumber = phoneNumberField.getText
     val email = emailField.getText
     val password = passwordField.getText
     val confirmPassword = confirmPasswordField.getText
@@ -164,7 +152,6 @@ class SignUpController {
       val email = emailField.getText
       val password = passwordField.getText
 
-      // Check for duplicate email
       if (User.findByEmail(email).isDefined) {
         showError("Email Already Used", "The provided email is already registered. Please login or use a different email.")
         return
@@ -181,8 +168,7 @@ class SignUpController {
           contentText = s"Welcome, $fullName! Your account has been created."
         }.showAndWait()
 
-        // After successful sign-up, navigate back to login using MainApp
-        handleBackToLogin(null) // Call the existing method that now uses MainApp
+        handleBackToLogin(null)
       } else {
         showError("Registration Failed", "An error occurred while creating your account. Please try again.")
       }
@@ -202,80 +188,47 @@ class SignUpController {
   @FXML
   def handleBackToLogin(event: MouseEvent): Unit = {
     println("Navigating back to Login page via MainApp.showLogin().")
-    // --- CHANGED: Use MainApp to show Login ---
     MainApp.showLogin()
-    // No need to manually load FXML or change scene/title here, MainApp does it
   }
 
-  // Reusing the welcome text animation from LoginController
+
+
   private def setupWelcomeTextAnimation(): Unit = {
     if (welcomeTextFlow == null) {
       println("⚠️ Warning: welcomeTextFlow is null in SignUpController. Skipping animation setup.")
       return
     }
 
-    // You might want to adjust the text for the sign-up page
     val textToDisplay = "Join the Urban Farming Community!"
-    val underscore = "|"
 
-    val mainText = new SfxText("") {
-      font = Font.font("Consolas", 25)
+    val mainText = new SfxText(textToDisplay) {
+      font = Font.font("Consolas", FontWeight.Bold, 25)
       fill = Color.White
+      translateX = -300 
     }
 
-    val blinkText = new SfxText(underscore) {
-      font = Font.font("Arial", 28)
-      fill = Color.Beige
-      opacity = 0.0
+    welcomeTextFlow.children.setAll(mainText)
+
+    val slideIn = new TranslateTransition(Duration(1500), mainText) {
+      fromX = -300
+      toX = 0
     }
 
-    welcomeTextFlow.children.setAll(mainText, blinkText)
+    val pause = new PauseTransition(Duration(3000)) // stay visible for 3 seconds
 
-    def randomDelay(min: Int, max: Int): Duration =
-      Duration(random.nextInt(max - min + 1) + min)
-
-    def typeText(index: Int): Unit = {
-      if (index <= textToDisplay.length) {
-        mainText.text = textToDisplay.substring(0, index)
-        blinkText.opacity = 1.0
-        new PauseTransition(randomDelay(20, 150)) {
-          onFinished = _ => typeText(index + 1)
-        }.play()
-      } else {
-        new PauseTransition(Duration(1000)) {
-          onFinished = _ => deleteText(textToDisplay.length)
-        }.play()
-      }
+    val slideOut = new TranslateTransition(Duration(1500), mainText) {
+      fromX = 0
+      toX = -300
     }
 
-    def deleteText(index: Int): Unit = {
-      if (index >= 0) {
-        mainText.text = textToDisplay.substring(0, index)
-        blinkText.opacity = 1.0
-        new PauseTransition(randomDelay(20, 50)) {
-          onFinished = _ => deleteText(index - 1)
-        }.play()
-      } else {
-        blinkText.opacity = 0.0
-        new PauseTransition(Duration(1000)) {
-          onFinished = _ => typeText(0)
-        }.play()
-      }
-    }
-
-    def startBlinkingUnderscore(): Unit = {
-      val fadeOut = new FadeTransition(Duration(500), blinkText) {
-        fromValue = 1.0
-        toValue = 0.0
-        cycleCount = FadeTransition.Indefinite
-        autoReverse = true
-      }
-      fadeOut.play()
-    }
-
-    typeText(0)
-    startBlinkingUnderscore()
+    // Chain animations: slide in -> pause -> slide out
+    slideIn.onFinished = _ => pause.play()
+    pause.onFinished = _ => slideOut.play()
+    slideOut.onFinished= _ =>slideIn.play()
+    slideIn.play()
   }
+
+
 
   def dispose(): Unit = {
     if (backgroundMediaPlayer != null) {

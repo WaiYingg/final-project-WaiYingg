@@ -12,11 +12,13 @@ import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
 import scalafx.scene.Scene
-import scalafx.scene.layout.{AnchorPane => SfxAnchorPane} // This might become redundant if you completely switch to MainApp for navigation
+import scalafx.animation.{PauseTransition, TranslateTransition}
+import scalafx.scene.layout.AnchorPane as SfxAnchorPane
 import scalafx.animation.{FadeTransition, PauseTransition}
 import scalafx.scene.paint.Color
-import scalafx.scene.text.{Font, Text => SfxText}
+import scalafx.scene.text.{Font, FontWeight, Text as SfxText}
 import scalafx.util.Duration
+
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
@@ -161,67 +163,33 @@ class LoginController {
   private def setupWelcomeTextAnimation(): Unit = {
     if (welcomeTextFlow == null) return
 
-    if (welcomeMainText != null) {
-      welcomeMainText.setText("")
-      welcomeMainText.setVisible(false)
-    }
+    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
 
-    val textToDisplay = "Welcome to Urban Farming Management System!"
-    val underscore = "|"
-
-    val mainText = new SfxText("") {
-      font = Font.font("Consolas", 25)
+    val mainText = new SfxText(textToDisplay) {
+      font = Font.font("Consolas", FontWeight.Bold, 25)
       fill = Color.White
+      translateX = -300 // Start off screen on the left
     }
 
-    val blinkText = new SfxText(underscore) {
-      font = Font.font("Arial", 28)
-      fill = Color.Beige
-      opacity = 0.0
+    welcomeTextFlow.children.setAll(mainText)
+
+    val slideIn = new TranslateTransition(Duration(1500), mainText) {
+      fromX = -300
+      toX = 0
     }
 
-    welcomeTextFlow.children.setAll(mainText, blinkText)
+    val pause = new PauseTransition(Duration(3000)) // Stay visible for 3 seconds
 
-    def randomDelay(min: Int, max: Int): Duration =
-      Duration(random.nextInt(max - min + 1) + min)
-
-    def typeText(index: Int): Unit = {
-      if (index <= textToDisplay.length) {
-        mainText.text = textToDisplay.substring(0, index)
-        blinkText.opacity = 1.0
-        new PauseTransition(randomDelay(20, 150)) {
-          onFinished = _ => typeText(index + 1)
-        }.play()
-      } else {
-        new PauseTransition(Duration(1000)) {
-          onFinished = _ => deleteText(textToDisplay.length)
-        }.play()
-      }
+    val slideOut = new TranslateTransition(Duration(1500), mainText) {
+      fromX = 0
+      toX = -300
     }
 
-    def deleteText(index: Int): Unit = {
-      if (index >= 0) {
-        mainText.text = textToDisplay.substring(0, index)
-        blinkText.opacity = 1.0
-        new PauseTransition(randomDelay(20, 50)) {
-          onFinished = _ => deleteText(index - 1)
-        }.play()
-      } else {
-        blinkText.opacity = 0.0
-        new PauseTransition(Duration(1000)) {
-          onFinished = _ => typeText(0)
-        }.play()
-      }
-    }
+    slideIn.onFinished = _ => pause.play()
+    pause.onFinished = _ => slideOut.play()
+    slideOut.onFinished= _ =>slideIn.play()
 
-    val fadeOut = new FadeTransition(Duration(500), blinkText) {
-      fromValue = 1.0
-      toValue = 0.0
-      cycleCount = FadeTransition.Indefinite
-      autoReverse = true
-    }
-    typeText(0)
-    fadeOut.play()
+    slideIn.play()
   }
 
   def dispose(): Unit = {

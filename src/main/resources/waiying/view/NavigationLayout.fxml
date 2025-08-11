@@ -10,7 +10,7 @@
 
 <AnchorPane prefHeight="650.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.NavigationController">
     <children>
-        <HBox fx:id="NavigationHeader" alignment="CENTER_LEFT" layoutX="-2.0" layoutY="-1.0" prefHeight="59.0" prefWidth="1200.0">
+        <HBox fx:id="NavigationHeader" alignment="CENTER_LEFT" layoutX="-2.0" layoutY="-1.0" prefHeight="59.0" prefWidth="1200.0"styleClass="header-datetime">
             <children>
                 <ImageView fx:id="logoImageView" fitHeight="57.0" fitWidth="77.0" onMouseClicked="#handleDashboardClick" pickOnBounds="true" preserveRatio="true">
                     <image>
