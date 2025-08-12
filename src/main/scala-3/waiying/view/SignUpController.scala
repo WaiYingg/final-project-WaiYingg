@@ -1,6 +1,6 @@
 package waiying.view
 
-import javafx.fxml.{FXML, FXMLLoader}
+import javafx.fxml.FXML
 import javafx.scene.control.{Button, Label, PasswordField, TextField}
 import scalafx.scene.control.Alert
 import scalafx.stage.Stage
@@ -12,9 +12,7 @@ import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
 import scalafx.animation.{PauseTransition, TranslateTransition}
-import scalafx.util.Duration
-import scalafx.scene.paint.Color
-import scalafx.scene.text.{Font, FontWeight, Text as SfxText}
+import scalafx.scene.text.Text as SfxText
 import scalafx.util.Duration
 
 import scala.util.Random
@@ -191,20 +189,14 @@ class SignUpController {
     MainApp.showLogin()
   }
 
-
-
   private def setupWelcomeTextAnimation(): Unit = {
-    if (welcomeTextFlow == null) {
-      println("⚠️ Warning: welcomeTextFlow is null in SignUpController. Skipping animation setup.")
-      return
-    }
+    if (welcomeTextFlow == null) return
 
-    val textToDisplay = "Join the Urban Farming Community!"
+    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
 
     val mainText = new SfxText(textToDisplay) {
-      font = Font.font("Consolas", FontWeight.Bold, 25)
-      fill = Color.White
-      translateX = -300 
+      styleClass += "welcome-text"
+      translateX = -300
     }
 
     welcomeTextFlow.children.setAll(mainText)
@@ -214,21 +206,19 @@ class SignUpController {
       toX = 0
     }
 
-    val pause = new PauseTransition(Duration(3000)) // stay visible for 3 seconds
+    val pause = new PauseTransition(Duration(3000))
 
     val slideOut = new TranslateTransition(Duration(1500), mainText) {
       fromX = 0
       toX = -300
     }
 
-    // Chain animations: slide in -> pause -> slide out
     slideIn.onFinished = _ => pause.play()
     pause.onFinished = _ => slideOut.play()
-    slideOut.onFinished= _ =>slideIn.play()
+    slideOut.onFinished = _ => slideIn.play()
+
     slideIn.play()
   }
-
-
 
   def dispose(): Unit = {
     if (backgroundMediaPlayer != null) {

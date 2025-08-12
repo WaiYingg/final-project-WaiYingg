@@ -3,9 +3,7 @@ package waiying.model
 import java.time.LocalDateTime
 import scalikejdbc._
 
-/**
- * Represents a single planted crop in a specific garden cell.
- */
+
 case class GardenPlot(
                        id: String,
                        xPosition: Int,
@@ -13,10 +11,7 @@ case class GardenPlot(
                        cropName: String,
                        plantedAt: LocalDateTime = LocalDateTime.now()
                      ):
-  /**
-   * Saves the current GardenPlot instance to the database.
-   * Updates if it exists, inserts if new.
-   */
+  
   def save(): Unit =
     if (GardenPlot.findById(this.id).isDefined) {
       GardenPlot.update(this)
@@ -26,16 +21,12 @@ case class GardenPlot(
       println(s"Inserted new garden plot at ($xPosition, $yPosition) with crop: $cropName")
     }
 
-  /**
-   * Deletes this GardenPlot from the database.
-   */
+  
   def delete(): Unit =
     GardenPlot.delete(this.id)
     println(s"Deleted garden plot at ($xPosition, $yPosition)")
 
-/**
- * Companion object for GardenPlot for database CRUD operations.
- */
+
 object GardenPlot:
   given AutoSession.type = AutoSession
 

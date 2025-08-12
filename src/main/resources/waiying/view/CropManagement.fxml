@@ -10,42 +10,41 @@
 
 <AnchorPane prefHeight="650.0" prefWidth="1200.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropManagementController">
    <children>
-      <!-- Navigation Header -->
+
       <fx:include source="NavigationLayout.fxml" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
-      <!-- Main Layout -->
+
       <BorderPane fx:id="mainBorderPane" layoutY="67.33333333333333" prefHeight="583.0" prefWidth="1191.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="9.0" AnchorPane.topAnchor="67.0">
 
-         <!-- Left Sidebar -->
          <left>
-            <VBox fx:id="cropManagementLeft" alignment="TOP_CENTER" prefWidth="250.0" spacing="15" styleClass="cropManagementLeft">
+            <VBox fx:id="cropManagementLeft" alignment="TOP_CENTER" prefWidth="250.0" spacing="15" styleClass="crop-management-left ">
                <padding>
                   <Insets bottom="20" left="10" right="10" top="20" />
                </padding>
-               <Label styleClass="cropManagementTitle" text="Crop Management" />
+               <Label styleClass="crop-management-title" text="Crop Management" />
                <Button fx:id="addNewCropButton" maxWidth="Infinity" text="[ + ] Add New Crop" />
                <Button fx:id="editCropButton" disable="true" maxWidth="Infinity" text="[ ✏️ ] Edit Crop" />
                <Button fx:id="deleteCropButton" disable="true" maxWidth="Infinity" text="[ ❌ ] Delete Crop" />
             </VBox>
          </left>
 
-         <!-- Center Content -->
+
          <center>
-            <VBox fx:id="cropManagementCenter" prefHeight="582.0" prefWidth="700.0" spacing="15" styleClass="cropManagementCenter">
-               <Label styleClass="cropOverviewLabel" text="Crop Overview" />
-               <ScrollPane fx:id="cropOverviewScrollPane" fitToWidth="true" styleClass="cropManagementScrollPane">
-                  <VBox fx:id="cropOverviewVBox" spacing="10" styleClass="cropOverviewContent" />
+            <VBox fx:id="cropManagementCenter" prefHeight="582.0" prefWidth="700.0" spacing="15" styleClass="crop-management-center">
+               <Label styleClass="crop-overview-label" text="Crop Overview" />
+               <ScrollPane fx:id="cropOverviewScrollPane" fitToWidth="true" styleClass="crop-management-scrollPane">
+                  <VBox fx:id="cropOverviewVBox" spacing="10" styleClass="crop-overview-content" />
                </ScrollPane>
             </VBox>
          </center>
 
          <!-- Right Sidebar -->
          <right>
-            <VBox fx:id="cropManagementRight" alignment="TOP_CENTER" prefWidth="250.0" spacing="10" styleClass="cropManagementRight">
+            <VBox fx:id="cropManagementRight" alignment="TOP_CENTER" prefWidth="250.0" spacing="10" styleClass="crop-management-right">
                <padding>
                   <Insets bottom="20.0" right="10.0" top="20.0" />
                </padding>
-               <Label styleClass="cropStatusTitle" text="Crop Status Overview" />
+               <Label styleClass="crop-status-title" text="Crop Status Overview" />
                <VBox fx:id="cropStatusListVBox" spacing="5" />
             </VBox>
          </right>

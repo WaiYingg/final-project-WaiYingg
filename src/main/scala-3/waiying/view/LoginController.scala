@@ -1,6 +1,6 @@
 package waiying.view
 
-import javafx.fxml.{FXML, FXMLLoader}
+import javafx.fxml.FXML
 import javafx.scene.control.{Button, Label, PasswordField, TextField}
 import scalafx.scene.control.Alert
 import scalafx.stage.Stage
@@ -11,10 +11,8 @@ import javafx.scene.text.TextFlow
 import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
-import scalafx.scene.Scene
 import scalafx.animation.{PauseTransition, TranslateTransition}
 import scalafx.scene.layout.AnchorPane as SfxAnchorPane
-import scalafx.animation.{FadeTransition, PauseTransition}
 import scalafx.scene.paint.Color
 import scalafx.scene.text.{Font, FontWeight, Text as SfxText}
 import scalafx.util.Duration
@@ -23,7 +21,7 @@ import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
 import waiying.util.Session
-import waiying.MainApp // <--- IMPORT MainApp HERE
+import waiying.MainApp
 
 class LoginController {
 
@@ -109,17 +107,17 @@ class LoginController {
         case Some(user) =>
           println(s"✅ Login successful for: ${user.fullName}")
 
-          // Store session info
+
           Session.start(
             email = user.email,
-            userRole = "USER",  // replace with actual role if you have it in DB
-            userBranch = "MAIN" // replace with actual branch if you have it
+            userRole = "USER",
+            userBranch = "MAIN"
           )
 
           errorMessageLabel.setVisible(false)
           passwordField.clear()
 
-          // Navigate to dashboard
+
           MainApp.showDashboard()
           println("DEBUG: LoginController called MainApp.showDashboard()")
 
@@ -144,10 +142,9 @@ class LoginController {
 
   @FXML
   def handleSignUp(event: ActionEvent): Unit = {
-    // --- CHANGED: Use MainApp to show SignUp ---
     MainApp.showSignUp()
-    println("DEBUG: LoginController called MainApp.showSignUp()") // Debug print to confirm call
-    // No need to manually load FXML or change scene/title here, MainApp does it
+    println("DEBUG: LoginController called MainApp.showSignUp()")
+
   }
 
   @FXML
@@ -168,7 +165,7 @@ class LoginController {
     val mainText = new SfxText(textToDisplay) {
       font = Font.font("Consolas", FontWeight.Bold, 25)
       fill = Color.White
-      translateX = -300 // Start off screen on the left
+      translateX = -300
     }
 
     welcomeTextFlow.children.setAll(mainText)

@@ -3,9 +3,7 @@ package waiying.model
 import scalikejdbc._
 import java.time.LocalDateTime
 
-/**
- * Represents a single inventory item.
- */
+
 case class Inventory(
                       var id: Option[Long] = None,
                       name: String,
@@ -30,9 +28,7 @@ case class Inventory(
       Inventory.delete(invId)
     }
 
-/**
- * Companion object for Inventory case class.
- */
+
 object Inventory:
   given AutoSession.type = AutoSession
 
@@ -54,7 +50,7 @@ object Inventory:
   def tableExists: Boolean =
     DB.getTable("INVENTORY").isDefined
 
-  /** Inserts a new inventory item and updates its ID */
+
   def insert(item: Inventory): Unit =
     val generatedId = sql"""
       INSERT INTO INVENTORY (

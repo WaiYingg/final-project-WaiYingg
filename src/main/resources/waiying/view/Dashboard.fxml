@@ -31,7 +31,7 @@
                         <Insets left="15.0" right="10.0" />
                      </HBox.margin>
                   </ImageView>
-                  <Label styleClass="dashboardTitle" text="Ying's Urban Farming Management System" />
+                  <Label styleClass="dashboard-title" text="Ying's Urban Farming Management System" />
                   <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
                      <children>
                         <Label fx:id="dateTimeLabel" styleClass="header-datetime" text="Monday, Date, Time">
@@ -74,9 +74,10 @@
                      <Insets left="100.0" />
                   </StackPane.margin>
                </ImageView>
-               <VBox fx:id="reminderVBox" alignment="TOP_LEFT" styleClass="reminder-box">
-
-               </VBox>
+               <VBox fx:id="reminderVBox" alignment="TOP_LEFT" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="376.0" prefWidth="331.0" styleClass="reminder-box">
+                  <StackPane.margin>
+                     <Insets left="10.0" />
+                  </StackPane.margin></VBox>
             </StackPane>
          </left>
          <center>

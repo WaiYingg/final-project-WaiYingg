@@ -17,13 +17,13 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="460.0" styleClass="cropEditRoot" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropEditController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="460.0" styleClass="crop-edit-root" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.CropEditController">
 
     <children>
-        <VBox fx:id="cropEditVBox" layoutY="32.0" prefHeight="568.0" prefWidth="460.0" spacing="10" styleClass="cropEditVBox" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="32.0">
+        <VBox fx:id="cropEditVBox" layoutY="32.0" prefHeight="568.0" prefWidth="460.0" spacing="10" styleClass="crop-edit-VBox" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="32.0">
             <HBox prefHeight="34.0" prefWidth="420.0">
                 <children>
-                    <Label prefHeight="39.0" prefWidth="218.0" styleClass="cropEditTitle" text="Crop Details" />
+                    <Label prefHeight="39.0" prefWidth="218.0" styleClass="crop-edit-title" text="Crop Details" />
                     <AnchorPane prefHeight="46.0" prefWidth="170.0" />
                     <ButtonBar fx:id="closeButtonBar" minWidth="40.0" prefHeight="46.0" prefWidth="40.0" styleClass="cropedit-button-bar">
                         <buttons>

@@ -34,14 +34,7 @@
                               <Pane prefHeight="45.0" prefWidth="59.0" />
                            </children>
                         </HBox>
-                        <HBox prefHeight="29.0" prefWidth="330.0">
-                           <children>
-                              <Label prefHeight="22.0" prefWidth="122.0" styleClass="diaryEdit-datetime-label" text="Date,Time">
-                                 <HBox.margin>
-                                    <Insets left="200.0" />
-                                 </HBox.margin></Label>
-                           </children>
-                        </HBox>
+                        <HBox prefHeight="29.0" prefWidth="330.0" />
                         <StackPane prefHeight="150.0" prefWidth="200.0" styleClass="diaryEdit-image-stackpane">
                            <children>
                               <ImageView fx:id="diaryImageFrame" fitHeight="270.0" fitWidth="330.0" pickOnBounds="true" preserveRatio="true">

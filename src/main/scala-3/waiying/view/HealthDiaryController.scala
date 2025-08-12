@@ -36,16 +36,12 @@ class HealthDiaryController:
     for entry <- diaryList do
       diaryVBox.getChildren.add(createDiaryEntryBox(entry))
 
-  /**
-   * Creates the UI for a diary entry from a Diary database object
-   */
   private def createDiaryEntryBox(entry: Diary): HBox =
     val cropImageView = new ImageView()
     cropImageView.setFitWidth(50)
     cropImageView.setFitHeight(50)
-    cropImageView.getStyleClass.add("diaryCropImage")
+    cropImageView.getStyleClass.add("diary-crop-image")
 
-    // ✅ Load crop image from Crop table (case-insensitive)
     val cropImagePath: Option[String] =
       Crop.findAll().find(_.name.equalsIgnoreCase(entry.cropName)).flatMap(_.imagePath)
 
@@ -66,7 +62,7 @@ class HealthDiaryController:
     val conditionImageView = new ImageView()
     conditionImageView.setFitWidth(40)
     conditionImageView.setFitHeight(40)
-    conditionImageView.getStyleClass.add("diaryConditionEmoji")
+    conditionImageView.getStyleClass.add("diary-condition-emoji")
     val conditionStream = Option(getClass.getResourceAsStream(conditionEmojiPath))
     conditionStream match
       case Some(stream) => conditionImageView.setImage(new Image(stream))
@@ -75,10 +71,10 @@ class HealthDiaryController:
     val cropInfoBox = new VBox()
     cropInfoBox.setSpacing(5)
     cropInfoBox.getChildren.addAll(
-      new Label(entry.cropName) { getStyleClass.add("diaryCropName") },
-      new Label(s"Date: ${entry.dateTime.format(dateFormatter)}") { getStyleClass.add("diaryDateLabel") },
-      new Label(s"Tag: ${entry.tag}") { getStyleClass.add("diaryTagLabel") },
-      new Label(s"Note: ${entry.note}") { getStyleClass.add("diaryNoteLabel") }
+      new Label(entry.cropName) { getStyleClass.add("diary-crop-name") },
+      new Label(s"Date: ${entry.dateTime.format(dateFormatter)}") { getStyleClass.add("diary-date-label") },
+      new Label(s"Tag: ${entry.tag}") { getStyleClass.add("diary-tag-label") },
+      new Label(s"Note: ${entry.note}") { getStyleClass.add("diary-note-label") }
     )
 
     val conditionBox = new VBox()
@@ -96,7 +92,7 @@ class HealthDiaryController:
     deleteIcon.setOnMouseClicked(_ => handleDelete(entry))
 
     val deleteButtonBar = new javafx.scene.control.ButtonBar()
-    deleteButtonBar.getStyleClass.add("diaryDeleteButtonBar")
+    deleteButtonBar.getStyleClass.add("diary-delete-buttonBar")
     deleteButtonBar.getButtons.add(deleteIcon)
 
     val rightSideBox = new VBox()
@@ -110,7 +106,7 @@ class HealthDiaryController:
     val hbox = new HBox()
     hbox.setSpacing(10)
     hbox.setAlignment(javafx.geometry.Pos.CENTER_LEFT)
-    hbox.getStyleClass.add("diaryEntryHbox")
+    hbox.getStyleClass.add("diary-entryHbox")
     hbox.getChildren.addAll(
       cropImageView,
       cropInfoBox,

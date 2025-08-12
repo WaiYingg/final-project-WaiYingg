@@ -2,13 +2,7 @@ package waiying.model
 
 import java.time.LocalDateTime
 import scalikejdbc._
-import java.util.UUID
 
-/**
- * The case class representing a single diary entry.
- * The instance methods (save, delete) use the companion object's methods.
- * The companion object handles all the direct database interactions.
- */
 case class Diary(
                   id: String,
                   var cropName: String,
@@ -18,11 +12,7 @@ case class Diary(
                   var note: String,
                   var imagePath: Option[String]
                 ):
-  /**
-   * Saves the current Diary instance to the database.
-   * If a diary with the same ID already exists, it updates it.
-   * Otherwise, it inserts a new diary.
-   */
+  
   def save(): Unit =
     if (Diary.findById(this.id).isDefined) {
       Diary.update(this)
@@ -32,26 +22,14 @@ case class Diary(
       println(s"Inserted new diary entry for: $cropName on $dateTime")
     }
 
-  /**
-   * Deletes this Diary instance from the database.
-   */
   def delete(): Unit =
     Diary.delete(this.id)
     println(s"Deleted diary entry for: $cropName on $dateTime")
 
-/**
- * Companion object for the Diary case class.
- * Contains methods for database interaction (CRUD operations) that
- * do not depend on a specific instance of a Diary.
- */
-object Diary:
-  // Use the implicit session from the Database utility object
-  given AutoSession.type = AutoSession
 
-  /**
-   * Initializes the DIARIES table in the database if it doesn't already exist.
-   * This is the first thing that should be called on application startup.
-   */
+object Diary:
+  given AutoSession.type = AutoSession
+  
   def initializeTable(): Unit =
     if (!tableExists) {
       sql"""
@@ -67,20 +45,14 @@ object Diary:
       """.execute.apply()
     }
 
-  /**
-   * Helper method to check if the DIARIES table exists.
-   * @return true if the table exists, false otherwise.
-   */
+  
   def tableExists: Boolean =
     DB.getTable("DIARIES") match {
       case Some(_) => true
       case None    => false
     }
 
-  /**
-   * Inserts a new Diary record into the DIARIES table.
-   * @param diary The Diary object to insert.
-   */
+  
   def insert(diary: Diary): Unit =
     sql"""
       INSERT INTO DIARIES (
@@ -109,18 +81,11 @@ object Diary:
         id = ${diary.id}
     """.update.apply()
 
-  /**
-   * Deletes a Diary record from the DIARIES table by its ID.
-   * @param diaryId The ID of the diary to delete.
-   */
+ 
   def delete(diaryId: String): Unit =
     sql"DELETE FROM DIARIES WHERE id = ${diaryId}".update.apply()
 
-  /**
-   * Retrieves a single Diary from the DIARIES table by its ID.
-   * @param diaryId The ID of the diary to retrieve.
-   * @return An Option containing the Diary object if found, or None otherwise.
-   */
+ 
   def findById(diaryId: String): Option[Diary] =
     sql"SELECT * FROM DIARIES WHERE id = ${diaryId}"
       .map(rs => Diary(
@@ -133,10 +98,6 @@ object Diary:
         imagePath = rs.stringOpt("image_path")
       )).single.apply()
 
-  /**
-   * Retrieves all Diary records from the DIARIES table.
-   * @return A List of all Diary objects.
-   */
   def findAll(): List[Diary] =
     sql"SELECT * FROM DIARIES"
       .map(rs => Diary(
@@ -149,11 +110,7 @@ object Diary:
         imagePath = rs.stringOpt("image_path")
       )).list.apply()
 
-  /**
-   * Retrieves all Diary records for a specific crop name.
-   * @param cropName The name of the crop to filter by.
-   * @return A List of all Diary objects for the given crop.
-   */
+
   def findByCropName(cropName: String): List[Diary] =
     sql"SELECT * FROM DIARIES WHERE crop_name = ${cropName}"
       .map(rs => Diary(

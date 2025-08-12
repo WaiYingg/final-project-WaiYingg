@@ -15,10 +15,7 @@ case class Task(
                  var isNotificationEnabled: Boolean = false
                ) {
 
-  /** Saves the current Task instance to the database.
-   * If a task with the same ID already exists, it updates it.
-   * Otherwise, it inserts a new task.
-   */
+
   def save(): Unit = {
     id match {
       case Some(_) =>
@@ -29,8 +26,7 @@ case class Task(
         Task.insert(this)
     }
   }
-
-  /** Deletes this Task instance from the database. */
+  
   def delete(): Unit = {
     id.foreach { taskId =>
       println(s"[DELETE] Deleting task with ID: $taskId")
@@ -42,7 +38,7 @@ case class Task(
 object Task {
   given AutoSession.type = AutoSession
 
-  /** Initializes the TASKS table. Should be called once at app start. */
+ 
   def initializeTable(): Unit = {
     if (!tableExists) {
       sql"""
@@ -62,11 +58,11 @@ object Task {
     }
   }
 
-  /** Checks if the TASKS table exists. */
+  
   def tableExists: Boolean =
     DB.getTable("TASKS").isDefined
 
-  /** Inserts a new task. Sets the generated ID back into the object. */
+  
   def insert(task: Task): Unit = {
     val generatedId = sql"""
       INSERT INTO TASKS (
@@ -101,11 +97,11 @@ object Task {
     }
   }
 
-  /** Deletes a task by its ID. */
+
   def delete(taskId: Long): Unit =
     sql"DELETE FROM TASKS WHERE id = $taskId".update.apply()
 
-  /** Finds a task by ID. */
+
   def findById(taskId: Long): Option[Task] =
     sql"SELECT * FROM TASKS WHERE id = $taskId"
       .map(rs => Task(

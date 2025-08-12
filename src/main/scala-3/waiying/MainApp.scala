@@ -13,33 +13,33 @@ import scalafx.Includes.*
 import scalafx.stage.Modality.ApplicationModal
 import scalafx.collections.ObservableBuffer
 import scalafx.stage.StageStyle
+import scalafx.scene.media.{Media, MediaPlayer}
+import java.io.File
 
 import java.net.URL
 
 
 object MainApp extends JFXApp3:
 
-  // 🟢 Set up database and initialize tables
+  private var backgroundMusicPlayer: Option[MediaPlayer] = None
   Database.setupDB()
 
-  // 🟢 Global data
   var cropData: ObservableBuffer[Crop] = ObservableBuffer.empty[Crop]
-  var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task] // NEW: Global task data
+  var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task]
   var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
   var inventoryData: ObservableBuffer[Inventory] = ObservableBuffer.empty[Inventory]
   var gardenplotData: ObservableBuffer[GardenPlot] = ObservableBuffer.empty[GardenPlot]
 
   refreshCropData()
-  refreshTaskData() // NEW: Load task data on startup
+  refreshTaskData()
   refreshDiaryData()
   refreshInventoryData()
   refreshGardenPlotData()
-  
 
-  // 🟢 Root layout reference
   var rootPane: Option[javafx.scene.layout.BorderPane] = None
 
   override def start(): Unit =
+    playBackgroundMusic()
     val rootLayoutResource: URL = getClass.getResource("/waiying/view/rootLayout.fxml")
     val loader = new FXMLLoader(rootLayoutResource)
     val rootLayout = loader.load[javafx.scene.layout.BorderPane]()
@@ -50,20 +50,31 @@ object MainApp extends JFXApp3:
       minHeight = 680
       maxWidth = 1210
       maxHeight = 680
-      scene = new Scene(rootLayout) // Corrected Scene instantiation
+      scene = new Scene(rootLayout)
     showLogin()
 
-  /**
-   * Fetches all crop data from the database and updates the global ObservableBuffer.
-   */
+  private def playBackgroundMusic(): Unit =
+    try
+      val musicUrl = getClass.getResource("/audios/BackgroundMusic.mp3")
+      if musicUrl == null then
+        println("⚠ Background music file not found!")
+      else
+        val media = new Media(musicUrl.toExternalForm)
+        val player = new MediaPlayer(media)
+        player.setCycleCount(MediaPlayer.Indefinite)
+        player.setVolume(0.05)
+        player.play()
+        backgroundMusicPlayer = Some(player)
+        println("🎵 Background music started.")
+    catch
+      case e: Exception =>
+        println(s"❌ Error playing background music: ${e.getMessage}")
+
   def refreshCropData(): Unit =
     println("🔄 Refreshing crop data from database...")
     cropData.clear()
     cropData ++= Crop.findAll()
 
-  /**
-   * NEW: Fetches all task data from the database and updates the global ObservableBuffer.
-   */
   def refreshTaskData(): Unit =
     println("🔄 Refreshing task data from database...")
     taskData.clear()

@@ -64,7 +64,7 @@ class GardenLayoutController():
       val nameLabel = new Label(crop.name)
       nameLabel.getStyleClass.add("availableCropNameLabel")
 
-      val cropBox = new VBox(5) // spacing
+      val cropBox = new VBox(5)
       cropBox.setAlignment(javafx.geometry.Pos.CENTER)
       cropBox.getChildren.addAll(imageView, nameLabel)
       cropBox.getStyleClass.add("cropBox")
@@ -145,7 +145,6 @@ class GardenLayoutController():
         imageView.setFitHeight(64)
         imageView.setPreserveRatio(true)
 
-        // Delete confirmation with extended logic to delete garden plots associated with crop
         imageView.setOnMouseClicked { _ =>
           val alert = new Alert(AlertType.Confirmation) {
             title = "Confirm Deletion"
@@ -155,12 +154,10 @@ class GardenLayoutController():
           }
           val result = alert.showAndWait()
           if result.contains(ButtonType.Yes) then
-            // Delete the GardenPlot at this position
             GardenPlot.findAll()
               .find(p => p.xPosition == x && p.yPosition == y)
               .foreach(_.delete())
 
-            // Additionally delete all garden plots associated with this crop across the garden
             deleteGardenPlotsByCropName(cropName)
 
             cell.getChildren.clear()
@@ -186,7 +183,6 @@ class GardenLayoutController():
       case None =>
         println(s"No crop found in DB with name: $cropName")
 
-  // New method: Delete all garden plots by crop name
   private def deleteGardenPlotsByCropName(cropName: String): Unit =
     try
       val plotsToDelete = GardenPlot.findAll().filter(_.cropName.equalsIgnoreCase(cropName))

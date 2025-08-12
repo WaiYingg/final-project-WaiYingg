@@ -28,7 +28,7 @@ class CropEditController:
 
   @FXML private var saveButton: Button = null
   @FXML private var cancelButton: Button = null
-  @FXML private var closeButtonImageView: ImageView = null // 🟢 Added new FXML field
+  @FXML private var closeButtonImageView: ImageView = null
 
   private var dialogStage: Option[Stage] = None
   private var _crop: Option[Crop] = None
@@ -85,7 +85,6 @@ class CropEditController:
       idField.setEditable(true)
     }
 
-    // 🟢 Added event handler for the close button
     if (closeButtonImageView != null) {
       closeButtonImageView.onMouseClicked = _ => handleClose()
     }
@@ -153,18 +152,12 @@ class CropEditController:
     okClicked = false
     dialogStage.foreach(_.close())
 
-  // 🟢 New method to handle the close button
   private def handleClose(): Unit = {
     okClicked = false
     dialogStage.foreach(_.close())
   }
 
-  /**
-   * Validates the user input fields.
-   * This method has been updated to check for duplicate IDs by querying
-   * the database directly, rather than the in-memory list.
-   * @return true if the input is valid, false otherwise.
-   */
+
   private def isInputValid(): Boolean =
     var errorMessage = ""
 

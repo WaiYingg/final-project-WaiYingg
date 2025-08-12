@@ -1,6 +1,4 @@
-/* ============================= */
-/* Layout Containers & Overlays */
-/* ============================= */
+
 .anchor-pane {
     -fx-background-color: #2c3e50;
 }
@@ -17,28 +15,23 @@
     -fx-alignment: CENTER;
 }
 
-/* ==================== */
-/* Left Section Styling */
-/* ==================== */
+
 .grid-pane .vbox {
     -fx-padding: 15px;
     -fx-alignment: CENTER;
 }
 
-#welcomeMainText {
-    -fx-font-family: "Poppins", "Segoe UI", sans-serif;
-    -fx-font-size: 24px;
-    -fx-fill: white;
+
+.welcome-text {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
-    -fx-text-alignment: left; /* ← Change from center to left */
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0, 0, 4);
+    -fx-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 4, 0.3, 1, 1);
+
 }
 
 
-
-/* ===================== */
-/* Login Form Right Side */
-/* ===================== */
 .login-form-vbox {
     -fx-spacing: 15px;
     -fx-padding: 40px;
@@ -89,18 +82,18 @@
 }
 
 #signUpButton {
-    -fx-pref-height: 20px; /* Smaller height */
-    -fx-background-color: #cccccc; /* Grey color */
-    -fx-text-fill: #333333; /* Darker text for contrast */
-    -fx-font-size: 12px; /* Smaller font size */
+    -fx-pref-height: 20px;
+    -fx-background-color: #cccccc;
+    -fx-text-fill: #333333;
+    -fx-font-size: 12px;
     -fx-background-radius: 5px;
     -fx-border-radius: 5px;
     -fx-cursor: hand;
 }
 
 #signUpButton:hover {
-    -fx-background-color: #4CAF50; /* Green on hover */
-    -fx-text-fill: white; /* White text on green background */
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
 }
 /* Login Button */
 #loginButton{

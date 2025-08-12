@@ -1,6 +1,6 @@
 
 .anchor-pane {
-    -fx-background-color: #2c3e50; 
+    -fx-background-color: #2c3e50;
 }
 
 .media-view {
@@ -9,75 +9,75 @@
 
 
 .anchor-pane > .anchor-pane {
-    -fx-background-color: rgba(0, 0, 0, 0.4); 
+    -fx-background-color: rgba(0, 0, 0, 0.4);
 }
 
 .grid-pane {
-    -fx-alignment: CENTER; 
+    -fx-alignment: CENTER;
 }
 
 
-.grid-pane .vbox { 
+.grid-pane .vbox {
     -fx-padding: 15px;
     -fx-alignment: CENTER;
 }
 
 
 .logoImage {
-    
+
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 0);
 }
 
 #welcomeTextFlow {
-  
+
 }
 
 
-#welcomeMainText {
-    -fx-font-family: "Poppins", "Segoe UI", sans-serif;
-    -fx-font-size: 24px;
-    -fx-fill: white;
+.welcome-text {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
-    -fx-text-alignment: left;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 15, 0, 0, 4);
+    -fx-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 4, 0.3, 1, 1);
+
 }
 
 
-.login-form-vbox { 
-    -fx-spacing: 8px;   
-    -fx-padding: 15px;  
-    -fx-background-color: rgba(255, 255, 255, 0.95); 
+.login-form-vbox {
+    -fx-spacing: 8px;
+    -fx-padding: 15px;
+    -fx-background-color: rgba(255, 255, 255, 0.95);
     -fx-background-radius: 15px;
     -fx-border-radius: 15px;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 25, 0, 0, 0);
-    -fx-max-width: 350px; 
+    -fx-max-width: 350px;
     -fx-pref-width: 350px;
-    -fx-pref-height: 450px; 
-    -fx-max-height: 500px;  
+    -fx-pref-height: 450px;
+    -fx-max-height: 500px;
 }
 
 
 .label {
     -fx-font-family: "Open Sans", "Verdana", sans-serif;
-    -fx-font-size: 13px; /* Smaller font size for labels */
+    -fx-font-size: 13px;
     -fx-text-fill: #555;
     -fx-font-weight: 600;
 }
 
-/* Sign Up Form Title (reusing login-title-label class) */
+
 .login-title-label {
     -fx-font-family: "Jazz LET", fantasy;
-    -fx-font-size: 36px; /* Slightly smaller title font */
+    -fx-font-size: 36px;
     -fx-font-weight: 700;
     -fx-text-fill:black;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 2);
 }
 
-/* Input Fields */
+
 .text-field, .password-field {
-    -fx-pref-height: 32px; /* Shorter input fields */
-    -fx-font-size: 13px; /* Smaller font in input fields */
-    -fx-padding: 7px 8px; /* Reduced padding */
+    -fx-pref-height: 32px;
+    -fx-font-size: 13px;
+    -fx-padding: 7px 8px;
     -fx-border-color: #bdc3c7;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
@@ -87,15 +87,14 @@
 }
 
 .text-field:focused, .password-field:focused {
-    -fx-border-color: #27ae60; /* Green border on focus */
+    -fx-border-color: #27ae60;
     -fx-background-color: #ffffff;
     -fx-effect: innershadow(gaussian, #27ae60, 5, 0.5, 0, 0);
 }
 
-/* Main Sign Up Button (reusing login-button style class) */
-.login-button { /* This will apply to #signUpButton if it has styleClass="login-button" */
-    -fx-pref-height: 40px; /* Shorter button height */
-    -fx-font-size: 16px;   /* Smaller font size */
+.login-button {
+    -fx-pref-height: 40px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
     -fx-background-color: #2ecc71; /* Green color */
@@ -113,29 +112,29 @@
 }
 
 .login-button:pressed {
-    -fx-background-color: #229954; 
+    -fx-background-color: #229954;
     -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
 }
 
 
 #backToLoginText {
-    -fx-fill: #007bff; 
+    -fx-fill: #007bff;
     -fx-underline: true;
     -fx-cursor: hand;
-    -fx-font-size: 12px; 
-    -fx-padding: 5px 0 0 0; 
-    
+    -fx-font-size: 12px;
+    -fx-padding: 5px 0 0 0;
+
 }
 
 #backToLoginText:hover {
-    -fx-fill: #0056b3; 
+    -fx-fill: #0056b3;
 }
 
 
 #errorMessageLabel {
-    -fx-text-fill: #e74c3c; 
+    -fx-text-fill: #e74c3c;
     -fx-font-weight: bold;
-    -fx-font-size: 12px; 
+    -fx-font-size: 12px;
     -fx-padding: 5px 0 0 0;
 }

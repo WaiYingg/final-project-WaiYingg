@@ -51,7 +51,7 @@ class DashboardController extends Initializable {
     }
   }
 
-  // New method to load reminders dynamically from tasks
+  
   private def loadDynamicTaskReminders(): Unit = {
     if (reminderVBox == null) {
       println("reminderVBox is not injected. Make sure your FXML has a VBox with fx:id='reminderVBox'.")
@@ -61,7 +61,7 @@ class DashboardController extends Initializable {
     reminderVBox.getChildren.clear()
 
     val titleLabel = new Label("Daily Reminders")
-    titleLabel.getStyleClass.add("reminderTitle")
+    titleLabel.getStyleClass.add("reminder-title")
     reminderVBox.getChildren.add(titleLabel)
 
     try {
