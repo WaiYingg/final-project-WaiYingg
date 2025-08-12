@@ -23,7 +23,8 @@ lazy val root = (project in file("."))
       "org.scalikejdbc" %% "scalikejdbc"       % "4.3.0",
       "com.h2database"  %  "h2"                % "2.2.224",
       "org.apache.derby" % "derby" % "10.17.1.0",
-      "org.apache.derby" % "derbytools" % "10.17.1.0"
+      "org.apache.derby" % "derbytools" % "10.17.1.0",
+      "io.github.typhon0" % "AnimateFX" % "1.2.3"
     )
   )
 //enable for sbt-assembly
