@@ -11,12 +11,12 @@ import scalafx.application.Platform
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp // Import MainApp object
+import waiying.model.{Task, WateringTask, FertilizingTask, PruningTask, HarvestingTask}
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import waiying.model.Task // Your Task model (make sure this import matches your project structure)
 
 class DashboardController extends Initializable {
 
@@ -29,7 +29,7 @@ class DashboardController extends Initializable {
   override def initialize(location: URL, resources: ResourceBundle): Unit = {
     updateDateTime()
     startDateTimeUpdater()
-    loadDynamicTaskReminders()  // Load dynamic checkboxes on initialize
+    loadDynamicTaskReminders()
   }
 
   private def updateDateTime(): Unit = {
@@ -51,7 +51,6 @@ class DashboardController extends Initializable {
     }
   }
 
-  
   private def loadDynamicTaskReminders(): Unit = {
     if (reminderVBox == null) {
       println("reminderVBox is not injected. Make sure your FXML has a VBox with fx:id='reminderVBox'.")
@@ -73,7 +72,6 @@ class DashboardController extends Initializable {
 
         cb.setOnAction { _ =>
           if (cb.isSelected) {
-            // Show confirmation dialog
             val alert = new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Confirmation) {
               initOwner(MainApp.stage)
               title = "Confirm Completion"
@@ -84,12 +82,15 @@ class DashboardController extends Initializable {
 
             result match {
               case Some(scalafx.scene.control.ButtonType.OK) =>
-                // Mark task completed and save
-                task.isCompleted = true
-                task.completedTime = Some(java.time.LocalDateTime.now())
-                task.save()
+                val updatedTask = task.taskType match {
+                  case "Watering" => task.asInstanceOf[WateringTask].copy(isCompleted = true, completedTime = Some(java.time.LocalDateTime.now()))
+                  case "Fertilizing" => task.asInstanceOf[FertilizingTask].copy(isCompleted = true, completedTime = Some(java.time.LocalDateTime.now()))
+                  case "Pruning" => task.asInstanceOf[PruningTask].copy(isCompleted = true, completedTime = Some(java.time.LocalDateTime.now()))
+                  case "Harvesting" => task.asInstanceOf[HarvestingTask].copy(isCompleted = true, completedTime = Some(java.time.LocalDateTime.now()))
+                  case _ => task
+                }
+                updatedTask.save()
                 println(s"Task '${task.taskType} for ${task.plantName}' marked as completed.")
-
                 // Reload reminders to update UI
                 loadDynamicTaskReminders()
 
@@ -99,7 +100,6 @@ class DashboardController extends Initializable {
             }
           }
         }
-
         reminderVBox.getChildren.add(cb)
       }
     } catch {

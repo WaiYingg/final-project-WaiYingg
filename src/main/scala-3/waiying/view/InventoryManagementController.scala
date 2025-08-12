@@ -1,8 +1,6 @@
 package waiying.view
 
 import javafx.fxml.{FXML, FXMLLoader}
-import javafx.scene.Parent
-import javafx.scene.Scene
 import javafx.stage.{Modality, Stage}
 import javafx.scene.control.{Button, ComboBox, Label, TextField}
 import javafx.scene.layout.{GridPane, VBox}

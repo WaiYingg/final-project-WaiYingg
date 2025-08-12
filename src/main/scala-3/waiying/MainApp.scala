@@ -4,7 +4,7 @@ import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
 import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Diary, Task,Inventory,GardenPlot}
+import waiying.model.{Crop, Diary, Task, WateringTask, Inventory, GardenPlot}
 import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
@@ -17,6 +17,7 @@ import scalafx.scene.media.{Media, MediaPlayer}
 import java.io.File
 
 import java.net.URL
+import java.time.LocalDateTime
 
 
 object MainApp extends JFXApp3:
@@ -57,7 +58,7 @@ object MainApp extends JFXApp3:
     try
       val musicUrl = getClass.getResource("/audios/BackgroundMusic.mp3")
       if musicUrl == null then
-        println("⚠ Background music file not found!")
+        println("Background music file not found!")
       else
         val media = new Media(musicUrl.toExternalForm)
         val player = new MediaPlayer(media)
@@ -65,37 +66,36 @@ object MainApp extends JFXApp3:
         player.setVolume(0.05)
         player.play()
         backgroundMusicPlayer = Some(player)
-        println("🎵 Background music started.")
+        println("Background music started.")
     catch
       case e: Exception =>
-        println(s"❌ Error playing background music: ${e.getMessage}")
+        println(s"Error playing background music: ${e.getMessage}")
 
   def refreshCropData(): Unit =
-    println("🔄 Refreshing crop data from database...")
+    println("Refreshing crop data from database...")
     cropData.clear()
     cropData ++= Crop.findAll()
 
   def refreshTaskData(): Unit =
-    println("🔄 Refreshing task data from database...")
+    println("Refreshing task data from database...")
     taskData.clear()
     taskData ++= Task.findAll()
 
   def refreshDiaryData(): Unit =
-    println("🔄 Refreshing diary data from database...")
+    println("Refreshing diary data from database...")
     diaryData.clear()
     diaryData ++= Diary.findAll()
 
   def refreshInventoryData(): Unit =
-    println("🔄 Refreshing inventory data from database...")
+    println("Refreshing inventory data from database...")
     inventoryData.clear()
     inventoryData++= Inventory.findAll()
 
   def refreshGardenPlotData(): Unit =
-    println("🔄 Refreshing garden data from database...")
+    println("Refreshing garden data from database...")
     gardenplotData.clear()
     gardenplotData ++= GardenPlot.findAll()
 
-  // 🟢 Screen navigation methods
   def showLogin(): Unit =
     val login = getClass.getResource("/waiying/view/Login.fxml")
     val loader = new FXMLLoader(login)
@@ -111,7 +111,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Dashboard"
-    println("➡️  Navigated to Dashboard")
+    println("Navigated to Dashboard")
 
   def showSignUp(): Unit =
     val signUpResource = getClass.getResource("/waiying/view/SignUp.fxml")
@@ -122,7 +122,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Sign Up"
-    println("➡️  Navigated to Sign Up")
+    println("Navigated to Sign Up")
 
   def showCropManagement(): Unit =
     val cropResource = getClass.getResource("/waiying/view/CropManagement.fxml")
@@ -133,11 +133,8 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Crop Management"
-    println("➡️  Navigated to Crop Management")
+    println("Navigated to Crop Management")
 
-  /**
-   * NEW: Displays the main Task Scheduler screen.
-   */
   def showTaskScheduler(): Unit = {
     val taskSchedulerResource = getClass.getResource("/waiying/view/TaskScheduler.fxml")
     if (taskSchedulerResource == null) {
@@ -147,7 +144,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Task Scheduler"
-    println("➡️  Navigated to Task Scheduler")
+    println("Navigated to Task Scheduler")
   }
 
   def showHealthDiary(): Unit = {
@@ -159,7 +156,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Health Diary"
-    println("➡️  Navigated to Health Diary")
+    println("Navigated to Health Diary")
   }
 
   def showInventoryManagement(): Unit =
@@ -171,7 +168,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Inventory Management"
-    println("➡️  Navigated to Inventory Management")
+    println("Navigated to Inventory Management")
 
   def showProfile(): Unit =
     val profileResource = getClass.getResource("/waiying/view/Profile.fxml")
@@ -182,7 +179,7 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Profile"
-    println("➡️  Navigated to Profile")
+    println("Navigated to Profile")
 
   def showGardenLayout(): Unit = {
     val gardenLayoutResource = getClass.getResource("/waiying/view/GardenLayout.fxml")
@@ -194,26 +191,21 @@ object MainApp extends JFXApp3:
     val pane = loader.load[javafx.scene.layout.AnchorPane]()
     rootPane.foreach(_.setCenter(pane))
     stage.title = "Urban Farming System - Garden Layout"
-    println("➡️  Navigated to Garden Layout")
+    println("Navigated to Garden Layout")
   }
 
-
-  // 🟢 Dialogs and popups
   def showCropEdit(crop: Option[Crop]): Boolean =
     try {
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/CropEdit.fxml"))
       val page = loader.load[javafx.scene.layout.AnchorPane]()
 
       val dialogStage = new Stage()
-      // No window title since there's no border
       dialogStage.initModality(Modality.WINDOW_MODAL)
       dialogStage.initOwner(stage.delegate)
 
-      // 🔹 Set the scene background to transparent
       val scene = new Scene(page)
       scene.setFill(javafx.scene.paint.Color.TRANSPARENT)
 
-      // 🔹 Set the stage style to transparent to remove the window border
       dialogStage.initStyle(StageStyle.TRANSPARENT)
       dialogStage.setScene(scene.delegate)
 
@@ -243,15 +235,8 @@ object MainApp extends JFXApp3:
         false
     }
 
-  /**
-   * Opens a dialog to add or edit a Task.
-   *
-   * @param taskOpt The Task to edit, or None for a new task.
-   * @return true if the user clicked OK, false otherwise.
-   */
   def showTaskEditDialog(taskOpt: Option[Task]): Boolean = {
     try {
-      // Load the FXML and controller for the dialog
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/TaskSchedulerEdit.fxml"))
       val page = loader.load().asInstanceOf[AnchorPane]
       val controller = loader.getController[waiying.view.TaskSchedulerEditController]()
@@ -263,16 +248,26 @@ object MainApp extends JFXApp3:
       val scene = new Scene(page)
       dialogStage.setScene(scene.delegate)
 
-      // Set the task for the controller and show the dialog
+      val taskToShow = taskOpt.getOrElse(WateringTask(
+        id = None,
+        plantName = "",
+        instructions = "",
+        notes = "",
+        isCompleted = false,
+        scheduledDateTime = LocalDateTime.now(),
+        completedTime = None,
+        isNotificationEnabled = false
+      ))
+
       controller.setDialogStage(dialogStage)
-      controller.setTask(taskOpt)
+      controller.setTask(taskToShow)
 
       dialogStage.showAndWait()
 
-      controller.getIsOkClicked // Return the result of the dialog
+      controller.getIsOkClicked
 
     } catch {
-      case e: Exception => // Corrected to catch a general Exception
+      case e: Exception =>
         e.printStackTrace()
         new scalafx.scene.control.Alert(scalafx.scene.control.Alert.AlertType.Error) {
           initOwner(stage)
@@ -296,9 +291,9 @@ object MainApp extends JFXApp3:
       dialogStage.initOwner(stage.delegate)
 
       val scene = new Scene(page)
-      scene.setFill(javafx.scene.paint.Color.TRANSPARENT) // 🔹 Transparent background
+      scene.setFill(javafx.scene.paint.Color.TRANSPARENT)
 
-      dialogStage.initStyle(StageStyle.TRANSPARENT) // 🔹 No window border or title bar
+      dialogStage.initStyle(StageStyle.TRANSPARENT)
       dialogStage.setScene(scene)
 
       controller.setDialogStage(dialogStage)
