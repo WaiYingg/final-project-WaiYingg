@@ -4,48 +4,37 @@ import javafx.fxml.FXML
 import javafx.scene.control.{Button, ComboBox, TextField}
 import javafx.scene.image.{Image, ImageView}
 import javafx.stage.{FileChooser, Stage}
-import waiying.model.Inventory
-
+import waiying.model._
 import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
 import java.time.LocalDateTime
-import scalafx.Includes.*
+import scalafx.Includes._
 import scalafx.scene.control.{Alert, ButtonBar}
 import scalafx.scene.control.Alert.AlertType
 import scala.util.Try
 
 class InventoryManagementEditController:
 
-  @FXML
-  private var closeButton: javafx.scene.control.ButtonBar = _
-  @FXML
-  private var browseButton: Button = _
-  @FXML
-  private var nameField: TextField = _
-  @FXML
-  private var quantityField: TextField = _
-  @FXML
-  private var decreaseBtn: Button = _
-  @FXML
-  private var increaseBtn: Button = _
-  @FXML
-  private var categoryComboBox: ComboBox[String] = _
-  @FXML
-  private var saveButton: Button = _
-  @FXML
-  private var deleteButton: Button = _ // Added
-  @FXML
-  private var itemImage: ImageView = _
+  @FXML private var closeButton: javafx.scene.control.ButtonBar = _
+  @FXML private var browseButton: Button = _
+  @FXML private var nameField: TextField = _
+  @FXML private var quantityField: TextField = _
+  @FXML private var decreaseBtn: Button = _
+  @FXML private var increaseBtn: Button = _
+  @FXML private var categoryComboBox: ComboBox[String] = _
+  @FXML private var saveButton: Button = _
+  @FXML private var deleteButton: Button = _ // Added
+  @FXML private var itemImage: ImageView = _
 
   private var dialogStage: Option[Stage] = None
-  private var _inventory: Option[Inventory] = None
+  private var _inventory: Option[InventoryBase] = None
   private var saved: Boolean = false
   private var selectedImageFile: Option[File] = None
 
   def setDialogStage(stage: Stage): Unit =
     this.dialogStage = Some(stage)
 
-  def setInventory(inv: Inventory): Unit =
+  def setInventory(inv: InventoryBase): Unit =
     _inventory = Some(inv)
     nameField.setText(inv.name)
     quantityField.setText(inv.quantity.toString)
@@ -57,7 +46,7 @@ class InventoryManagementEditController:
     }
 
   def isSaved: Boolean = saved
-  def getInventory: Option[Inventory] = _inventory
+  def getInventory: Option[InventoryBase] = _inventory
 
   @FXML
   private def initialize(): Unit =
@@ -71,7 +60,7 @@ class InventoryManagementEditController:
     decreaseBtn.setOnAction(_ => adjustQuantity(-1))
     saveButton.setOnAction(_ => handleSave())
     closeButton.setOnMouseClicked(_ => handleClose())
-    deleteButton.setOnAction(_ => handleDelete()) // Added
+    deleteButton.setOnAction(_ => handleDelete())
 
   private def adjustQuantity(delta: Int): Unit =
     val currentQty = Try(quantityField.getText.toInt).getOrElse(0)
@@ -104,24 +93,27 @@ class InventoryManagementEditController:
 
       _inventory match
         case Some(inv) =>
-          val updated = inv.copy(
-            name = nameField.getText,
+          // Keep the same subclass when updating
+          val updated = createInventoryInstance(
             category = categoryComboBox.getValue,
+            id = inv.id,
+            name = nameField.getText,
             quantity = Try(quantityField.getText.toInt).getOrElse(0),
             entryDateTime = now,
             imagePath = finalImagePath.orElse(inv.imagePath)
           )
-          updated.id = inv.id
           updated.save()
           _inventory = Some(updated)
+
         case None =>
-          val newItem = Inventory(
-            None,
-            nameField.getText,
-            categoryComboBox.getValue,
-            Try(quantityField.getText.toInt).getOrElse(0),
-            now,
-            finalImagePath
+          // Create a new instance based on category
+          val newItem = createInventoryInstance(
+            category = categoryComboBox.getValue,
+            id = None,
+            name = nameField.getText,
+            quantity = Try(quantityField.getText.toInt).getOrElse(0),
+            entryDateTime = now,
+            imagePath = finalImagePath
           )
           newItem.save()
           _inventory = Some(newItem)
@@ -144,7 +136,7 @@ class InventoryManagementEditController:
         }
         confirm.showAndWait() match
           case Some(bt) if bt.buttonData == ButtonBar.ButtonData.Yes =>
-            inv.delete() // You need to implement this in Inventory
+            inv.delete()
             new Alert(AlertType.Information) {
               initOwner(dialogStage.map(_.delegate).orNull)
               title = "Deleted"
@@ -153,9 +145,9 @@ class InventoryManagementEditController:
             }.showAndWait()
             saved = true
             dialogStage.foreach(_.close())
-          case _ => // No pressed or dialog closed — do nothing
+          case _ => // Cancelled — do nothing
       case None =>
-        dialogStage.foreach(_.close()) // No existing item → just close
+        dialogStage.foreach(_.close())
 
   @FXML
   private def handleClose(): Unit =
@@ -178,3 +170,20 @@ class InventoryManagementEditController:
         contentText = errorMessage
       }.showAndWait()
       false
+
+  /** Creates correct subclass of InventoryBase based on category */
+  private def createInventoryInstance(
+                                       category: String,
+                                       id: Option[Long],
+                                       name: String,
+                                       quantity: Int,
+                                       entryDateTime: LocalDateTime,
+                                       imagePath: Option[String]
+                                     ): InventoryBase =
+    category match
+      case "Seeds"             => SeedInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Fertilizer"        => FertilizerInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Pesticide"         => PesticideInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Tools & Equipment" => ToolsInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Harvested Produce" => HarvestedProduceInventory(id, name, quantity, entryDateTime, imagePath)
+      case other               => throw new IllegalArgumentException(s"Unknown category: $other")

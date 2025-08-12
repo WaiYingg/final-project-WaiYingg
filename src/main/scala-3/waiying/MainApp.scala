@@ -1,11 +1,10 @@
 package waiying
-
 import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
 import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Diary, Task, WateringTask, Inventory, GardenPlot}
-import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController}
+import waiying.model.{Crop, Diary, Task, WateringTask, Inventory, InventoryBase, GardenPlot}
+import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController, InventoryManagementController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
@@ -28,7 +27,7 @@ object MainApp extends JFXApp3:
   var cropData: ObservableBuffer[Crop] = ObservableBuffer.empty[Crop]
   var taskData: ObservableBuffer[Task] = ObservableBuffer.empty[Task]
   var diaryData: ObservableBuffer[Diary] = ObservableBuffer.empty[Diary]
-  var inventoryData: ObservableBuffer[Inventory] = ObservableBuffer.empty[Inventory]
+  var inventoryData: ObservableBuffer[InventoryBase] = ObservableBuffer.empty[InventoryBase]
   var gardenplotData: ObservableBuffer[GardenPlot] = ObservableBuffer.empty[GardenPlot]
 
   refreshCropData()
@@ -89,7 +88,7 @@ object MainApp extends JFXApp3:
   def refreshInventoryData(): Unit =
     println("Refreshing inventory data from database...")
     inventoryData.clear()
-    inventoryData++= Inventory.findAll()
+    inventoryData ++= Inventory.findAll()
 
   def refreshGardenPlotData(): Unit =
     println("Refreshing garden data from database...")
@@ -316,11 +315,12 @@ object MainApp extends JFXApp3:
     }
   }
 
-  def showInventoryEditDialog(inventoryOpt: Option[Inventory]): Boolean = {
+  // Updated to use InventoryBase
+  def showInventoryEditDialog(inventoryOpt: Option[InventoryBase]): Boolean = {
     try {
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/InventoryManagementEdit.fxml"))
       val page = loader.load[javafx.scene.layout.AnchorPane]()
-      val controller = loader.getController[waiying.view.InventoryManagementEditController]()
+      val controller = loader.getController[InventoryManagementEditController]()
 
       val dialogStage = new Stage()
       dialogStage.title = if (inventoryOpt.isEmpty) "Add New Inventory Item" else "Edit Inventory Item"
@@ -337,7 +337,12 @@ object MainApp extends JFXApp3:
 
       dialogStage.showAndWait()
 
-      controller.isSaved
+      if (controller.isSaved) {
+        refreshInventoryData()
+        true
+      } else {
+        false
+      }
 
     } catch {
       case e: Exception =>
@@ -346,7 +351,7 @@ object MainApp extends JFXApp3:
           initOwner(stage)
           title = "Error"
           headerText = "Could not load Inventory dialog"
-          contentText = s"Error loading InventoryEdit.fxml: ${e.getMessage}"
+          contentText = s"Error loading InventoryManagementEdit.fxml: ${e.getMessage}"
         }.showAndWait()
         false
     }
