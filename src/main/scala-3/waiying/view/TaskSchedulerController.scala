@@ -11,7 +11,7 @@ import scalafx.Includes._
 import scalafx.scene.control.Alert.AlertType
 import javafx.scene.image.Image
 
-import waiying.model.{Task, Crop}
+import waiying.model.{Task, WateringTask, FertilizingTask, PruningTask, HarvestingTask, Crop}
 import waiying.MainApp
 import java.io.File
 
@@ -63,10 +63,8 @@ class TaskSchedulerController {
     allTasks = Task.findAll()
 
     val filteredTasks = applyFilters(allTasks.filter(!_.isCompleted))
+    val completedTasks = allTasks.filter(_.isCompleted)
 
-    val completedTasks = allTasks.filter(_.isCompleted) // Show all completed tasks, no date filter
-
-    // Clear ALL existing children before adding new ones
     taskListVBox.getChildren.clear()
     completedTasksVBox.getChildren.clear()
 
@@ -109,6 +107,7 @@ class TaskSchedulerController {
     val checkbox = new CheckBox("Mark as Done")
     checkbox.setSelected(task.isCompleted)
     checkbox.setOnAction(_ => {
+      // Logic has been updated to handle immutable objects
       if (checkbox.isSelected) {
         if (!task.isCompleted) {
           val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
@@ -120,9 +119,14 @@ class TaskSchedulerController {
           val result = alert.showAndWait()
           result match {
             case Some(scalafx.scene.control.ButtonType.OK) =>
-              task.isCompleted = true
-              task.completedTime = Some(LocalDateTime.now())
-              task.save()
+              val updatedTask = task.taskType match {
+                case "Watering" => task.asInstanceOf[WateringTask].copy(isCompleted = true, completedTime = Some(LocalDateTime.now()))
+                case "Fertilizing" => task.asInstanceOf[FertilizingTask].copy(isCompleted = true, completedTime = Some(LocalDateTime.now()))
+                case "Pruning" => task.asInstanceOf[PruningTask].copy(isCompleted = true, completedTime = Some(LocalDateTime.now()))
+                case "Harvesting" => task.asInstanceOf[HarvestingTask].copy(isCompleted = true, completedTime = Some(LocalDateTime.now()))
+                case _ => task
+              }
+              updatedTask.save()
               loadTasks()
               clearTaskDetails()
             case _ =>
@@ -130,7 +134,6 @@ class TaskSchedulerController {
           }
         }
       } else {
-        // Undo completed
         if (task.isCompleted) {
           val alert = new scalafx.scene.control.Alert(AlertType.Confirmation)
           alert.initOwner(MainApp.stage)
@@ -141,9 +144,14 @@ class TaskSchedulerController {
           val result = alert.showAndWait()
           result match {
             case Some(scalafx.scene.control.ButtonType.OK) =>
-              task.isCompleted = false
-              task.completedTime = None
-              task.save()
+              val updatedTask = task.taskType match {
+                case "Watering" => task.asInstanceOf[WateringTask].copy(isCompleted = false, completedTime = None)
+                case "Fertilizing" => task.asInstanceOf[FertilizingTask].copy(isCompleted = false, completedTime = None)
+                case "Pruning" => task.asInstanceOf[PruningTask].copy(isCompleted = false, completedTime = None)
+                case "Harvesting" => task.asInstanceOf[HarvestingTask].copy(isCompleted = false, completedTime = None)
+                case _ => task
+              }
+              updatedTask.save()
               loadTasks()
               clearTaskDetails()
             case _ =>
@@ -163,7 +171,6 @@ class TaskSchedulerController {
     detailPlantNameLabel.setText(s"${task.taskType} for ${task.plantName}")
     instructionTextArea.setText(task.instructions)
 
-    // Load crop image by plantName
     val cropOpt = Crop.findAll().find(_.name.equalsIgnoreCase(task.plantName))
     cropOpt match {
       case Some(crop) =>
@@ -224,10 +231,10 @@ class TaskSchedulerController {
 
       val noTypeFilter = !wateringSelected && !fertilizingSelected && !pruningSelected && !harvestingSelected
       val typeMatch = noTypeFilter ||
-        (wateringSelected && task.taskType == "Watering") ||
-        (fertilizingSelected && task.taskType == "Fertilizing") ||
-        (pruningSelected && task.taskType == "Pruning") ||
-        (harvestingSelected && task.taskType == "Harvesting")
+        (wateringSelected && task.isInstanceOf[WateringTask]) ||
+        (fertilizingSelected && task.isInstanceOf[FertilizingTask]) ||
+        (pruningSelected && task.isInstanceOf[PruningTask]) ||
+        (harvestingSelected && task.isInstanceOf[HarvestingTask])
 
       val selectedPlantType = plantTypeComboBox.getValue
       val plantTypeMatch = selectedPlantType == null || task.plantName == selectedPlantType
@@ -238,7 +245,7 @@ class TaskSchedulerController {
 
   private def populatePlantTypeComboBox(): Unit = {
     try {
-      val cropNames = Crop.findAllNames().distinct.sorted
+      val cropNames = Crop.findAll().map(_.name).distinct.sorted
       plantTypeComboBox.setItems(scalafx.collections.ObservableBuffer(cropNames: _*))
     } catch {
       case ex: Exception =>
@@ -257,17 +264,14 @@ class TaskSchedulerController {
   }
 
   @FXML def handleNewTask(): Unit = {
-    val newTask = Task(
-      taskType = "New Task",
+    val defaultTask = WateringTask(
       plantName = "New Plant",
       instructions = "",
       notes = "",
-      isCompleted = false,
-      scheduledDateTime = LocalDateTime.now(),
       isNotificationEnabled = false
     )
 
-    if (MainApp.showTaskEditDialog(Some(newTask))) {
+    if (MainApp.showTaskEditDialog(Some(defaultTask))) {
       MainApp.refreshTaskData()
       loadTasks()
       println("New task added.")
@@ -294,8 +298,14 @@ class TaskSchedulerController {
   @FXML def handleRescheduleClicked(): Unit = {
     selectedTask match {
       case Some(task) =>
-        task.scheduledDateTime = LocalDateTime.now().plusDays(1)
-        task.save()
+        val updatedTask = task.taskType match {
+          case "Watering" => task.asInstanceOf[WateringTask].copy(scheduledDateTime = LocalDateTime.now().plusDays(1))
+          case "Fertilizing" => task.asInstanceOf[FertilizingTask].copy(scheduledDateTime = LocalDateTime.now().plusDays(1))
+          case "Pruning" => task.asInstanceOf[PruningTask].copy(scheduledDateTime = LocalDateTime.now().plusDays(1))
+          case "Harvesting" => task.asInstanceOf[HarvestingTask].copy(scheduledDateTime = LocalDateTime.now().plusDays(1))
+          case _ => task
+        }
+        updatedTask.save()
         loadTasks()
         clearTaskDetails()
         showAlert("Task Rescheduled", s"${task.taskType} for ${task.plantName} has been rescheduled to tomorrow.")
@@ -326,7 +336,6 @@ class TaskSchedulerController {
     alert.showAndWait()
   }
 
-  // === New method to delete all tasks with given crop name ===
   def deleteTasksByCropName(cropName: String): Unit = {
     val tasksToDelete = Task.findAll().filter(_.plantName.equalsIgnoreCase(cropName))
     tasksToDelete.foreach { task =>

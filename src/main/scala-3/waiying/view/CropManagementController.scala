@@ -4,15 +4,16 @@ import javafx.fxml.FXML
 import javafx.scene.control.{Button, Label}
 import javafx.scene.layout.{HBox, VBox}
 import javafx.scene.text.Text
-import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp
-import waiying.model.{Crop, Diary,Task,GardenPlot}
+import waiying.model.{Crop, Diary, Task, GardenPlot}
 import javafx.scene.image.{Image, ImageView}
 import scalafx.scene.paint.Color
 import scalafx.collections.ObservableBuffer
 import java.io.File
+
+import animatefx.animation.{FadeInUp, Pulse}
 
 class CropManagementController:
 
@@ -44,7 +45,7 @@ class CropManagementController:
     editCropButton.setDisable(true)
     deleteCropButton.setDisable(true)
 
-    for crop <- MainApp.cropData do
+    for (crop <- MainApp.cropData) {
       val card = new VBox()
       card.getStyleClass.add("crop-card")
       card.setSpacing(5)
@@ -99,6 +100,8 @@ class CropManagementController:
         plantingDateLabel,
         harvestDateLabel
       )
+      
+      new FadeInUp(card).play()
 
       card.setOnMouseClicked(_ => {
         currentlyHighlightedCard.foreach(_.getStyleClass.setAll("crop-card"))
@@ -107,6 +110,9 @@ class CropManagementController:
         selectedCrop = Some(crop)
         editCropButton.setDisable(false)
         deleteCropButton.setDisable(false)
+
+        
+        new Pulse(card).play()
       })
 
       cropOverviewVBox.getChildren.add(card)
@@ -116,17 +122,18 @@ class CropManagementController:
       val statusText = new Text(s"${crop.name}: ${crop.status}")
       statusText.getStyleClass.add("crop-status-text")
       statusText.setFill(crop.status match {
-        case "Healthy"    => Color.web("#4CAF50") // green
-        case "Growing"    => Color.web("#2196F3") // blue
-        case "Flowering"  => Color.web("#E91E63") // pink
-        case "Fruiting"   => Color.web("#FFEB3B") // yellow
-        case "Harvested"  => Color.web("#795548") // brown
-        case "Wilting"    => Color.web("#FF9800") // orange
-        case "Diseased"   => Color.web("#F44336") // red
-        case _            => Color.web("#333333") // default dark gray
+        case "Healthy"    => Color.web("#4CAF50")
+        case "Growing"    => Color.web("#2196F3")
+        case "Flowering"  => Color.web("#E91E63")
+        case "Fruiting"   => Color.web("#FFEB3B")
+        case "Harvested"  => Color.web("#795548")
+        case "Wilting"    => Color.web("#FF9800")
+        case "Diseased"   => Color.web("#F44336")
+        case _            => Color.web("#333333")
       })
       statusBox.getChildren.add(statusText)
       cropStatusListVBox.getChildren.add(statusBox)
+    }
 
   private def handleAddNewCrop(): Unit =
     val okClicked = MainApp.showCropEdit(None)
@@ -152,18 +159,11 @@ class CropManagementController:
       }.showAndWait() match {
         case Some(scalafx.scene.control.ButtonType.OK) =>
           try
-            // Delete crop from DB
             cropToDelete.delete()
-
-            // Delete related diary entries
             val relatedDiaries = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
             relatedDiaries.foreach(_.delete())
-
-            // Delete related tasks
             val relatedTasks = Task.findAll().filter(_.plantName.equalsIgnoreCase(cropToDelete.name))
             relatedTasks.foreach(_.delete())
-
-            // Delete related garden plots by crop name using their IDs
             val relatedPlots = GardenPlot.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
             relatedPlots.foreach(plot => GardenPlot.delete(plot.id))
 
@@ -186,4 +186,3 @@ class CropManagementController:
         case _ =>
       }
     }
-

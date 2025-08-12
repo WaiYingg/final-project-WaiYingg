@@ -3,30 +3,30 @@ package waiying.model
 import java.time.LocalDateTime
 import scalikejdbc._
 
-case class Task(
-                 var id: Option[Long] = None,
-                 var taskType: String,
-                 var plantName: String,
-                 var instructions: String,
-                 var notes: String,
-                 var isCompleted: Boolean = false,
-                 var scheduledDateTime: LocalDateTime = LocalDateTime.now(),
-                 var completedTime: Option[LocalDateTime] = None,
-                 var isNotificationEnabled: Boolean = false
-               ) {
+abstract class Task(
+                     val id: Option[Long],
+                     val plantName: String,
+                     val instructions: String,
+                     val notes: String,
+                     val isCompleted: Boolean,
+                     val scheduledDateTime: LocalDateTime,
+                     val completedTime: Option[LocalDateTime],
+                     val isNotificationEnabled: Boolean
+                   ) {
+  val taskType: String
 
-
-  def save(): Unit = {
+  def save(): Task = {
     id match {
       case Some(_) =>
         println(s"[UPDATE] Updating task with ID: ${id.get}")
         Task.update(this)
+        this
       case None =>
         println("[INSERT] Inserting new task")
         Task.insert(this)
     }
   }
-  
+
   def delete(): Unit = {
     id.foreach { taskId =>
       println(s"[DELETE] Deleting task with ID: $taskId")
@@ -35,10 +35,61 @@ case class Task(
   }
 }
 
+case class WateringTask(
+                         override val id: Option[Long] = None,
+                         override val plantName: String,
+                         override val instructions: String,
+                         override val notes: String,
+                         override val isCompleted: Boolean = false,
+                         override val scheduledDateTime: LocalDateTime = LocalDateTime.now(),
+                         override val completedTime: Option[LocalDateTime] = None,
+                         override val isNotificationEnabled: Boolean = false
+                       ) extends Task(id, plantName, instructions, notes, isCompleted, scheduledDateTime, completedTime, isNotificationEnabled) {
+  override val taskType: String = "Watering"
+}
+
+case class FertilizingTask(
+                            override val id: Option[Long] = None,
+                            override val plantName: String,
+                            override val instructions: String,
+                            override val notes: String,
+                            override val isCompleted: Boolean = false,
+                            override val scheduledDateTime: LocalDateTime = LocalDateTime.now(),
+                            override val completedTime: Option[LocalDateTime] = None,
+                            override val isNotificationEnabled: Boolean = false
+                          ) extends Task(id, plantName, instructions, notes, isCompleted, scheduledDateTime, completedTime, isNotificationEnabled) {
+  override val taskType: String = "Fertilizing"
+}
+
+case class PruningTask(
+                        override val id: Option[Long] = None,
+                        override val plantName: String,
+                        override val instructions: String,
+                        override val notes: String,
+                        override val isCompleted: Boolean = false,
+                        override val scheduledDateTime: LocalDateTime = LocalDateTime.now(),
+                        override val completedTime: Option[LocalDateTime] = None,
+                        override val isNotificationEnabled: Boolean = false
+                      ) extends Task(id, plantName, instructions, notes, isCompleted, scheduledDateTime, completedTime, isNotificationEnabled) {
+  override val taskType: String = "Pruning"
+}
+
+case class HarvestingTask(
+                           override val id: Option[Long] = None,
+                           override val plantName: String,
+                           override val instructions: String,
+                           override val notes: String,
+                           override val isCompleted: Boolean = false,
+                           override val scheduledDateTime: LocalDateTime = LocalDateTime.now(),
+                           override val completedTime: Option[LocalDateTime] = None,
+                           override val isNotificationEnabled: Boolean = false
+                         ) extends Task(id, plantName, instructions, notes, isCompleted, scheduledDateTime, completedTime, isNotificationEnabled) {
+  override val taskType: String = "Harvesting"
+}
+
 object Task {
   given AutoSession.type = AutoSession
 
- 
   def initializeTable(): Unit = {
     if (!tableExists) {
       sql"""
@@ -58,12 +109,10 @@ object Task {
     }
   }
 
-  
   def tableExists: Boolean =
     DB.getTable("TASKS").isDefined
 
-  
-  def insert(task: Task): Unit = {
+  def insert(task: Task): Task = {
     val generatedId = sql"""
       INSERT INTO TASKS (
         task_type, plant_name, instructions,
@@ -74,11 +123,55 @@ object Task {
       )
     """.updateAndReturnGeneratedKey.apply()
 
-    task.id = Some(generatedId)
-    println(s"[INSERT] New task assigned ID: $generatedId")
+    task.taskType match {
+      case "Watering" =>
+        WateringTask(
+          id = Some(generatedId),
+          plantName = task.plantName,
+          instructions = task.instructions,
+          notes = task.notes,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = task.scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = task.isNotificationEnabled
+        )
+      case "Fertilizing" =>
+        FertilizingTask(
+          id = Some(generatedId),
+          plantName = task.plantName,
+          instructions = task.instructions,
+          notes = task.notes,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = task.scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = task.isNotificationEnabled
+        )
+      case "Pruning" =>
+        PruningTask(
+          id = Some(generatedId),
+          plantName = task.plantName,
+          instructions = task.instructions,
+          notes = task.notes,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = task.scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = task.isNotificationEnabled
+        )
+      case "Harvesting" =>
+        HarvestingTask(
+          id = Some(generatedId),
+          plantName = task.plantName,
+          instructions = task.instructions,
+          notes = task.notes,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = task.scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = task.isNotificationEnabled
+        )
+      case _ => throw new IllegalArgumentException(s"Unknown task type: ${task.taskType}")
+    }
   }
 
-  /** Updates an existing task. */
   def update(task: Task): Unit = {
     task.id.foreach { taskId =>
       sql"""
@@ -97,37 +190,68 @@ object Task {
     }
   }
 
-
   def delete(taskId: Long): Unit =
     sql"DELETE FROM TASKS WHERE id = $taskId".update.apply()
 
-
   def findById(taskId: Long): Option[Task] =
     sql"SELECT * FROM TASKS WHERE id = $taskId"
-      .map(rs => Task(
-        id = Some(rs.long("id")),
-        taskType = rs.string("task_type"),
-        plantName = rs.string("plant_name"),
-        instructions = rs.string("instructions"),
-        notes = rs.string("notes"),
-        isCompleted = rs.boolean("is_completed"),
-        scheduledDateTime = rs.localDateTime("scheduled_date_time"),
-        completedTime = rs.localDateTimeOpt("completed_time"),
-        isNotificationEnabled = rs.boolean("is_notification_enabled")
-      )).single.apply()
+      .map(rs => mapTaskFromResultSet(rs))
+      .single.apply()
 
-  /** Returns all tasks. */
   def findAll(): List[Task] =
     sql"SELECT * FROM TASKS ORDER BY id ASC"
-      .map(rs => Task(
-        id = Some(rs.long("id")),
-        taskType = rs.string("task_type"),
-        plantName = rs.string("plant_name"),
-        instructions = rs.string("instructions"),
-        notes = rs.string("notes"),
-        isCompleted = rs.boolean("is_completed"),
-        scheduledDateTime = rs.localDateTime("scheduled_date_time"),
-        completedTime = rs.localDateTimeOpt("completed_time"),
-        isNotificationEnabled = rs.boolean("is_notification_enabled")
-      )).list.apply()
+      .map(rs => mapTaskFromResultSet(rs))
+      .list.apply()
+
+  private def mapTaskFromResultSet(rs: WrappedResultSet): Task = {
+    val taskType = rs.string("task_type")
+    taskType match {
+      case "Watering" =>
+        WateringTask(
+          id = Some(rs.long("id")),
+          plantName = rs.string("plant_name"),
+          instructions = rs.string("instructions"),
+          notes = rs.string("notes"),
+          isCompleted = rs.boolean("is_completed"),
+          scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+          completedTime = rs.localDateTimeOpt("completed_time"),
+          isNotificationEnabled = rs.boolean("is_notification_enabled")
+        )
+      case "Fertilizing" =>
+        FertilizingTask(
+          id = Some(rs.long("id")),
+          plantName = rs.string("plant_name"),
+          instructions = rs.string("instructions"),
+          notes = rs.string("notes"),
+          isCompleted = rs.boolean("is_completed"),
+          scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+          completedTime = rs.localDateTimeOpt("completed_time"),
+          isNotificationEnabled = rs.boolean("is_notification_enabled")
+        )
+      case "Pruning" =>
+        PruningTask(
+          id = Some(rs.long("id")),
+          plantName = rs.string("plant_name"),
+          instructions = rs.string("instructions"),
+          notes = rs.string("notes"),
+          isCompleted = rs.boolean("is_completed"),
+          scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+          completedTime = rs.localDateTimeOpt("completed_time"),
+          isNotificationEnabled = rs.boolean("is_notification_enabled")
+        )
+      case "Harvesting" =>
+        HarvestingTask(
+          id = Some(rs.long("id")),
+          plantName = rs.string("plant_name"),
+          instructions = rs.string("instructions"),
+          notes = rs.string("notes"),
+          isCompleted = rs.boolean("is_completed"),
+          scheduledDateTime = rs.localDateTime("scheduled_date_time"),
+          completedTime = rs.localDateTimeOpt("completed_time"),
+          isNotificationEnabled = rs.boolean("is_notification_enabled")
+        )
+      case _ =>
+        throw new IllegalArgumentException(s"Unknown task type found in database: $taskType")
+    }
+  }
 }

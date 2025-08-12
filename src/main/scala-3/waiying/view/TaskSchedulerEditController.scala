@@ -3,7 +3,7 @@ package waiying.view
 import javafx.fxml.FXML
 import javafx.scene.control._
 import javafx.stage.Stage
-import waiying.model.{Crop, Task}
+import waiying.model.{Crop, Task, WateringTask, FertilizingTask, PruningTask, HarvestingTask}
 import scalafx.Includes._
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.control.Alert
@@ -37,8 +37,7 @@ class TaskSchedulerEditController {
 
   @FXML
   private def initialize(): Unit = {
-    // Dynamically load crop names from the database
-    val cropNames = ObservableBuffer(Crop.findAllNames(): _*)
+    val cropNames = ObservableBuffer(Crop.findAll().map(_.name).distinct.sorted: _*)
     plantNameComboBox.items = cropNames
     if (cropNames.isEmpty) {
       plantNameComboBox.promptText = "No crops found"
@@ -53,13 +52,9 @@ class TaskSchedulerEditController {
     this.dialogStage = dialogStage
   }
 
-  def setTask(taskOpt: Option[Task]): Unit = {
-    task = taskOpt.getOrElse(new Task(
-      taskType = "", plantName = "", instructions = "", notes = ""
-    ))
-
-    dialogTitleLabel.text = if (taskOpt.isEmpty) "Add New Task" else "Edit Task"
-
+  def setTask(task: Task): Unit = {
+    this.task = task
+    dialogTitleLabel.text = if (task.id.isEmpty) "Add New Task" else "Edit Task"
     taskTypeComboBox.value = task.taskType
     plantNameComboBox.value = task.plantName
     instructionsArea.text = task.instructions
@@ -74,18 +69,56 @@ class TaskSchedulerEditController {
   @FXML
   private def handleOk(): Unit = {
     if (isInputValid()) {
-      task.taskType = taskTypeComboBox.value.value
-      task.plantName = plantNameComboBox.value.value
-      task.instructions = instructionsArea.text.value
-      task.notes = notesArea.text.value
-      task.isNotificationEnabled = notificationCheckBox.selected.value
-
       val date = scheduledDateField.value.value
       val timeText = scheduledTimeComboBox.value.value
       val time = java.time.LocalTime.parse(timeText, DateTimeFormatter.ofPattern("HH:mm"))
-      task.scheduledDateTime = LocalDateTime.of(date, time)
+      val scheduledDateTime = LocalDateTime.of(date, time)
 
-      task.save()
+      val updatedTask = taskTypeComboBox.value.value match {
+        case "Watering" => WateringTask(
+          id = task.id,
+          plantName = plantNameComboBox.value.value,
+          instructions = instructionsArea.text.value,
+          notes = notesArea.text.value,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = notificationCheckBox.selected.value
+        )
+        case "Fertilizing" => FertilizingTask(
+          id = task.id,
+          plantName = plantNameComboBox.value.value,
+          instructions = instructionsArea.text.value,
+          notes = notesArea.text.value,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = notificationCheckBox.selected.value
+        )
+        case "Pruning" => PruningTask(
+          id = task.id,
+          plantName = plantNameComboBox.value.value,
+          instructions = instructionsArea.text.value,
+          notes = notesArea.text.value,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = notificationCheckBox.selected.value
+        )
+        case "Harvesting" => HarvestingTask(
+          id = task.id,
+          plantName = plantNameComboBox.value.value,
+          instructions = instructionsArea.text.value,
+          notes = notesArea.text.value,
+          isCompleted = task.isCompleted,
+          scheduledDateTime = scheduledDateTime,
+          completedTime = task.completedTime,
+          isNotificationEnabled = notificationCheckBox.selected.value
+        )
+        case _ => throw new IllegalArgumentException(s"Unknown task type: ${taskTypeComboBox.value.value}")
+      }
+
+      updatedTask.save()
       isOkClicked = true
       dialogStage.close()
     }

@@ -11,41 +11,28 @@ import javafx.scene.text.TextFlow
 import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
-import scalafx.animation.{PauseTransition, TranslateTransition}
-import scalafx.scene.text.Text as SfxText
-import scalafx.util.Duration
-
+import scalafx.scene.text.{Text => SfxText}
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
 import waiying.MainApp
+import animatefx.animation.SlideInLeft
 
 class SignUpController {
 
-  @FXML
-  private var backgroundMediaView: MediaView = null
-  @FXML
-  private var welcomeTextFlow: TextFlow = null
-  @FXML
-  private var logoImageView: ImageView = null
+  @FXML private var backgroundMediaView: MediaView = null
+  @FXML private var welcomeTextFlow: TextFlow = null
+  @FXML private var logoImageView: ImageView = null
 
-  @FXML
-  private var fullNameField: TextField = null
-  @FXML
-  private var phoneNumberField: TextField = null
-  @FXML
-  private var emailField: TextField = null
-  @FXML
-  private var passwordField: PasswordField = null
-  @FXML
-  private var confirmPasswordField: PasswordField = null
-  @FXML
-  private var errorMessageLabel: Label = null
+  @FXML private var fullNameField: TextField = null
+  @FXML private var phoneNumberField: TextField = null
+  @FXML private var emailField: TextField = null
+  @FXML private var passwordField: PasswordField = null
+  @FXML private var confirmPasswordField: PasswordField = null
+  @FXML private var errorMessageLabel: Label = null
 
-  @FXML
-  private var signUpButton: Button = null
-  @FXML
-  private var backToLoginText: javafx.scene.text.Text = null
+  @FXML private var signUpButton: Button = null
+  @FXML private var backToLoginText: javafx.scene.text.Text = null
 
   private var backgroundMediaPlayer: MediaPlayer = _
   private val random = new Random()
@@ -71,7 +58,7 @@ class SignUpController {
         backgroundMediaView.setPreserveRatio(false)
         backgroundMediaView.setMediaPlayer(backgroundMediaPlayer)
 
-        backgroundMediaView.sceneProperty().addListener((obs, oldScene, newScene) => {
+        backgroundMediaView.sceneProperty().addListener((_, _, newScene) => {
           if (newScene != null) {
             backgroundMediaView.fitWidthProperty().bind(newScene.widthProperty())
             backgroundMediaView.fitHeightProperty().bind(newScene.heightProperty())
@@ -95,6 +82,28 @@ class SignUpController {
     errorMessageLabel.setVisible(false)
   }
 
+  private def setupWelcomeTextAnimation(): Unit = {
+    if (welcomeTextFlow == null) return
+
+    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
+    val mainText = new SfxText(textToDisplay) {
+      styleClass += "welcome-text"
+    }
+    welcomeTextFlow.getChildren.setAll(mainText)
+
+    def playAnimation(): Unit = {
+      val anim = new SlideInLeft(mainText)
+      anim.setSpeed(0.3)
+      anim.setOnFinished(_ => {
+        Thread.sleep(1500)
+        playAnimation()
+      })
+      anim.play()
+    }
+
+    playAnimation()
+  }
+
   def isInputValid(): Boolean = {
     var errorMessage = ""
 
@@ -104,34 +113,21 @@ class SignUpController {
     val password = passwordField.getText
     val confirmPassword = confirmPasswordField.getText
 
-    if (fullName.isEmpty) {
-      errorMessage += "Full Name cannot be empty!\n"
-    }
-
+    if (fullName.isEmpty) errorMessage += "Full Name cannot be empty!\n"
     if (email.isEmpty) {
       errorMessage += "Email cannot be empty!\n"
     } else if (!email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$")) {
-      errorMessage += "Invalid email format (e.g., name@example.com, must include '@' and a domain like '.com').\n"
+      errorMessage += "Invalid email format.\n"
     }
-
-    if (password.isEmpty) {
-      errorMessage += "Password cannot be empty!\n"
-    } else if (password.length < 6) {
-      errorMessage += "Password must be at least 6 characters long.\n"
-    }
-
-    if (confirmPassword.isEmpty) {
-      errorMessage += "Confirm Password cannot be empty!\n"
-    } else if (password != confirmPassword) {
-      errorMessage += "Passwords do not match!\n"
-    }
+    if (password.isEmpty) errorMessage += "Password cannot be empty!\n"
+    else if (password.length < 6) errorMessage += "Password must be at least 6 characters.\n"
+    if (confirmPassword.isEmpty) errorMessage += "Confirm Password cannot be empty!\n"
+    else if (password != confirmPassword) errorMessage += "Passwords do not match!\n"
 
     if (errorMessage.isEmpty) {
       true
     } else {
-      val javaFxOwnerStage: javafx.stage.Stage = signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]
-      val scalaFxOwnerStage: Stage = new Stage(javaFxOwnerStage)
-
+      val scalaFxOwnerStage = new Stage(signUpButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage])
       val alert = new Alert(AlertType.Error)
       alert.initOwner(scalaFxOwnerStage)
       alert.setTitle("Sign Up Failed")
@@ -151,7 +147,7 @@ class SignUpController {
       val password = passwordField.getText
 
       if (User.findByEmail(email).isDefined) {
-        showError("Email Already Used", "The provided email is already registered. Please login or use a different email.")
+        showError("Email Already Used", "The provided email is already registered.")
         return
       }
 
@@ -168,7 +164,7 @@ class SignUpController {
 
         handleBackToLogin(null)
       } else {
-        showError("Registration Failed", "An error occurred while creating your account. Please try again.")
+        showError("Registration Failed", "An error occurred while creating your account.")
       }
     }
   }
@@ -185,39 +181,7 @@ class SignUpController {
 
   @FXML
   def handleBackToLogin(event: MouseEvent): Unit = {
-    println("Navigating back to Login page via MainApp.showLogin().")
     MainApp.showLogin()
-  }
-
-  private def setupWelcomeTextAnimation(): Unit = {
-    if (welcomeTextFlow == null) return
-
-    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
-
-    val mainText = new SfxText(textToDisplay) {
-      styleClass += "welcome-text"
-      translateX = -300
-    }
-
-    welcomeTextFlow.children.setAll(mainText)
-
-    val slideIn = new TranslateTransition(Duration(1500), mainText) {
-      fromX = -300
-      toX = 0
-    }
-
-    val pause = new PauseTransition(Duration(3000))
-
-    val slideOut = new TranslateTransition(Duration(1500), mainText) {
-      fromX = 0
-      toX = -300
-    }
-
-    slideIn.onFinished = _ => pause.play()
-    pause.onFinished = _ => slideOut.play()
-    slideOut.onFinished = _ => slideIn.play()
-
-    slideIn.play()
   }
 
   def dispose(): Unit = {
@@ -225,6 +189,5 @@ class SignUpController {
       backgroundMediaPlayer.stop()
       backgroundMediaPlayer.dispose()
     }
-    println("SignUpController resources disposed.")
   }
 }
