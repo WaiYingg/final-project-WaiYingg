@@ -11,8 +11,7 @@ import javafx.scene.text.TextFlow
 import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
-import scalafx.scene.paint.Color
-import scalafx.scene.text.{Font, FontWeight, Text => SfxText}
+import scalafx.scene.text.Text => SfxText
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
@@ -22,16 +21,16 @@ import animatefx.animation.SlideInLeft
 
 class LoginController {
 
-  @FXML private var backgroundMediaView: MediaView = _
-  @FXML private var emailField: TextField = _
-  @FXML private var passwordField: PasswordField = _
-  @FXML private var loginButton: Button = _
-  @FXML private var logoImageView: ImageView = _
-  @FXML private var welcomeTextFlow: TextFlow = _
-  @FXML private var welcomeMainText: javafx.scene.text.Text = _
-  @FXML private var errorMessageLabel: Label = _
-  @FXML private var signUpButton: Button = _
-  @FXML private var dontHaveAccountText: javafx.scene.text.Text = _
+  @FXML private var backgroundMediaView: MediaView = null
+  @FXML private var emailField: TextField = null
+  @FXML private var passwordField: PasswordField = null
+  @FXML private var loginButton: Button = null
+  @FXML private var logoImageView: ImageView = null
+  @FXML private var welcomeTextFlow: TextFlow = null
+  @FXML private var welcomeMainText: javafx.scene.text.Text = null
+  @FXML private var errorMessageLabel: Label = null
+  @FXML private var signUpButton: Button = null
+  @FXML private var dontHaveAccountText: javafx.scene.text.Text = null
 
   private var backgroundMediaPlayer: MediaPlayer = _
   private val random = new Random()
