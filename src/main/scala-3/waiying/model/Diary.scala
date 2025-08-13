@@ -40,7 +40,7 @@ object Diary:
           tag VARCHAR(255),
           condition VARCHAR(50),
           note VARCHAR(1000),
-          image_path VARCHAR(255)
+          image_path VARCHAR(1024)
         )
       """.execute.apply()
     }

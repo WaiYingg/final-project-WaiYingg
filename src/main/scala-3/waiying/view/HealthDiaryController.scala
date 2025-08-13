@@ -15,11 +15,11 @@ import java.io.File
 
 class HealthDiaryController:
 
-  @FXML private var mainVBox: VBox = _
-  @FXML private var diaryVBox: VBox = _
-  @FXML private var diaryScrollPane: ScrollPane = _
-  @FXML private var addButton: Button = _
-  @FXML private var diaryTitleLabel: Label = _
+  @FXML private var mainVBox: VBox = null
+  @FXML private var diaryVBox: VBox = null
+  @FXML private var diaryScrollPane: ScrollPane = null
+  @FXML private var addButton: Button = null
+  @FXML private var diaryTitleLabel: Label = null
 
   private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 

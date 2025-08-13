@@ -5,13 +5,13 @@ import javafx.scene.control.{ScrollPane, Label}
 import javafx.scene.image.{Image, ImageView}
 import javafx.scene.input.{ClipboardContent, TransferMode}
 import javafx.scene.layout.{FlowPane, GridPane, StackPane, VBox}
+import javafx.scene.media.{Media, MediaPlayer}
 
 import scalafx.Includes._
 import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.scene.control.Alert.AlertType
 import waiying.model.{Crop, GardenPlot}
 
-import java.io.File
 import java.util.UUID
 import java.time.LocalDateTime
 
@@ -24,12 +24,29 @@ class GardenLayoutController():
   private val rows = 4
   private val cols = 6
 
+  private var plantSoundPlayer: MediaPlayer = _
+
   @FXML
   def initialize(): Unit =
     Crop.initializeTable()
     GardenPlot.initializeTable()
     loadCropImagesFromDB()
     setupGardenGrid()
+
+  private def playPlantSound(): Unit =
+    try
+      val resource = getClass.getResource("/audios/plant.mp3")
+      if resource != null then
+        val media = new Media(resource.toExternalForm)
+        plantSoundPlayer = new MediaPlayer(media)
+        plantSoundPlayer.setVolume(0.8)
+        plantSoundPlayer.play()
+        println("✅ Playing plant sound.")
+      else
+        println("❌ Plant sound file not found in resources.")
+    catch
+      case ex: Exception =>
+        println(s"❌ Failed to play sound: ${ex.getMessage}")
 
   private def loadCropImagesFromDB(): Unit =
     cropList.getChildren.clear()
@@ -42,8 +59,8 @@ class GardenLayoutController():
       imageView.setPreserveRatio(true)
 
       crop.imagePath match
-        case Some(path) if File(path).exists() =>
-          imageView.setImage(new Image(new File(path).toURI.toString))
+        case Some(path) if java.io.File(path).exists() =>
+          imageView.setImage(new Image(new java.io.File(path).toURI.toString))
         case _ =>
           imageView.setImage(new Image(getClass.getResourceAsStream("/images/DefaultCrop.png")))
 
@@ -135,8 +152,8 @@ class GardenLayoutController():
     cropOpt match
       case Some(crop) =>
         val cropImage = crop.imagePath match
-          case Some(path) if File(path).exists() =>
-            new Image(new File(path).toURI.toString)
+          case Some(path) if java.io.File(path).exists() =>
+            new Image(new java.io.File(path).toURI.toString)
           case _ =>
             new Image(getClass.getResourceAsStream("/images/DefaultCrop.png"))
 
@@ -179,6 +196,7 @@ class GardenLayoutController():
             cropName = cropName,
             plantedAt = LocalDateTime.now()
           ).save()
+          playPlantSound()
 
       case None =>
         println(s"No crop found in DB with name: $cropName")

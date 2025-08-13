@@ -17,11 +17,11 @@ import animatefx.animation.{FadeInUp, Pulse}
 
 class CropManagementController:
 
-  @FXML private var cropOverviewVBox: VBox = _
-  @FXML private var cropStatusListVBox: VBox = _
-  @FXML private var addNewCropButton: Button = _
-  @FXML private var editCropButton: Button = _
-  @FXML private var deleteCropButton: Button = _
+  @FXML private var cropOverviewVBox: VBox = null
+  @FXML private var cropStatusListVBox: VBox = null
+  @FXML private var addNewCropButton: Button = null
+  @FXML private var editCropButton: Button = null
+  @FXML private var deleteCropButton: Button = null
 
   private var selectedCrop: Option[Crop] = None
   private var currentlyHighlightedCard: Option[VBox] = None
@@ -100,7 +100,7 @@ class CropManagementController:
         plantingDateLabel,
         harvestDateLabel
       )
-      
+
       new FadeInUp(card).play()
 
       card.setOnMouseClicked(_ => {
@@ -111,7 +111,7 @@ class CropManagementController:
         editCropButton.setDisable(false)
         deleteCropButton.setDisable(false)
 
-        
+
         new Pulse(card).play()
       })
 

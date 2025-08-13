@@ -23,7 +23,7 @@ class InventoryManagementEditController:
   @FXML private var increaseBtn: Button = _
   @FXML private var categoryComboBox: ComboBox[String] = _
   @FXML private var saveButton: Button = _
-  @FXML private var deleteButton: Button = _ // Added
+  @FXML private var deleteButton: Button = _ 
   @FXML private var itemImage: ImageView = _
 
   private var dialogStage: Option[Stage] = None

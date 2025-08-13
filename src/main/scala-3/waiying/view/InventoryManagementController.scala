@@ -1,7 +1,6 @@
 package waiying.view
 
-import javafx.fxml.{FXML, FXMLLoader}
-import javafx.stage.{Modality, Stage}
+import javafx.fxml.FXML
 import javafx.scene.control.{Button, ComboBox, Label, TextField}
 import javafx.scene.layout.{GridPane, VBox}
 import javafx.collections.FXCollections
@@ -55,7 +54,7 @@ class InventoryManagementController {
       loadInventoryItems()
     })
 
-    // ✅ Add button opens new modal
+
     addNewItemButton.setOnAction((_: ActionEvent) => {
       openAddInventoryWindow()
     })
@@ -82,12 +81,11 @@ class InventoryManagementController {
       item.name.toLowerCase.contains(searchTerm)
     }
 
-    // 2️⃣ Filter by category (if not empty or null)
+
     if (selectedCategory != null && selectedCategory.nonEmpty && selectedCategory != "All") {
       filteredItems = filteredItems.filter(_.category.equalsIgnoreCase(selectedCategory))
     }
-
-    // 3️⃣ Sort items based on selected option
+    
     selectedSort match {
       case "Name (A-Z)" =>
         filteredItems = filteredItems.sortBy(_.name.toLowerCase)

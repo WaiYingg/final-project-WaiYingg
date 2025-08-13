@@ -15,15 +15,15 @@ import scalafx.scene.control.Alert.AlertType
 
 class HealthDiaryEditController:
 
-  @FXML private var cropNameComboBox: ComboBox[String] = _
-  @FXML private var tagChoiceBox: ChoiceBox[String] = _
-  @FXML private var conditionChoiceBox: ChoiceBox[String] = _
-  @FXML private var noteTextArea: TextArea = _
-  @FXML private var uploadedImageView: ImageView = _
-  @FXML private var uploadButton: Button = _
-  @FXML private var saveButton: Button = _
-  @FXML private var deleteButton: Button = _
-  @FXML private var closeButton: javafx.scene.control.ButtonBar = _ // ✅ Close icon
+  @FXML private var cropNameComboBox: ComboBox[String] = null
+  @FXML private var tagChoiceBox: ChoiceBox[String] = null
+  @FXML private var conditionChoiceBox: ChoiceBox[String] = null
+  @FXML private var noteTextArea: TextArea = null
+  @FXML private var uploadedImageView: ImageView = null
+  @FXML private var uploadButton: Button = null
+  @FXML private var saveButton: Button = null
+  @FXML private var deleteButton: Button = null
+  @FXML private var closeButton: javafx.scene.control.ButtonBar = null
 
   private var dialogStage: Option[Stage] = None
   private var _diary: Option[Diary] = None
@@ -51,6 +51,9 @@ class HealthDiaryEditController:
 
   @FXML
   private def initialize(): Unit =
+    
+    noteTextArea.setWrapText(true)
+
     cropNameComboBox.getItems.addAll(waiying.MainApp.cropData.map(_.name).toSeq: _*)
     tagChoiceBox.getItems.addAll("Watering", "Fertilizer", "Harvest", "Pest", "Note")
     conditionChoiceBox.getItems.addAll("Excellent", "Good", "Fair", "Poor", "Critical")
@@ -58,7 +61,7 @@ class HealthDiaryEditController:
     uploadButton.setOnAction(_ => handleUploadImage())
     saveButton.setOnAction(_ => handleSave())
     deleteButton.setOnAction(_ => handleCancel())
-    closeButton.setOnMouseClicked(_ => handleClose()) // ✅ Close action
+    closeButton.setOnMouseClicked(_ => handleClose())
 
   private def handleUploadImage(): Unit =
     val chooser = new FileChooser()

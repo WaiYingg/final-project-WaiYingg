@@ -10,7 +10,7 @@ import java.util.ResourceBundle
 import scalafx.application.Platform
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
-import waiying.MainApp // Import MainApp object
+import waiying.MainApp
 import waiying.model.{Task, WateringTask, FertilizingTask, PruningTask, HarvestingTask}
 
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -20,11 +20,9 @@ import java.time.format.DateTimeFormatter
 
 class DashboardController extends Initializable {
 
-  @FXML private var dateTimeLabel: Label = _
-  @FXML private var logoutLabel: Label = _
-
-  // Container VBox to dynamically add reminder checkboxes
-  @FXML private var reminderVBox: VBox = _
+  @FXML private var dateTimeLabel: Label = null
+  @FXML private var logoutLabel: Label = null
+  @FXML private var reminderVBox: VBox = null
 
   override def initialize(location: URL, resources: ResourceBundle): Unit = {
     updateDateTime()
@@ -91,11 +89,11 @@ class DashboardController extends Initializable {
                 }
                 updatedTask.save()
                 println(s"Task '${task.taskType} for ${task.plantName}' marked as completed.")
-                // Reload reminders to update UI
+
                 loadDynamicTaskReminders()
 
               case _ =>
-                // User cancelled, uncheck box
+
                 cb.setSelected(false)
             }
           }
