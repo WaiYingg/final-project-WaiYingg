@@ -6,7 +6,6 @@ import javafx.scene.image.{Image, ImageView}
 import javafx.scene.input.{ClipboardContent, TransferMode}
 import javafx.scene.layout.{FlowPane, GridPane, StackPane, VBox}
 import javafx.scene.media.{Media, MediaPlayer}
-
 import scalafx.Includes._
 import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.scene.control.Alert.AlertType
@@ -15,14 +14,15 @@ import waiying.model.{Crop, GardenPlot}
 import java.util.UUID
 import java.time.LocalDateTime
 
+case class GridSize(rows: Int, cols: Int)
+
 class GardenLayoutController():
 
   @FXML private var cropScrollPane: ScrollPane = null
   @FXML private var cropList: FlowPane = null
   @FXML private var gardenGrid: GridPane = null
 
-  private val rows = 4
-  private val cols = 6
+  private val gridSize = GridSize(rows = 4, cols = 6)
 
   private var plantSoundPlayer: MediaPlayer = _
 
@@ -39,14 +39,14 @@ class GardenLayoutController():
       if resource != null then
         val media = new Media(resource.toExternalForm)
         plantSoundPlayer = new MediaPlayer(media)
-        plantSoundPlayer.setVolume(0.8)
+        plantSoundPlayer.setVolume(0.5)
         plantSoundPlayer.play()
-        println("✅ Playing plant sound.")
+        println("Playing plant sound.")
       else
-        println("❌ Plant sound file not found in resources.")
+        println("Plant sound file not found in resources.")
     catch
       case ex: Exception =>
-        println(s"❌ Failed to play sound: ${ex.getMessage}")
+        println(s"Failed to play sound: ${ex.getMessage}")
 
   private def loadCropImagesFromDB(): Unit =
     cropList.getChildren.clear()
@@ -95,8 +95,8 @@ class GardenLayoutController():
 
     val plots = GardenPlot.findAll()
 
-    for row <- 0 until rows do
-      for col <- 0 until cols do
+    for row <- 0 until gridSize.rows do
+      for col <- 0 until gridSize.cols do
         val cell = createSoilCell(row, col)
         plots.find(p => p.xPosition == col && p.yPosition == row) match
           case Some(plot) =>
