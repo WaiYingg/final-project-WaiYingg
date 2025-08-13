@@ -8,12 +8,12 @@ import scalikejdbc._
 
 class ProfileController {
 
-  @FXML private var fullNameField: TextField = _
-  @FXML private var phoneNumberField: TextField = _
-  @FXML private var emailField: TextField = _
-  @FXML private var passwordField: PasswordField = _
+  @FXML private var fullNameField: TextField = null
+  @FXML private var phoneNumberField: TextField = null
+  @FXML private var emailField: TextField = null
+  @FXML private var passwordField: PasswordField = null
 
-  /** Load user data into the form when the view is initialized */
+
   @FXML
   def initialize(): Unit = {
     Session.currentUserEmail.foreach { email =>
@@ -27,7 +27,7 @@ class ProfileController {
     }
   }
 
-  /** Handle the Update Profile button click */
+
   @FXML
   def handleUpdate(): Unit = {
     val fullName = fullNameField.getText.trim
@@ -57,7 +57,6 @@ class ProfileController {
     }
   }
 
-  /** Utility method to show alerts */
   private def showAlert(alertType: Alert.AlertType, title: String, message: String): Unit = {
     val alert = new Alert(alertType)
     alert.setTitle(title)

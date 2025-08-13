@@ -17,8 +17,8 @@ import java.util.ResourceBundle
 
 class NavigationController extends Initializable {
 
-  @FXML private var NavigationHeader: HBox = _
-  @FXML private var headerHBox: HBox = _       // Keep if used in FXML
+  @FXML private var navigationHeader: HBox = _
+  @FXML private var headerHBox: HBox = _
   @FXML private var logoImageView: ImageView = _
 
   @FXML private var cropManagementButton: ButtonBar = _

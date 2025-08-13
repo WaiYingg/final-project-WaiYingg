@@ -16,11 +16,11 @@ import java.io.File
 
 class CropManagementController:
 
-  @FXML private var cropOverviewVBox: VBox = _
-  @FXML private var cropStatusListVBox: VBox = _
-  @FXML private var addNewCropButton: Button = _
-  @FXML private var editCropButton: Button = _
-  @FXML private var deleteCropButton: Button = _
+  @FXML private var cropOverviewVBox: VBox = null
+  @FXML private var cropStatusListVBox: VBox = null
+  @FXML private var addNewCropButton: Button = null
+  @FXML private var editCropButton: Button = null
+  @FXML private var deleteCropButton: Button = null
 
   private var selectedCrop: Option[Crop] = None
   private var currentlyHighlightedCard: Option[VBox] = None
