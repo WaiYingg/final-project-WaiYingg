@@ -19,11 +19,11 @@ class TaskSchedulerEditController {
   @FXML private var plantNameComboBox: ComboBox[String] = null
   @FXML private var instructionsArea: TextArea = null
   @FXML private var notesArea: TextArea = null
-  @FXML private var scheduledDateField: DatePicker = _
-  @FXML private var scheduledTimeComboBox: ComboBox[String] = _
-  @FXML private var notificationCheckBox: CheckBox = _
-  @FXML private var okButton: Button = _
-  @FXML private var cancelButton: Button = _
+  @FXML private var scheduledDateField: DatePicker = null
+  @FXML private var scheduledTimeComboBox: ComboBox[String] = null
+  @FXML private var notificationCheckBox: CheckBox = null
+  @FXML private var okButton: Button = null
+  @FXML private var cancelButton: Button = null
 
   private var dialogStage: Stage = _
   private var task: Task = _
