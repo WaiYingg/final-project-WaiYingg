@@ -4,24 +4,23 @@ import javafx.fxml.FXML
 import javafx.scene.control.{Button, Label}
 import javafx.scene.layout.{HBox, VBox}
 import javafx.scene.text.Text
+import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 import waiying.MainApp
-import waiying.model.{Crop, Diary, Task, GardenPlot}
+import waiying.model.{Crop, Diary,Task,GardenPlot}
 import javafx.scene.image.{Image, ImageView}
 import scalafx.scene.paint.Color
 import scalafx.collections.ObservableBuffer
 import java.io.File
 
-import animatefx.animation.{FadeInUp, Pulse}
-
 class CropManagementController:
 
-  @FXML private var cropOverviewVBox: VBox = null
-  @FXML private var cropStatusListVBox: VBox = null
-  @FXML private var addNewCropButton: Button = null
-  @FXML private var editCropButton: Button = null
-  @FXML private var deleteCropButton: Button = null
+  @FXML private var cropOverviewVBox: VBox = _
+  @FXML private var cropStatusListVBox: VBox = _
+  @FXML private var addNewCropButton: Button = _
+  @FXML private var editCropButton: Button = _
+  @FXML private var deleteCropButton: Button = _
 
   private var selectedCrop: Option[Crop] = None
   private var currentlyHighlightedCard: Option[VBox] = None
@@ -45,7 +44,7 @@ class CropManagementController:
     editCropButton.setDisable(true)
     deleteCropButton.setDisable(true)
 
-    for (crop <- MainApp.cropData) {
+    for crop <- MainApp.cropData do
       val card = new VBox()
       card.getStyleClass.add("crop-card")
       card.setSpacing(5)
@@ -101,8 +100,6 @@ class CropManagementController:
         harvestDateLabel
       )
 
-      new FadeInUp(card).play()
-
       card.setOnMouseClicked(_ => {
         currentlyHighlightedCard.foreach(_.getStyleClass.setAll("crop-card"))
         card.getStyleClass.setAll("crop-card", "crop-card-selected")
@@ -110,9 +107,6 @@ class CropManagementController:
         selectedCrop = Some(crop)
         editCropButton.setDisable(false)
         deleteCropButton.setDisable(false)
-
-
-        new Pulse(card).play()
       })
 
       cropOverviewVBox.getChildren.add(card)
@@ -133,7 +127,6 @@ class CropManagementController:
       })
       statusBox.getChildren.add(statusText)
       cropStatusListVBox.getChildren.add(statusBox)
-    }
 
   private def handleAddNewCrop(): Unit =
     val okClicked = MainApp.showCropEdit(None)
@@ -159,6 +152,7 @@ class CropManagementController:
       }.showAndWait() match {
         case Some(scalafx.scene.control.ButtonType.OK) =>
           try
+
             cropToDelete.delete()
             val relatedDiaries = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropToDelete.name))
             relatedDiaries.foreach(_.delete())
@@ -186,3 +180,4 @@ class CropManagementController:
         case _ =>
       }
     }
+

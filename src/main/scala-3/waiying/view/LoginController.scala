@@ -11,13 +11,17 @@ import javafx.scene.text.TextFlow
 import scalafx.scene.control.Alert.AlertType
 import javafx.event.ActionEvent
 import javafx.scene.input.MouseEvent
-import scalafx.scene.text.Text => SfxText
+import scalafx.animation.{PauseTransition, TranslateTransition}
+import scalafx.scene.layout.AnchorPane as SfxAnchorPane
+import scalafx.scene.paint.Color
+import scalafx.scene.text.{Font, FontWeight, Text as SfxText}
+import scalafx.util.Duration
+
 import scala.util.Random
 import waiying.model.User
 import waiying.util.Database.given
 import waiying.util.Session
 import waiying.MainApp
-import animatefx.animation.SlideInLeft
 
 class LoginController {
 
@@ -32,7 +36,7 @@ class LoginController {
   @FXML private var signUpButton: Button = null
   @FXML private var dontHaveAccountText: javafx.scene.text.Text = null
 
-  private var backgroundMediaPlayer: MediaPlayer = _
+  private var backgroundMediaPlayer: MediaPlayer = null
   private val random = new Random()
 
   @FXML
@@ -72,28 +76,6 @@ class LoginController {
     setupWelcomeTextAnimation()
   }
 
-  private def setupWelcomeTextAnimation(): Unit = {
-    if (welcomeTextFlow == null) return
-
-    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
-    val mainText = new SfxText(textToDisplay) {
-      styleClass += "welcome-text"
-    }
-    welcomeTextFlow.getChildren.setAll(mainText)
-
-    def playAnimation(): Unit = {
-      val anim = new SlideInLeft(mainText)
-      anim.setSpeed(0.3)
-      anim.setOnFinished(_ => {
-        Thread.sleep(1500)
-        playAnimation()
-      })
-      anim.play()
-    }
-
-    playAnimation()
-  }
-
   def isInputValid(): Boolean = {
     val email = emailField.getText
     val password = passwordField.getText
@@ -104,6 +86,7 @@ class LoginController {
     } else if (!email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$")) {
       errorMessage += "Invalid email format.\n"
     }
+
     if (password.isEmpty) {
       errorMessage += "Password cannot be empty!\n"
     }
@@ -122,10 +105,21 @@ class LoginController {
     if (isInputValid()) {
       User.findByEmailAndPassword(email, password) match {
         case Some(user) =>
-          Session.start(email = user.email, userRole = "USER", userBranch = "MAIN")
+          println(s"✅ Login successful for: ${user.fullName}")
+
+
+          Session.start(
+            email = user.email,
+            userRole = "USER",
+            userBranch = "MAIN"
+          )
+
           errorMessageLabel.setVisible(false)
           passwordField.clear()
+
+
           MainApp.showDashboard()
+          println("DEBUG: LoginController called MainApp.showDashboard()")
 
         case None =>
           showError("Login Failed", "Authentication Error", "Invalid email or password.")
@@ -137,6 +131,7 @@ class LoginController {
   }
 
   private def showError(titleStr: String, header: String, content: String): Unit = {
+  
     val alert = new Alert(AlertType.Error)
     alert.initOwner(new Stage(loginButton.getScene.getWindow.asInstanceOf[javafx.stage.Stage]))
     alert.setTitle(titleStr)
@@ -148,6 +143,8 @@ class LoginController {
   @FXML
   def handleSignUp(event: ActionEvent): Unit = {
     MainApp.showSignUp()
+    println("DEBUG: LoginController called MainApp.showSignUp()")
+
   }
 
   @FXML
@@ -160,10 +157,42 @@ class LoginController {
     alert.showAndWait()
   }
 
+  private def setupWelcomeTextAnimation(): Unit = {
+    if (welcomeTextFlow == null) return
+
+    val textToDisplay = "Welcome to Ying's Urban Farming Management System!"
+
+    val mainText = new SfxText(textToDisplay) {
+      styleClass.add("welcome-text")
+      translateX = -300
+    }
+
+    welcomeTextFlow.children.setAll(mainText)
+
+    val slideIn = new TranslateTransition(Duration(1500), mainText) {
+      fromX = -300
+      toX = 0
+    }
+
+    val pause = new PauseTransition(Duration(3000)) 
+
+    val slideOut = new TranslateTransition(Duration(1500), mainText) {
+      fromX = 0
+      toX = -300
+    }
+
+    slideIn.onFinished = _ => pause.play()
+    pause.onFinished = _ => slideOut.play()
+    slideOut.onFinished= _ =>slideIn.play()
+
+    slideIn.play()
+  }
+
   def dispose(): Unit = {
     if (backgroundMediaPlayer != null) {
       backgroundMediaPlayer.stop()
       backgroundMediaPlayer.dispose()
     }
+    println("LoginController resources disposed.")
   }
 }
