@@ -17,25 +17,25 @@ import java.io.File
 
 class TaskSchedulerController {
 
-  @FXML private var searchBar: TextField = _
-  @FXML private var addNewTaskButton: Button = _
-  @FXML private var checkboxWatering: CheckBox = _
-  @FXML private var checkboxFertilizing: CheckBox = _
-  @FXML private var checkboxPruning: CheckBox = _
-  @FXML private var checkboxHarvesting: CheckBox = _
-  @FXML private var plantTypeComboBox: ComboBox[String] = _
-  @FXML private var taskListVBox: VBox = _
-  @FXML private var taskScrollPane: ScrollPane = _
-  @FXML private var completedTasksVBox: VBox = _
-  @FXML private var plantImageView: ImageView = _
-  @FXML private var detailPlantNameLabel: Label = _
+  @FXML private var searchBar: TextField = null
+  @FXML private var addNewTaskButton: Button = null
+  @FXML private var checkboxWatering: CheckBox = null
+  @FXML private var checkboxFertilizing: CheckBox = null
+  @FXML private var checkboxPruning: CheckBox = null
+  @FXML private var checkboxHarvesting: CheckBox = null
+  @FXML private var plantTypeComboBox: ComboBox[String] = null
+  @FXML private var taskListVBox: VBox = null
+  @FXML private var taskScrollPane: ScrollPane = null
+  @FXML private var completedTasksVBox: VBox = null
+  @FXML private var plantImageView: ImageView = null
+  @FXML private var detailPlantNameLabel: Label = null
   @FXML private var instructionTextArea: TextArea = _
-  @FXML private var frequencyLabel: Label = _
-  @FXML private var notesTextArea: TextArea = _
-  @FXML private var editButton: Button = _
-  @FXML private var rescheduleButton: Button = _
-  @FXML private var deleteButton: Button = _
-  @FXML private var notificationToggle: CheckBox = _
+  @FXML private var frequencyLabel: Label = null
+  @FXML private var notesTextArea: TextArea = null
+  @FXML private var editButton: Button = null
+  @FXML private var rescheduleButton: Button = null
+  @FXML private var deleteButton: Button = null
+  @FXML private var notificationToggle: CheckBox = null
 
   private var selectedTask: Option[Task] = None
   private var allTasks: List[Task] = List.empty

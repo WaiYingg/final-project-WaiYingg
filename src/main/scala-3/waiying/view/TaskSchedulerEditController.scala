@@ -14,11 +14,11 @@ import java.time.format.{DateTimeFormatter, DateTimeParseException}
 
 class TaskSchedulerEditController {
 
-  @FXML private var dialogTitleLabel: Label = _
-  @FXML private var taskTypeComboBox: ComboBox[String] = _
-  @FXML private var plantNameComboBox: ComboBox[String] = _
-  @FXML private var instructionsArea: TextArea = _
-  @FXML private var notesArea: TextArea = _
+  @FXML private var dialogTitleLabel: Label = null
+  @FXML private var taskTypeComboBox: ComboBox[String] = null
+  @FXML private var plantNameComboBox: ComboBox[String] = null
+  @FXML private var instructionsArea: TextArea = null
+  @FXML private var notesArea: TextArea = null
   @FXML private var scheduledDateField: DatePicker = _
   @FXML private var scheduledTimeComboBox: ComboBox[String] = _
   @FXML private var notificationCheckBox: CheckBox = _
