@@ -51,7 +51,7 @@ class HealthDiaryEditController:
 
   @FXML
   private def initialize(): Unit =
-    
+
     noteTextArea.setWrapText(true)
 
     cropNameComboBox.getItems.addAll(waiying.MainApp.cropData.map(_.name).toSeq: _*)
@@ -82,20 +82,34 @@ class HealthDiaryEditController:
         Files.copy(file.toPath, destFile.toPath, StandardCopyOption.REPLACE_EXISTING)
         destFile.getAbsolutePath
       }
-      val generatedId = java.util.UUID.randomUUID().toString.take(8)
 
-      val diaryEntry = Diary(
-        id = generatedId,
-        cropName = cropNameComboBox.getValue,
-        tag = tagChoiceBox.getValue,
-        condition = conditionChoiceBox.getValue,
-        note = noteTextArea.getText,
-        dateTime = LocalDateTime.now(),
-        imagePath = finalImagePath
-      )
+      _diary match
+        case Some(existingDiary) =>
+          val updatedDiary = existingDiary.copy(
+            cropName = cropNameComboBox.getValue,
+            tag = tagChoiceBox.getValue,
+            condition = conditionChoiceBox.getValue,
+            note = noteTextArea.getText,
+            dateTime = LocalDateTime.now(),
+            imagePath = finalImagePath.orElse(existingDiary.imagePath)
+          )
+          updatedDiary.update() // Assuming Diary has an update() method
+          _diary = Some(updatedDiary)
 
-      diaryEntry.save()
-      _diary = Some(diaryEntry)
+        case None =>
+          val generatedId = java.util.UUID.randomUUID().toString.take(8)
+          val newDiary = Diary(
+            id = generatedId,
+            cropName = cropNameComboBox.getValue,
+            tag = tagChoiceBox.getValue,
+            condition = conditionChoiceBox.getValue,
+            note = noteTextArea.getText,
+            dateTime = LocalDateTime.now(),
+            imagePath = finalImagePath
+          )
+          newDiary.save()
+          _diary = Some(newDiary)
+
       saved = true
       dialogStage.foreach(_.close())
 
