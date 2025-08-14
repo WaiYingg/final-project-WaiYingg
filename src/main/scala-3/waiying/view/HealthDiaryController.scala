@@ -27,9 +27,7 @@ class HealthDiaryController:
     loadDiaryEntriesFromDB()
     addButton.setOnAction(_ => handleAddEntry())
 
-  /**
-   * Loads all entries from the database and displays them in the diaryVBox
-   */
+  
   private def loadDiaryEntriesFromDB(): Unit =
     diaryVBox.getChildren.clear()
     val diaryList = Diary.findAll().sortBy(_.dateTime)(Ordering[java.time.LocalDateTime].reverse)
@@ -47,7 +45,7 @@ class HealthDiaryController:
 
     val imageFile = cropImagePath.map(new File(_)).filter(_.exists)
     cropImageView.setImage(imageFile.map(f => new Image(f.toURI.toString)).getOrElse {
-      println(s"❌ Image not found for crop: ${entry.cropName}")
+      println(s"Image not found for crop: ${entry.cropName}")
       new Image(getClass.getResourceAsStream("/images/DefaultCrop.png"))
     })
 
@@ -66,7 +64,7 @@ class HealthDiaryController:
     val conditionStream = Option(getClass.getResourceAsStream(conditionEmojiPath))
     conditionStream match
       case Some(stream) => conditionImageView.setImage(new Image(stream))
-      case None => println(s"❌ Emoji image not found: $conditionEmojiPath")
+      case None => println(s"Emoji image not found: $conditionEmojiPath")
 
     val cropInfoBox = new VBox()
     cropInfoBox.setSpacing(5)
@@ -112,7 +110,7 @@ class HealthDiaryController:
       cropInfoBox,
       spacer,
       rightSideBox)
-    // ✅ New: click to edit
+  
     hbox.setOnMouseClicked { event =>
       if event.getTarget != deleteIcon then
         val okClicked = MainApp.showDiaryEditDialog(Some(entry))
@@ -120,17 +118,11 @@ class HealthDiaryController:
     }
     hbox
 
-  /**
-   * Opens the dialog to add a new diary entry, saves to DB if OK clicked
-   */
   private def handleAddEntry(): Unit =
     val okClicked = MainApp.showDiaryEditDialog(None)
     if okClicked then
       loadDiaryEntriesFromDB()
-
-  /**
-   * Deletes the selected diary entry and refreshes the list
-   */
+  
   private def handleDelete(entry: Diary): Unit =
     val confirm = new Alert(AlertType.Confirmation) {
       initOwner(MainApp.stage)
@@ -142,13 +134,11 @@ class HealthDiaryController:
     confirm match
       case Some(scalafx.scene.control.ButtonType.OK) =>
         try
-          // ✅ Delete from database
+         
           entry.delete()
-
-          // ✅ Refresh UI
+          
           loadDiaryEntriesFromDB()
-
-          // ✅ Success alert
+          
           new Alert(AlertType.Information) {
             initOwner(MainApp.stage)
             title = "Deleted"
@@ -163,11 +153,8 @@ class HealthDiaryController:
               headerText = "An error occurred while deleting the diary entry"
               contentText = ex.getMessage
             }.showAndWait()
-      case _ => // Cancelled, do nothing
+      case _ => 
 
-  /**
-   * Deletes all diary entries associated with the given crop name
-   */
   def deleteDiaryEntriesByCropName(cropName: String): Unit =
     try
       val entriesToDelete = Diary.findAll().filter(_.cropName.equalsIgnoreCase(cropName))

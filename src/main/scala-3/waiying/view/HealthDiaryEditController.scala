@@ -1,10 +1,10 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Button, ChoiceBox, ComboBox, Label, TextArea}
+import javafx.scene.control.{Button, ChoiceBox, ComboBox, TextArea}
 import javafx.scene.image.{Image, ImageView}
 import javafx.stage.{FileChooser, Stage}
-import waiying.model.{Crop, Diary}
+import waiying.model.Diary
 
 import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
