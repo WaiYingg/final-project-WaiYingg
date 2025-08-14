@@ -9,32 +9,23 @@ import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
 import java.time.LocalDateTime
 import scalafx.Includes._
+import scalafx.collections.ObservableBuffer
 import scalafx.scene.control.{Alert, ButtonBar}
 import scalafx.scene.control.Alert.AlertType
 import scala.util.Try
 
 class InventoryManagementEditController:
 
-  @FXML 
-  private var closeButton: javafx.scene.control.ButtonBar = null
-  @FXML 
-  private var browseButton: Button = null
-  @FXML 
-  private var nameField: TextField = null
-  @FXML 
-  private var quantityField: TextField =null
-  @FXML 
-  private var decreaseBtn: Button = null
-  @FXML 
-  private var increaseBtn: Button = null
-  @FXML 
-  private var categoryComboBox: ComboBox[String] = null
-  @FXML 
-  private var saveButton: Button = null
-  @FXML 
-  private var deleteButton: Button = null
-  @FXML 
-  private var itemImage: ImageView = null
+  @FXML private var closeButton: javafx.scene.control.ButtonBar = null
+  @FXML private var browseButton: Button = null
+  @FXML private var nameField: TextField = null
+  @FXML private var quantityField: TextField = null
+  @FXML private var decreaseBtn: Button = null
+  @FXML private var increaseBtn: Button = null
+  @FXML private var categoryComboBox: ComboBox[String] = null
+  @FXML private var saveButton: Button = null
+  @FXML private var deleteButton: Button = null
+  @FXML private var itemImage: ImageView = null
 
   private var dialogStage: Option[Stage] = None
   private var _inventory: Option[InventoryBase] = None
@@ -60,10 +51,12 @@ class InventoryManagementEditController:
 
   @FXML
   private def initialize(): Unit =
-    categoryComboBox.getItems.addAll(
+
+    val categories = ObservableBuffer(
       "Seeds", "Fertilizer", "Pesticide", "Harvested Produce", "Tools & Equipment"
     )
-    categoryComboBox.getItems.addAll(Inventory.findAllCategories(): _*)
+
+    categoryComboBox.setItems(categories.delegate)
 
     browseButton.setOnAction(_ => handleBrowseImage())
     increaseBtn.setOnAction(_ => adjustQuantity(1))
@@ -103,7 +96,6 @@ class InventoryManagementEditController:
 
       _inventory match
         case Some(inv) =>
-          // Keep the same subclass when updating
           val updated = createInventoryInstance(
             category = categoryComboBox.getValue,
             id = inv.id,
@@ -116,7 +108,6 @@ class InventoryManagementEditController:
           _inventory = Some(updated)
 
         case None =>
-          // Create a new instance based on category
           val newItem = createInventoryInstance(
             category = categoryComboBox.getValue,
             id = None,
@@ -155,7 +146,7 @@ class InventoryManagementEditController:
             }.showAndWait()
             saved = true
             dialogStage.foreach(_.close())
-          case _ => // Cancelled — do nothing
+          case _ =>
       case None =>
         dialogStage.foreach(_.close())
 
@@ -181,7 +172,6 @@ class InventoryManagementEditController:
       }.showAndWait()
       false
 
-  /** Creates correct subclass of InventoryBase based on category */
   private def createInventoryInstance(
                                        category: String,
                                        id: Option[Long],
