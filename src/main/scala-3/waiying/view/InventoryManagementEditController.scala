@@ -15,16 +15,26 @@ import scala.util.Try
 
 class InventoryManagementEditController:
 
-  @FXML private var closeButton: javafx.scene.control.ButtonBar = _
-  @FXML private var browseButton: Button = _
-  @FXML private var nameField: TextField = _
-  @FXML private var quantityField: TextField = _
-  @FXML private var decreaseBtn: Button = _
-  @FXML private var increaseBtn: Button = _
-  @FXML private var categoryComboBox: ComboBox[String] = _
-  @FXML private var saveButton: Button = _
-  @FXML private var deleteButton: Button = _ 
-  @FXML private var itemImage: ImageView = _
+  @FXML 
+  private var closeButton: javafx.scene.control.ButtonBar = null
+  @FXML 
+  private var browseButton: Button = null
+  @FXML 
+  private var nameField: TextField = null
+  @FXML 
+  private var quantityField: TextField =null
+  @FXML 
+  private var decreaseBtn: Button = null
+  @FXML 
+  private var increaseBtn: Button = null
+  @FXML 
+  private var categoryComboBox: ComboBox[String] = null
+  @FXML 
+  private var saveButton: Button = null
+  @FXML 
+  private var deleteButton: Button = null
+  @FXML 
+  private var itemImage: ImageView = null
 
   private var dialogStage: Option[Stage] = None
   private var _inventory: Option[InventoryBase] = None

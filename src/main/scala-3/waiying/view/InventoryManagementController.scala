@@ -1,59 +1,69 @@
 package waiying.view
 
 import javafx.fxml.FXML
-import scalafx.scene.control.{Button, ComboBox, Label, TextField}
-import scalafx.scene.layout.{GridPane, VBox}
-import scalafx.collections.ObservableBuffer
-import scalafx.event.ActionEvent
-import scalafx.scene.image.{Image, ImageView}
-import scalafx.geometry.{Insets, Pos}
-
+import javafx.scene.control.{Button, ComboBox, Label, TextField}
+import javafx.scene.layout.{GridPane, VBox}
+import javafx.scene.image.{Image, ImageView}
 import java.io.File
 import waiying.MainApp
 import waiying.model.Inventory
+import scalafx.collections.ObservableBuffer
+import scalafx.geometry.{Insets, Pos}
 
 class InventoryManagementController {
 
-  @FXML private var searchField: TextField = _
-  @FXML private var categoryComboBox: ComboBox[String] = _
-  @FXML private var sortComboBox: ComboBox[String] = _
-  @FXML private var addNewItemButton: Button = _
-  @FXML private var inventoryGrid: GridPane = _
+  @FXML
+  private var searchField: TextField = null
+  @FXML
+  private var categoryComboBox: ComboBox[String] = null
+  @FXML
+  private var sortComboBox: ComboBox[String] = null
+  @FXML
+  private var addNewItemButton: Button = null
+  @FXML
+  private var inventoryGrid: GridPane = null
 
   @FXML
   def initialize(): Unit = {
-    categoryComboBox.items = ObservableBuffer(
-      "All",
-      "Seeds",
-      "Fertilizer",
-      "Pesticide",
-      "Harvested Produce",
-      "Tools & Equipment"
+    categoryComboBox.setItems(
+      ObservableBuffer(
+        "All",
+        "Seeds",
+        "Fertilizer",
+        "Pesticide",
+        "Harvested Produce",
+        "Tools & Equipment"
+      ).delegate
     )
 
-    sortComboBox.items = ObservableBuffer(
-      "Name (A-Z)", "Quantity (Low-High)", "Quantity (High-Low)", "Recently Added"
+    sortComboBox.setItems(
+      ObservableBuffer(
+        "Name (A-Z)",
+        "Quantity (Low-High)",
+        "Quantity (High-Low)",
+        "Recently Added"
+      ).delegate
     )
 
-    categoryComboBox.onAction = (_: ActionEvent) => loadInventoryItems()
-    sortComboBox.onAction = (_: ActionEvent) => loadInventoryItems()
-    searchField.text.onChange((_, _, _) => loadInventoryItems())
-    addNewItemButton.onAction = (_: ActionEvent) => openAddInventoryWindow()
+    categoryComboBox.setOnAction(_ => loadInventoryItems())
+    sortComboBox.setOnAction(_ => loadInventoryItems())
+    searchField.textProperty.addListener((_, _, _) => loadInventoryItems())
+    addNewItemButton.setOnAction(_ => openAddInventoryWindow())
 
     loadInventoryItems()
   }
 
-  private def openAddInventoryWindow(): Unit =
-    if MainApp.showInventoryEditDialog(None) then
-      loadInventoryItems()
+  private def openAddInventoryWindow(): Unit = {
+    if (MainApp.showInventoryEditDialog(None)) loadInventoryItems()
+  }
 
   private def loadInventoryItems(): Unit = {
-    inventoryGrid.children.clear()
+    inventoryGrid.getChildren.clear()
 
     val allItems = Inventory.findAll()
-    val searchTerm = Option(searchField.text.value).map(_.trim.toLowerCase).getOrElse("")
-    val selectedCategory = categoryComboBox.value.value
-    val selectedSort = sortComboBox.value.value
+    val searchTerm = Option(searchField.getText).map(_.trim.toLowerCase).getOrElse("")
+    val selectedCategory = categoryComboBox.getValue
+    val selectedSort = sortComboBox.getValue
 
     var filteredItems = allItems.filter(_.name.toLowerCase.contains(searchTerm))
 
@@ -62,11 +72,11 @@ class InventoryManagementController {
     }
 
     selectedSort match {
-      case "Name (A-Z)"             => filteredItems = filteredItems.sortBy(_.name.toLowerCase)
-      case "Quantity (Low-High)"    => filteredItems = filteredItems.sortBy(_.quantity)
-      case "Quantity (High-Low)"    => filteredItems = filteredItems.sortBy(_.quantity)(Ordering[Int].reverse)
-      case "Recently Added"         => filteredItems = filteredItems.sortBy(_.entryDateTime)(Ordering[java.time.LocalDateTime].reverse)
-      case _                        =>
+      case "Name (A-Z)"          => filteredItems = filteredItems.sortBy(_.name.toLowerCase)
+      case "Quantity (Low-High)" => filteredItems = filteredItems.sortBy(_.quantity)
+      case "Quantity (High-Low)" => filteredItems = filteredItems.sortBy(_.quantity)(Ordering[Int].reverse)
+      case "Recently Added"      => filteredItems = filteredItems.sortBy(_.entryDateTime)(Ordering[java.time.LocalDateTime].reverse)
+      case _                     =>
     }
 
     var col = 0
@@ -74,53 +84,48 @@ class InventoryManagementController {
     val maxCols = 3
 
     for (item <- filteredItems) {
-      val itemImageView = new ImageView {
-        fitHeight = 100
-        fitWidth = 100
-        preserveRatio = true
-      }
+      val itemImageView = new ImageView()
+      itemImageView.setFitHeight(100)
+      itemImageView.setFitWidth(100)
+      itemImageView.setPreserveRatio(true)
+
       item.imagePath.foreach { path =>
         val file = new File(path)
         if (file.exists()) {
-          itemImageView.image = new Image(file.toURI.toString)
+          itemImageView.setImage(new Image(file.toURI.toString))
         }
       }
 
-      val nameLabel = new Label(item.name) {
-        styleClass += "inventory-management-item-name-label"
-        wrapText = true
-      }
+      val nameLabel = new Label(item.name)
+      nameLabel.getStyleClass.add("inventory-management-item-name-label")
+      nameLabel.setWrapText(true)
 
-      val qtyLabel = new Label(s"Quantity: ${item.quantity}") {
-        styleClass += "inventory-management-item-detail-label"
-      }
+      val qtyLabel = new Label(s"Quantity: ${item.quantity}")
+      qtyLabel.getStyleClass.add("inventory-management-item-detail-label")
 
-      val catLabel = new Label(s"Category: ${item.category}") {
-        styleClass += "inventory-management-item-detail-label"
-      }
+      val catLabel = new Label(s"Category: ${item.category}")
+      catLabel.getStyleClass.add("inventory-management-item-detail-label")
 
-      val updateButton = new Button("Update") {
-        styleClass += "inventory-management-update-button"
-        onAction = _ => {
-          if MainApp.showInventoryEditDialog(Some(item)) then loadInventoryItems()
-        }
-      }
+      val updateButton = new Button("Update")
+      updateButton.getStyleClass.add("inventory-management-update-button")
+      updateButton.setOnAction(_ => {
+        if (MainApp.showInventoryEditDialog(Some(item))) loadInventoryItems()
+      })
 
-      val itemBox = new VBox(5) {
-        styleClass += "inventory-management-item-card"
-        prefWidth = 200
-        prefHeight = 280
-        alignment = Pos.TopCenter
-        padding = Insets(10)
-        children = Seq(itemImageView, nameLabel, qtyLabel, catLabel, updateButton)
-        onMouseClicked = _ => {
-          if MainApp.showInventoryEditDialog(Some(item)) then loadInventoryItems()
-        }
-      }
+      val itemBox = new VBox(5)
+      itemBox.getStyleClass.add("inventory-management-item-card")
+      itemBox.setPrefWidth(200)
+      itemBox.setPrefHeight(280)
+      itemBox.setAlignment(Pos.TopCenter)
+      itemBox.setPadding(Insets(10))
+      itemBox.getChildren.addAll(itemImageView, nameLabel, qtyLabel, catLabel, updateButton)
+      itemBox.setOnMouseClicked(_ => {
+        if (MainApp.showInventoryEditDialog(Some(item))) loadInventoryItems()
+      })
 
       inventoryGrid.add(itemBox, col, row)
       col += 1
-      if col >= maxCols then {
+      if (col >= maxCols) {
         col = 0
         row += 1
       }
