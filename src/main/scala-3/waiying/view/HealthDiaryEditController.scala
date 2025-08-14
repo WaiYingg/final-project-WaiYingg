@@ -83,35 +83,23 @@ class HealthDiaryEditController:
         destFile.getAbsolutePath
       }
 
-      _diary match
-        case Some(existingDiary) =>
-          val updatedDiary = existingDiary.copy(
-            cropName = cropNameComboBox.getValue,
-            tag = tagChoiceBox.getValue,
-            condition = conditionChoiceBox.getValue,
-            note = noteTextArea.getText,
-            dateTime = LocalDateTime.now(),
-            imagePath = finalImagePath.orElse(existingDiary.imagePath)
-          )
-          updatedDiary.update() // Assuming Diary has an update() method
-          _diary = Some(updatedDiary)
+      val entryId = _diary.map(_.id).getOrElse(java.util.UUID.randomUUID().toString.take(8))
 
-        case None =>
-          val generatedId = java.util.UUID.randomUUID().toString.take(8)
-          val newDiary = Diary(
-            id = generatedId,
-            cropName = cropNameComboBox.getValue,
-            tag = tagChoiceBox.getValue,
-            condition = conditionChoiceBox.getValue,
-            note = noteTextArea.getText,
-            dateTime = LocalDateTime.now(),
-            imagePath = finalImagePath
-          )
-          newDiary.save()
-          _diary = Some(newDiary)
+      val diaryEntry = Diary(
+        id = entryId,
+        cropName = cropNameComboBox.getValue,
+        tag = tagChoiceBox.getValue,
+        condition = conditionChoiceBox.getValue,
+        note = noteTextArea.getText,
+        dateTime = LocalDateTime.now(),
+        imagePath = finalImagePath.orElse(_diary.flatMap(_.imagePath))
+      )
 
+      diaryEntry.save()
+      _diary = Some(diaryEntry)
       saved = true
       dialogStage.foreach(_.close())
+
 
   private def handleCancel(): Unit =
     saved = false
