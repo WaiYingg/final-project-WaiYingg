@@ -10,7 +10,7 @@ import java.io.File
 import java.nio.file.{Files, StandardCopyOption}
 import java.time.LocalDateTime
 import scalafx.Includes.*
-import scalafx.scene.control.{Alert, ButtonBar}
+import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 
 class HealthDiaryEditController:

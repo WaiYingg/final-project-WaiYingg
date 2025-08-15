@@ -6,8 +6,6 @@ import javafx.scene.image.ImageView
 import javafx.scene.layout.{VBox, HBox}
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import scala.jdk.CollectionConverters._
-import scalafx.Includes._
 import scalafx.scene.control.Alert.AlertType
 import javafx.scene.image.Image
 
