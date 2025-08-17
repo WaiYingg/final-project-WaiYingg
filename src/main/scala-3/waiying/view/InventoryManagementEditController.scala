@@ -51,14 +51,12 @@ class InventoryManagementEditController:
 
   @FXML
   private def initialize(): Unit =
+   
     val categories = ObservableBuffer(
-      InventoryCategory.Seeds.toString,
-      InventoryCategory.Fertilizer.toString,
-      InventoryCategory.Pesticide.toString,
-      InventoryCategory.HarvestedProduce.toString,
-      "Tools & Equipment"
-    )
-    categoryComboBox.setItems(categories.delegate)
+      "Seeds", "Fertilizer", "Pesticide", "Harvested Produce", "Tools & Equipment"
+    ) 
+
+    categoryComboBox.setItems(categories.delegate) 
 
     browseButton.setOnAction(_ => handleBrowseImage())
     increaseBtn.setOnAction(_ => adjustQuantity(1))
@@ -95,12 +93,11 @@ class InventoryManagementEditController:
       }
 
       val now = LocalDateTime.now()
-      val category = InventoryCategory.fromString(categoryComboBox.getValue)
 
       _inventory match
         case Some(inv) =>
           val updated = createInventoryInstance(
-            category = category,
+            category = categoryComboBox.getValue,
             id = inv.id,
             name = nameField.getText,
             quantity = Try(quantityField.getText.toInt).getOrElse(0),
@@ -112,7 +109,7 @@ class InventoryManagementEditController:
 
         case None =>
           val newItem = createInventoryInstance(
-            category = category,
+            category = categoryComboBox.getValue,
             id = None,
             name = nameField.getText,
             quantity = Try(quantityField.getText.toInt).getOrElse(0),
@@ -176,7 +173,7 @@ class InventoryManagementEditController:
       false
 
   private def createInventoryInstance(
-                                       category: InventoryCategory,
+                                       category: String,
                                        id: Option[Long],
                                        name: String,
                                        quantity: Int,
@@ -184,8 +181,9 @@ class InventoryManagementEditController:
                                        imagePath: Option[String]
                                      ): InventoryBase =
     category match
-      case InventoryCategory.Seeds             => SeedInventory(id, name, quantity, entryDateTime, imagePath)
-      case InventoryCategory.Fertilizer        => FertilizerInventory(id, name, quantity, entryDateTime, imagePath)
-      case InventoryCategory.Pesticide         => PesticideInventory(id, name, quantity, entryDateTime, imagePath)
-      case InventoryCategory.ToolsAndEquipment => ToolsInventory(id, name, quantity, entryDateTime, imagePath)
-      case InventoryCategory.HarvestedProduce  => HarvestedProduceInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Seeds"             => SeedInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Fertilizer"        => FertilizerInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Pesticide"         => PesticideInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Tools & Equipment" => ToolsInventory(id, name, quantity, entryDateTime, imagePath)
+      case "Harvested Produce" => HarvestedProduceInventory(id, name, quantity, entryDateTime, imagePath)
+      case other               => throw new IllegalArgumentException(s"Unknown category: $other")
