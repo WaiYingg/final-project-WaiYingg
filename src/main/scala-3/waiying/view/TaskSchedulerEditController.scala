@@ -132,13 +132,17 @@ class TaskSchedulerEditController {
   private def isInputValid(): Boolean = {
     var errorMessage = ""
 
-    if (taskTypeComboBox.value == null || taskTypeComboBox.value.value.isEmpty)
+    if (taskTypeComboBox.value == null || taskTypeComboBox.value.value.trim.isEmpty)
       errorMessage += "No valid task type!\n"
-    if (plantNameComboBox.value == null || plantNameComboBox.value.value.isEmpty)
+    if (plantNameComboBox.value == null || plantNameComboBox.value.value.trim.isEmpty)
       errorMessage += "No valid plant name!\n"
+    if (instructionsArea.text == null || instructionsArea.text.value.trim.isEmpty)
+      errorMessage += "No valid instructions!\n"
+    if (notesArea.text == null || notesArea.text.value.trim.isEmpty)
+      errorMessage += "No valid notes!\n"
     if (scheduledDateField.value == null)
       errorMessage += "No valid date selected!\n"
-    if (scheduledTimeComboBox.value == null || scheduledTimeComboBox.value.value.isEmpty)
+    if (scheduledTimeComboBox.value == null || scheduledTimeComboBox.value.value.trim.isEmpty)
       errorMessage += "No valid time selected!\n"
     else try {
       java.time.LocalTime.parse(scheduledTimeComboBox.value.value, DateTimeFormatter.ofPattern("HH:mm"))

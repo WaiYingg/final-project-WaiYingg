@@ -316,8 +316,8 @@ object MainApp extends JFXApp3:
         false
     }
   }
-
-  // Updated to use InventoryBase
+  
+  
   def showInventoryEditDialog(inventoryOpt: Option[InventoryBase]): Boolean = {
     try {
       val loader = new FXMLLoader(getClass.getResource("/waiying/view/InventoryManagementEdit.fxml"))

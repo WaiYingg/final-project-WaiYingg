@@ -60,7 +60,7 @@ class HealthDiaryEditController:
 
     uploadButton.setOnAction(_ => handleUploadImage())
     saveButton.setOnAction(_ => handleSave())
-    deleteButton.setOnAction(_ => handleCancel())
+    deleteButton.setOnAction(_ => handleDelete())
     closeButton.setOnMouseClicked(_ => handleClose())
 
   private def handleUploadImage(): Unit =
@@ -101,9 +101,22 @@ class HealthDiaryEditController:
       dialogStage.foreach(_.close())
 
 
-  private def handleCancel(): Unit =
-    saved = false
-    dialogStage.foreach(_.close())
+  private def handleDelete(): Unit =
+    _diary.foreach { d =>
+      val alert = new Alert(AlertType.Confirmation) {
+        initOwner(dialogStage.map(_.delegate).orNull)
+        title = "Confirm Deletion"
+        headerText = "Are you sure you want to delete this diary entry?"
+        contentText = s"${d.cropName} - ${d.tag} on ${d.dateTime}"
+      }
+
+      val result = alert.showAndWait()
+      if result.exists(_.getButtonData == javafx.scene.control.ButtonBar.ButtonData.OK_DONE) then
+        d.delete()
+        saved = true
+        dialogStage.foreach(_.close())
+    }
+
 
   @FXML
   private def handleClose(): Unit =
