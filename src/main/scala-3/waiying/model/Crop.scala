@@ -1,8 +1,8 @@
 package waiying.model
 
 import java.time.LocalDate
+import scalafx.collections.ObservableBuffer
 import scalikejdbc._
-
 
 case class Crop(
                  id: String,
@@ -14,8 +14,22 @@ case class Crop(
                  var imagePath: Option[String],
                  var status: String
                ):
-  def nextWateringDate: String =
-    plantingDate.plusDays(wateringFrequencyDays).toString
+
+  private val gardenPlots: ObservableBuffer[GardenPlot] = ObservableBuffer[GardenPlot]()
+
+  // Getter to access garden plots
+  def getGardenPlots: ObservableBuffer[GardenPlot] = gardenPlots
+
+  // Add a plot to this crop (avoid duplicates)
+  def addGardenPlot(plot: GardenPlot): Unit =
+    if (!gardenPlots.contains(plot)) gardenPlots += plot
+
+  // Remove a plot from this crop
+  def removeGardenPlot(plot: GardenPlot): Unit =
+    gardenPlots -= plot
+
+  def wateringFrequency: Int =
+    wateringFrequencyDays
 
   def save(): Unit =
     if (Crop.findById(this.id).isDefined) {
@@ -34,7 +48,6 @@ case class Crop(
 object Crop:
   given AutoSession.type = AutoSession
 
- 
   def initializeTable(): Unit =
     if (!tableExists) {
       sql"""
@@ -51,13 +64,12 @@ object Crop:
       """.execute.apply()
     }
 
- 
   def tableExists: Boolean =
     DB.getTable("CROPS") match {
       case Some(_) => true
       case None    => false
     }
-  
+
   def insert(crop: Crop): Unit =
     sql"""
       INSERT INTO CROPS (
@@ -69,7 +81,6 @@ object Crop:
       )
     """.update.apply()
 
-  
   def update(crop: Crop): Unit =
     sql"""
       UPDATE CROPS
@@ -85,11 +96,8 @@ object Crop:
         id = ${crop.id}
     """.update.apply()
 
- 
   def delete(cropId: String): Unit =
     sql"DELETE FROM CROPS WHERE id = ${cropId}".update.apply()
-
-  
 
   def findById(cropId: String): Option[Crop] =
     sql"SELECT * FROM CROPS WHERE id = ${cropId}"

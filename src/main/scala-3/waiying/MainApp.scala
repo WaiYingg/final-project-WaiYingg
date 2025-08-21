@@ -1,10 +1,11 @@
 package waiying
 import javafx.fxml.FXMLLoader
 import javafx.scene.Scene
+import javafx.scene.image.Image
 import javafx.scene.layout.{AnchorPane, VBox}
 import javafx.stage.{Modality, Stage}
-import waiying.model.{Crop, Diary, Task, WateringTask, Inventory, InventoryBase, GardenPlot}
-import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, LoginController, TaskSchedulerController, TaskSchedulerEditController,InventoryManagementEditController, InventoryManagementController}
+import waiying.model.{Crop, Diary, GardenPlot, Inventory, InventoryBase, Task, WateringTask}
+import waiying.view.{AboutController, CropEditController, CropManagementController, DashboardController, InventoryManagementController, InventoryManagementEditController, LoginController, TaskSchedulerController, TaskSchedulerEditController}
 import waiying.util.Database
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
@@ -13,8 +14,8 @@ import scalafx.stage.Modality.ApplicationModal
 import scalafx.collections.ObservableBuffer
 import scalafx.stage.StageStyle
 import scalafx.scene.media.{Media, MediaPlayer}
-import java.io.File
 
+import java.io.File
 import java.net.URL
 import java.time.LocalDateTime
 
@@ -50,6 +51,7 @@ object MainApp extends JFXApp3:
       minHeight = 680
       maxWidth = 1210
       maxHeight = 680
+      icons += new Image(getClass.getResourceAsStream("/images/Logo.png"))
       scene = new Scene(rootLayout)
     showLogin()
 

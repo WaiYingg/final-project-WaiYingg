@@ -110,38 +110,47 @@ class CropEditController:
   @FXML
   private def handleSave(): Unit =
     if (isInputValid()) {
-      val tempCrop = Crop(
-        idField.getText,
-        nameField.getText,
-        plantingDatePicker.getValue,
-        nextWateringDaysField.getText.toInt,
-        harvestDatePicker.getValue,
-        fertilizerInfoArea.getText,
-        None,
-        statusComboBox.getValue
-      )
+      val finalImagePath: Option[String] =
+        selectedImageFile match {
+          case Some(file) =>
+            val imagesDir = new File("src/main/resources/images")
+            if (!imagesDir.exists()) imagesDir.mkdirs()
 
-      var finalImagePath: Option[String] = None
+            val destinationFile = new File(imagesDir, file.getName)
+            try {
+              Files.copy(file.toPath, destinationFile.toPath, StandardCopyOption.REPLACE_EXISTING)
+              Some(destinationFile.getAbsolutePath)
+            } catch {
+              case e: Exception =>
+                new Alert(AlertType.Error, s"Could not save image: ${e.getMessage}").showAndWait()
+                None
+            }
+          case None => originalImagePath
+        }
 
-      selectedImageFile match {
-        case Some(file) =>
-          val imagesDir = new File("src/main/resources/images")
-          if (!imagesDir.exists()) imagesDir.mkdirs()
+      _crop match {
+        case Some(crop) =>
 
-          val destinationFile = new File(imagesDir, file.getName)
-          try {
-            Files.copy(file.toPath, destinationFile.toPath, StandardCopyOption.REPLACE_EXISTING)
-            finalImagePath = Some(destinationFile.getAbsolutePath)
-          } catch {
-            case e: Exception =>
-              new Alert(AlertType.Error, s"Could not save image: ${e.getMessage}").showAndWait()
-              finalImagePath = None
-          }
+          crop.name = nameField.getText
+          crop.status = statusComboBox.getValue
+          crop.plantingDate = plantingDatePicker.getValue
+          crop.harvestDate = harvestDatePicker.getValue
+          crop.wateringFrequencyDays = nextWateringDaysField.getText.toInt
+          crop.fertilizerInfo = fertilizerInfoArea.getText
+          crop.imagePath = finalImagePath
         case None =>
-          finalImagePath = originalImagePath
-      }
 
-      _crop = Some(tempCrop.copy(imagePath = finalImagePath))
+          _crop = Some(new Crop(
+            idField.getText,
+            nameField.getText,
+            plantingDatePicker.getValue,
+            nextWateringDaysField.getText.toInt,
+            harvestDatePicker.getValue,
+            fertilizerInfoArea.getText,
+            finalImagePath,
+            statusComboBox.getValue
+          ))
+      }
 
       okClicked = true
       dialogStage.foreach(_.close())
@@ -152,11 +161,9 @@ class CropEditController:
     okClicked = false
     dialogStage.foreach(_.close())
 
-  private def handleClose(): Unit = {
+  private def handleClose(): Unit =
     okClicked = false
     dialogStage.foreach(_.close())
-  }
-
 
   private def isInputValid(): Boolean =
     var errorMessage = ""
@@ -165,7 +172,7 @@ class CropEditController:
       errorMessage += "No valid ID!\n"
     if (_crop.isEmpty && idField.getText != null && !idField.getText.trim.isEmpty) {
       if (Crop.findById(idField.getText.trim).isDefined) {
-        errorMessage += s"Crop ID '${idField.getText.trim}' already exists. Please use a different ID for new crops!\n"
+        errorMessage += s"Crop ID '${idField.getText.trim}' already exists. Please use a different ID!\n"
       }
     }
     if (nameField.getText == null || nameField.getText.trim.isEmpty)
@@ -174,7 +181,8 @@ class CropEditController:
       errorMessage += "No valid planting date!\n"
     if (harvestDatePicker.getValue == null)
       errorMessage += "No valid harvest date!\n"
-    if (plantingDatePicker.getValue != null && harvestDatePicker.getValue != null && harvestDatePicker.getValue.isBefore(plantingDatePicker.getValue)) {
+    if (plantingDatePicker.getValue != null && harvestDatePicker.getValue != null &&
+      harvestDatePicker.getValue.isBefore(plantingDatePicker.getValue)) {
       errorMessage += "Harvest Date cannot be before Planting Date!\n"
     }
     try {
@@ -183,7 +191,7 @@ class CropEditController:
         errorMessage += "Next Watering Days must be a positive integer!\n"
       }
     } catch {
-      case e: NumberFormatException =>
+      case _: NumberFormatException =>
         errorMessage += "No valid next watering days (must be an integer)!\n"
     }
     if (statusComboBox.getValue == null || statusComboBox.getValue.trim.isEmpty)
@@ -191,9 +199,8 @@ class CropEditController:
     if (fertilizerInfoArea.getText == null || fertilizerInfoArea.getText.trim.isEmpty)
       errorMessage += "No valid fertilizer info!\n"
 
-    if (errorMessage.isEmpty) {
-      true
-    } else {
+    if (errorMessage.isEmpty) true
+    else {
       new Alert(AlertType.Error) {
         initOwner(dialogStage.map(_.delegate).orNull)
         title = "Invalid Fields"

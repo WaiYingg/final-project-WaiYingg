@@ -2,7 +2,7 @@ package waiying.model
 
 import java.time.LocalDateTime
 import scalikejdbc._
-
+import scalafx.collections.ObservableBuffer
 
 case class GardenPlot(
                        id: String,
@@ -11,27 +11,34 @@ case class GardenPlot(
                        cropName: String,
                        plantedAt: LocalDateTime = LocalDateTime.now()
                      ):
-  
+
   def save(): Unit =
-    if (GardenPlot.findById(this.id).isDefined) {
+    if GardenPlot.findById(this.id).isDefined then
       GardenPlot.update(this)
       println(s"Updated garden plot at ($xPosition, $yPosition) with crop: $cropName")
-    } else {
+    else
       GardenPlot.insert(this)
       println(s"Inserted new garden plot at ($xPosition, $yPosition) with crop: $cropName")
+
+    Crop.findById(cropName).foreach { crop =>
+      if !crop.getGardenPlots.contains(this) then
+        crop.addGardenPlot(this)
     }
 
-  
   def delete(): Unit =
     GardenPlot.delete(this.id)
     println(s"Deleted garden plot at ($xPosition, $yPosition)")
 
 
+    Crop.findById(cropName).foreach { crop =>
+      crop.removeGardenPlot(this)
+    }
+
 object GardenPlot:
   given AutoSession.type = AutoSession
 
   def initializeTable(): Unit =
-    if (!tableExists) {
+    if !tableExists then
       sql"""
         CREATE TABLE GARDEN_PLOT (
           id VARCHAR(255) NOT NULL PRIMARY KEY,
@@ -41,7 +48,6 @@ object GardenPlot:
           planted_at TIMESTAMP
         )
       """.execute.apply()
-    }
 
   def tableExists: Boolean =
     DB.getTable("GARDEN_PLOT") match

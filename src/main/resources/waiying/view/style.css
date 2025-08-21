@@ -271,7 +271,8 @@
 .crop-date-label,
 .crop-fert-label,
 .crop-planting-label,
-.crop-harvest-label {
+.crop-harvest-label,
+.crop-plots-label {
     -fx-font-size: 13px;
     -fx-text-fill: #444;
     -fx-font-family: "Comic Sans MS", cursive;
