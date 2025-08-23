@@ -14,19 +14,19 @@
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane prefHeight="700.0" prefWidth="1200.0" styleClass="profileAnchorPane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.ProfileController">
-    <!-- Link your stylesheet -->
+
     <children>
-        <!-- Navigation -->
+
         <fx:include source="NavigationLayout.fxml" />
         <BorderPane layoutX="50.0" layoutY="63.333333333333336" prefHeight="642.0" prefWidth="1200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="63.0">
             <center>
-                <!-- Content - Apply profile-content-area style class -->
+
                 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="409.0" prefWidth="572.0" styleClass="profile-content-area" BorderPane.alignment="CENTER">
                     <padding>
                         <Insets bottom="20" left="20" right="20" top="20" />
                     </padding>
 
-                    <!-- HBox for each field - Apply profile-field-row style class -->
+
                     <HBox styleClass="profile-field-row">
                   <ImageView fitHeight="57.0" fitWidth="38.0" pickOnBounds="true" preserveRatio="true">
                      <image>
@@ -68,12 +68,11 @@
                     </HBox>
                <Pane prefHeight="43.0" prefWidth="512.0" />
 
-                    <!-- Update Button - Apply profile-update-button style class -->
                     <Button onAction="#handleUpdate" styleClass="profile-update-button" text="Update Profile" />
                 </VBox>
             </center>
             <left>
-                <!-- Left Sidebar - Apply profile-sidebar style class -->
+
                 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="470.0" prefWidth="438.0" styleClass="profile-sidebar" BorderPane.alignment="CENTER">
                     <children>
                   <Pane prefHeight="42.0" prefWidth="355.0" />

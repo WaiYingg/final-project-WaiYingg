@@ -97,7 +97,7 @@
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
-    -fx-background-color: #2ecc71; /* Green color */
+    -fx-background-color: #2ecc71;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-cursor: hand;
@@ -106,7 +106,7 @@
 }
 
 .login-button:hover {
-    -fx-background-color: #27ae60; /* Darker green on hover */
+    -fx-background-color: #27ae60;
     -fx-scale-x: 1.02;
     -fx-scale-y: 1.02;
 }

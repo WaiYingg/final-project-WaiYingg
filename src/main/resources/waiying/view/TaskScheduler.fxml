@@ -49,7 +49,7 @@
 
                     <center>
                         <VBox prefHeight="561.0" prefWidth="585.0" spacing="10.0">
-                            <!-- Fixed title above scrollable area -->
+                            
                             <Label styleClass="taskSchedulerSectionTitle" text="Scheduled Tasks" />
                             <ScrollPane fx:id="taskScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" prefHeight="211.0" prefWidth="600.0" styleClass="taskSchedulerScrollPane" vbarPolicy="ALWAYS">
                                 <content>
@@ -57,7 +57,7 @@
                                 </content>
                             </ScrollPane>
 
-                            <!-- Fixed title above scrollable area -->
+                          
                             <Label styleClass="taskSchedulerSectionTitle" text="Completed Task" />
                             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="226.0" prefWidth="611.0" styleClass="taskSchedulerScrollPane" vbarPolicy="ALWAYS">
                                 <content>

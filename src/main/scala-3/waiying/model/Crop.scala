@@ -16,15 +16,12 @@ case class Crop(
                ):
 
   private val gardenPlots: ObservableBuffer[GardenPlot] = ObservableBuffer[GardenPlot]()
-
-  // Getter to access garden plots
+  
   def getGardenPlots: ObservableBuffer[GardenPlot] = gardenPlots
-
-  // Add a plot to this crop (avoid duplicates)
+  
   def addGardenPlot(plot: GardenPlot): Unit =
     if (!gardenPlots.contains(plot)) gardenPlots += plot
-
-  // Remove a plot from this crop
+  
   def removeGardenPlot(plot: GardenPlot): Unit =
     gardenPlots -= plot
 

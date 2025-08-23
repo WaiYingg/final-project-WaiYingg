@@ -63,10 +63,7 @@ object Diary:
       )
     """.update.apply()
 
-  /**
-   * Updates an existing Diary record in the DIARIES table.
-   * @param diary The Diary object with updated values.
-   */
+  
   def update(diary: Diary): Unit =
     sql"""
       UPDATE DIARIES

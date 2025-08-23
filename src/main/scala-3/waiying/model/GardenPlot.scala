@@ -2,7 +2,6 @@ package waiying.model
 
 import java.time.LocalDateTime
 import scalikejdbc._
-import scalafx.collections.ObservableBuffer
 
 case class GardenPlot(
                        id: String,

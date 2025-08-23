@@ -68,7 +68,6 @@
                             <TextField fx:id="emailField" promptText="Enter your email" />
                             <Label text="Password" />
                             <PasswordField fx:id="passwordField" promptText="Enter your password" />
-                            <!-- NEW: HBox to place text and button on the same line with reduced spacing -->
                             <HBox alignment="CENTER_LEFT" spacing="5.0">
                                 <children>
                                     <Text fx:id="dontHaveAccountText" strokeType="OUTSIDE" strokeWidth="0.0" text="Don't have an account?" />

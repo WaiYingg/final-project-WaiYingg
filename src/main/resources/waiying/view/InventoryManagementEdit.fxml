@@ -44,7 +44,7 @@
             <TextField fx:id="nameField" promptText="Enter item name" styleClass="inventorymanagementedit-text-field" />
         </HBox>
 
-        <!-- Quantity Section -->
+
         <HBox alignment="CENTER_LEFT" spacing="10" styleClass="inventorymanagementedit-row-hbox">
             <Label styleClass="inventorymanagementedit-label" text="Quantity:" />
             <Button fx:id="decreaseBtn" prefWidth="30" styleClass="inventorymanagementedit-quantity-button" text="-" />

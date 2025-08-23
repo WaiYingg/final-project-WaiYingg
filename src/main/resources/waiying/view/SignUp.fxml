@@ -19,7 +19,7 @@
 
 <AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@signup.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="waiying.view.SignUpController">
     <children>
-        <!-- Background MediaView (similar to login page) -->
+
         <MediaView fx:id="backgroundMediaView" fitHeight="650.0" fitWidth="1200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
         <AnchorPane prefHeight="436.0" prefWidth="600.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
@@ -38,13 +38,13 @@
                             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                         </padding>
                         <children>
-                            <!-- Welcome TextFlow (can be reused or adapted for Sign Up) -->
+
                             <TextFlow fx:id="welcomeTextFlow" prefWidth="399.55560302734375">
                                 <VBox.margin>
                                     <Insets right="40.0" top="-80.0" />
                                 </VBox.margin>
                             </TextFlow>
-                            <!-- Logo Image -->
+
                             <ImageView fx:id="logoImageView" fitHeight="208.0" fitWidth="239.0" pickOnBounds="true" preserveRatio="true" styleClass="logoImage">
                                 <VBox.margin>
                                     <Insets right="40.0" top="60.0" />
@@ -56,7 +56,7 @@
                         </children>
                     </VBox>
 
-                    <!-- Sign Up Form Right Side -->
+
                     <VBox spacing="15.0" styleClass="login-form-vbox" GridPane.columnIndex="1" GridPane.rowIndex="0">
                         <padding>
                             <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
@@ -82,9 +82,9 @@
                             <PasswordField fx:id="confirmPasswordField" promptText="Confirm your password" />
                             <Label fx:id="errorMessageLabel" textFill="red" visible="false" />
 
-                            <Button fx:id="signUpButton" defaultButton="true" onAction="#handleSignUp" styleClass="login-button" text="Sign Up" /> <!-- Reusing login-button style for a similar look -->
+                            <Button fx:id="signUpButton" defaultButton="true" onAction="#handleSignUp" styleClass="login-button" text="Sign Up" />
 
-                            <!-- "Already have an account? Login" text/link -->
+
                             <Text fx:id="backToLoginText" onMouseClicked="#handleBackToLogin" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #007bff; -fx-underline: true; -fx-cursor: hand;" text="Already have an account? Login" />
                         </children>
                     </VBox>
